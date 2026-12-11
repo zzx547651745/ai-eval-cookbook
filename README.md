@@ -31,6 +31,7 @@ flowchart LR
 | :--- | :--- | :--- |
 | **课程总大纲** | 6 大模块 × 19 章总览、技术栈、8 类 Agent 速查矩阵与演进路线图 | [docs/MASTER_OUTLINE.md](./docs/MASTER_OUTLINE.md) |
 | **逐章详细大纲** | 每章痛点导入、逐节知识点、配图设计、Cookbook 规格与模板清单 | [docs/DETAILED_SYLLABUS.md](./docs/DETAILED_SYLLABUS.md) |
+| **开源工具链与建设手册** | 理论–基准–四层开源工具选型矩阵（EvalScope / Inspect AI / Promptfoo / Langfuse）及 12 章实战营浓缩蓝图 | [docs/FULL_CURRICULUM_HANDBOOK.md](./docs/FULL_CURRICULUM_HANDBOOK.md) |
 | **60 篇中文文献译注库** | 44 篇核心论文官方摘要忠实中译 + 16 篇厂商/AI 大佬/大厂指南精译（全含原文直链） | [references/README.md](./references/README.md) |
 | **开箱即用工程模板库** | 上线 P0 验收清单、5 维监控矩阵、原子 Rubric、标准评测 SOP | [templates/README.md](./templates/README.md) |
 
@@ -47,7 +48,8 @@ ai-eval-cookbook/
 ├── .env.example                           # OpenAI-Compatible 模型配置模板
 ├── docs/
 │   ├── MASTER_OUTLINE.md                  # 全书总大纲（6 大模块 × 19 章）
-│   └── DETAILED_SYLLABUS.md               # 逐章详细内容大纲与实验规格书
+│   ├── DETAILED_SYLLABUS.md               # 逐章详细内容大纲与实验规格书
+│   └── FULL_CURRICULUM_HANDBOOK.md        # 评测工具链选型矩阵与全栈建设手册
 ├── references/                            # 60 篇精选中文文献译注库（可直接点击阅读）
 │   ├── README.md                          # 60 篇总索引（含核实原文直链）
 │   ├── 01-foundations-and-judges/         # 基础理论、统计学与裁判科学（11 篇）
