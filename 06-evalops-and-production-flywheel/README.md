@@ -1,4 +1,4 @@
-# 模块六：EvalOps 工程化与生产闭环（Ch 18–19）
+# 模块六：EvalOps 工程化与生产闭环（Ch 19–20）
 
 > 对应详细写作与实验规格：[docs/DETAILED_SYLLABUS.md](../docs/DETAILED_SYLLABUS.md#模块六evalops-工程化与生产闭环06-evalops-and-production-flywheel)
 
@@ -6,8 +6,8 @@
 
 | 章节 | 主题 | 计划 Cookbook 脚本 | 核心产出 |
 | :--- | :--- | :--- | :--- |
-| **Ch 18** | 四层开源评测栈、原子化发版（Artifact Bundle）与 CI/CD 回归门禁 | `18_ci_regression_gate.py` | GitHub Actions / GitLab CI 门禁模板 |
-| **Ch 19** | OTel GenAI 全链路观测、灰度熔断降级、FinOps 成本治理与 Badcase 自动回流 | `19_otel_trace_and_flywheel.py` | [上线 P0 清单](../templates/production_readiness_p0_checklist.md) · [5 维监控矩阵](../templates/monitoring_metrics_matrix.md) |
+| **Ch 19** | 四层开源评测栈、原子化发版（Artifact Bundle）与 CI/CD 回归门禁 | `19_ci_regression_gate.py` | GitHub Actions / GitLab CI 门禁模板 |
+| **Ch 20** | OTel GenAI 全链路观测、灰度熔断降级、FinOps 成本治理与 Badcase 自动回流 | `20_otel_trace_and_flywheel.py` | [上线 P0 清单](../templates/production_readiness_p0_checklist.md) · [5 维监控矩阵](../templates/monitoring_metrics_matrix.md) |
 
 ## 本模块必读中文文献
 

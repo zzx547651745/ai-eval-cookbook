@@ -12,7 +12,7 @@
 ## Cookbook 实验代码约定
 
 - 所有章节脚本均需通过 `common/llm_client.py` 调用模型，并**默认支持 `--mode mock`**（无需 API Key、离线秒跑并输出完整报告），同时支持 `--mode live`。
-- **模块四（Ch 10–15）** 的每类 Agent 章节统一包含：
+- **模块四（Ch 10–16）** 的每类 Agent 章节统一包含：
   1. `README.md`（特征与故障模式 → 定基准 → 定指标 → 定数据集 → 执行与诊断）
   2. `demo_*_agent.py`（独立可测 Demo Agent）
   3. `run_eval.py`（标准化评测执行器）

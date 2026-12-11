@@ -1,10 +1,10 @@
 # 毕业实战项目：端到端 AI 评测闭环飞轮（Capstone Project）
 
-> 对应详细通关任务：[docs/DETAILED_SYLLABUS.md](../docs/DETAILED_SYLLABUS.md#毕业闭环项目capstone-closed-loop1-个项目串起全书-19-章)
+> 对应详细通关任务：[docs/DETAILED_SYLLABUS.md](../docs/DETAILED_SYLLABUS.md#毕业闭环项目capstone-closed-loop1-个项目串起全书-20-章)
 
 ## 项目目标
 
-通过一个轻量但完整的 **“多工具 + RAG + 记忆”混合型助理 Agent**（支持 `--mode mock` 离线跑通与 `--mode live` 接任意模型），亲手串联全书 19 章的核心方法与工具链：
+通过一个轻量但完整的 **“多工具 + RAG + 记忆”混合型助理 Agent**（支持 `--mode mock` 离线跑通与 `--mode live` 接任意模型），亲手串联全书 20 章的核心方法与工具链：
 
 1. **Analyze（错误分析）**：对初始 40 条故障轨迹完成 Open/Axial Coding，沉淀 `golden_dataset_v1.jsonl`；
 2. **Measure（分层评测与校准）**：组合 SQLite 终态断言 + RAG 忠实度 + 经人工金标校准的原子 Rubric Judge，输出 `pass^3` 与 95% 置信区间；

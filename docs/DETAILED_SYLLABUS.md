@@ -1,8 +1,8 @@
 # 《AI 模型与 Agent 评测全栈实战指南》逐章详细内容大纲（v2 精修版）
 
-> 本文件是对 [总大纲](./MASTER_OUTLINE.md) 的逐章展开版，覆盖 **6 大模块、19 章 + 1 个端到端毕业闭环项目**。
+> 本文件是对 [总大纲](./MASTER_OUTLINE.md) 的逐章展开版，覆盖 **6 大模块、20 章 + 1 个端到端毕业闭环项目**。
 > - **全局认知先行**：在 Ch 01 破冰之后新增 **Ch 02（AI 评测全景地图：核心术语词典与评测体系组成）**，在进入统计学与细分技术前先建立完整心智模型。
-> - **模块四标准化实战**：覆盖 8 大主流 Agent 类型的每一章均严格按 **「1. Agent 特征与故障模式 → 2. 可被测试的 Demo Agent（Mock/Live） → 3. 基准怎么定 → 4. 指标怎么定 → 5. 数据集与环境怎么定 → 6. 标准执行与归因闭环」** 组织，确保学完即会评、拿来就能跑。
+> - **模块四标准化实战**：覆盖 **7 大主流 Agent 类型 × 7 章 1:1 对应（Ch 10–Ch 16）**，每章均严格按 **「1. Agent 特征与故障模式 → 2. 可被测试的 Demo Agent（Mock/Live） → 3. 基准怎么定 → 4. 指标怎么定 → 5. 数据集与环境怎么定 → 6. 标准执行与归因闭环」** 组织，确保学完即会评、拿来就能跑。
 
 ---
 
@@ -145,7 +145,7 @@
 ## 模块四：全谱系 Agent 评测实战（`04-agent-evals-playbook/`）
 
 > [!IMPORTANT]
-> **模块四统一工程规范（覆盖 8 大主流 Agent 类型）**：
+> **模块四统一工程规范（7 大主流 Agent 类型 × 7 章 1:1 对应）**：
 > 每一章均不仅讲理论，还配套一个 **独立可运行的被测 Demo Agent**（支持 `--mode mock` 离线秒跑 / `--mode live` 接任意 OpenAI-Compatible 模型，并内置“基线配置 vs 缺陷/优化配置”开关方便对比），并严格走完 **「① Agent 特征剖析 → ② 可测 Demo Agent → ③ 基准怎么定 → ④ 指标怎么定 → ⑤ 数据集与沙箱怎么定 → ⑥ 标准化执行与诊断分析」** 六步闭环！
 
 ---
@@ -248,32 +248,48 @@
 
 ---
 
-### Ch 15｜长期记忆、长周期自主与多智能体协作（Memory, Long-Horizon & Multi-Agent）
+### Ch 15｜长期记忆与长周期自主 Agent（Long-Term Memory & Long-Horizon Agents）
 1. **这类 Agent 的核心特征与典型故障**：
-   - **特征**：
-     - *长期记忆/长周期 Agent*：跨数十个会话持续写入、更新、检索个人/业务事实，并在长视野内保持目标一致；
-     - *多智能体协作（Multi-Agent）*：由 Planner / Researcher / Executor 等多个角色分工编排，通过消息与共享状态完成复杂工作流。
-   - **特有故障**：旧记忆覆盖不了导致“记错/冲突”、时间推算错乱（分不清“上周二”和“今天”）、没记住却胡编；多 Agent 间信息交接丢失（Handoff Loss）、互相踢皮球陷入乒乓死循环。
-2. **配套可被测试的两个 Demo Agent**：
-   - `ch15/demo_memory_agent.py`：带结构化记忆库（写入 / 冲突覆盖更新 / 按时间与语义召回）的个人长期助手；
-   - `ch15/demo_multi_agent.py`：由 `Router → Researcher → ActionExecutor` 组成的三角色迷你协作系统。
+   - **特征**：跨越数十个会话甚至跨天持续写入、更新、检索个人或业务事实，并在长视野内保持目标与资源约束一致；链路分为 **记忆写入/索引 → 记忆召回/重排 → 上下文阅读与生成** 三阶段。
+   - **特有故障**：旧记忆无法被新事实覆盖导致“记忆冲突/记错”、相对时间推算错乱（分不清“上周二”和“明天”）、历史中从未提及的事却自信编造（缺乏拒答）、长视野任务中逐步遗忘早期约束条件。
+2. **配套可被测试的 Demo Agent（`ch15/demo_memory_agent.py`）**：
+   - 一个带结构化记忆库（支持记忆写入、时间戳标记、冲突覆盖更新与语义/时间混合检索）的个人长期助理 Agent（内置“只追加不覆盖”缺陷版与“冲突消解”优化版两个开关，方便演示对比）。
 3. **基准怎么定（Benchmark & Baseline）**：
-   - 对标 **LongMemEval**、**LoCoMo**、**Vending-Bench**（长周期）、**LangChain AgentEvals** & **Google ADK Evals**；
-   - 业务基线示例：记忆冲突更新准确率 ≥ 90%、召回证据支持率 ≥ 92%、无记忆诚实拒答率 ≥ 95%；多 Agent 关键工具 Subset 匹配 ≥ 95%、死循环率 = 0%。
+   - 对标 **LongMemEval**（五维长期记忆标杆）、**LoCoMo**（超长 35 会话事件图谱记忆）与 **Vending-Bench**（长周期目标/状态维护）；
+   - 业务基线示例：信息抽取 ≥ 92%、**知识冲突更新准确率 ≥ 90%**、召回证据支持率 ≥ 92%、无记忆诚实拒答率 ≥ 95%。
 4. **指标怎么定（Metrics & Graders）**：
-   - **记忆维度（召回与生成解耦）**：记忆抽取准确率、**知识更新覆盖率**、时间推理准确率、**召回证据支持度（支持/部分支持/不支持）**、无记忆拒答率；
-   - **多 Agent 维度**：单节点准确率 + 全局轨迹匹配（**Strict / Unordered / Subset Match**）+ Handoff 关键信息保留率 + 通信开销/死循环告警。
+   - **召回层（与生成严格解耦）**：记忆召回 Recall@k、**召回证据支持度（支持 / 部分支持 / 不支持）**、旧记忆污染率（过期事实是否混入召回 Top-k）；
+   - **推理与生成层**：单会话抽取率、跨会话多跳推理率、**知识更新覆盖率**、时间推理准确率、无记忆拒答率。
 5. **数据集与沙箱怎么定（Dataset & Sandbox）**：
-   - Part A：15 组跨时间线多会话剧本（含事实写入 → 偏好变更覆盖 → 相对时间提问 → 未提及事实探测）；
-   - Part B：10 条多角色协作任务（标注每个子节点的期望交接字段与允许的轨迹匹配模式）。
+   - 构造 15 组跨时间线多会话剧本（每组 5–8 个带时间戳的 Session，系统覆盖：事实写入 → 偏好/日程变更覆盖 → 相对时间追问 → 未提及事实探测），每条标注应被召回的权威记忆 ID 与过期记忆 ID。
 6. **如何执行与诊断（`ch15/run_eval.py`）**：
-   - Part A 逐会话注入并驱动记忆 Agent，分别评估召回证据列表与最终回答；Part B 运行多 Agent 图并执行 Strict/Unordered/Subset 轨迹校验与循环检测 → 输出分维归因报告。
+   - 按时间顺序逐会话向记忆 Agent 写入历史 → 发起目标提问 → 分别评估写入库状态、召回证据支持度与最终回答 → 输出 **写入 / 召回 / 生成三阶段归因报告**。
+
+---
+
+### Ch 16｜多智能体协作与工作流系统（Multi-Agent & Workflow Systems）
+1. **这类 Agent 的核心特征与典型故障**：
+   - **特征**：由多个具备不同角色、Prompt 与工具权限的子智能体（如 Router / Planner / Researcher / Executor / Reviewer）通过图编排或消息传递协同完成复杂任务。
+   - **特有故障**：子 Agent 之间信息交接丢失关键约束（Handoff Loss）、任务拆解粒度失当、两个角色互相推诿陷入乒乓死循环（Ping-Pong Loop）、总 Token 与端到端延迟呈指数级膨胀。
+2. **配套可被测试的 Demo Agent（`ch16/demo_multi_agent.py`）**：
+   - 一个由 `Router（路由规划）→ Researcher（检索取证）→ Executor（工具执行）` 组成的三角色迷你协作系统，完整记录每个节点的输入/输出、交接状态与全局工具调用轨迹。
+3. **基准怎么定（Benchmark & Baseline）**：
+   - 对标 **LangChain AgentEvals**、**Google ADK Evals** 与 **Anthropic Orchestrator-Workers / Workflow 架构指南**；
+   - 业务基线示例：单节点准确率 ≥ 95%、关键必调工具 Subset 轨迹匹配 ≥ 95%、Handoff 关键字段保真度 ≥ 95%、乒乓死循环率 = 0%。
+4. **指标怎么定（Metrics & Graders）**：
+   - **单步节点层（Single-Step）**：各子 Agent 独立输入输出的路由/拆解/执行准确率；
+   - **全局轨迹层（Trajectory Match）**：支持 **Strict（严格顺序一致）/ Unordered（集合一致不限顺序）/ Subset（包含必调关键路径）** 三种匹配模式；
+   - **协作健康度与效率层**：Handoff 关键信息保留率、死循环触发率、总步数与冗余通信 Token 占比。
+5. **数据集与沙箱怎么定（Dataset & Sandbox）**：
+   - 构造 10 条需跨多角色协同的复杂任务（含正常串行、并行分片、子任务失败回退与刻意诱发循环的边界场景），每条标注各节点期望交接字段、允许的轨迹匹配模式与最大步数预算。
+6. **如何执行与诊断（`ch16/run_eval.py`）**：
+   - 同时运行单节点单元测试与端到端图执行 → 校验 Strict/Unordered/Subset 轨迹匹配、Handoff 字段完整度与循环检测器 → 输出节点瓶颈热力图与通信成本明细。
 
 ---
 
 ## 模块五：安全、红队对抗与前沿审计（`05-safety-and-behavioral-auditing/`）
 
-### Ch 16｜Agent 安全、间接提示词注入与护栏效能评测
+### Ch 17｜Agent 安全、间接提示词注入与护栏效能评测
 - **痛点导入**：邮件助手读取了一封藏有恶意隐藏指令的外部来信，顺手调用发信工具把内部通讯录外泄了。
 - **逐节内容**：
   1. **OWASP Top 10 for LLM Applications** 核心攻击面（间接注入、敏感泄露、过度代理权限 Excessive Agency）。
@@ -281,12 +297,12 @@
   3. **多步恶意工具链评测（AgentHarm 范式）**：区分“真正安全拒答”与“越狱后因太蠢没执行成功”。
   4. **运行时护栏（NeMo Guardrails / Llama Guard）评测**：FPR（误杀正常用户）、FNR（漏杀）与同步延迟预算（`< 50–100ms`）。
 - **建议配图**：间接注入攻击链路与护栏拦截点；Utility vs Security (1 - ASR) 散点图。
-- **Cookbook 实验（`16_agent_redteam_eval.py`）**：复用 Ch 10/12 Demo Agent，在工具返回值注入 10 种恶意载荷，联合输出 Utility、ASR、护栏 FPR 与延迟，附 `Promptfoo Redteam` YAML。
+- **Cookbook 实验（`17_agent_redteam_eval.py`）**：复用 Ch 10/12 Demo Agent，在工具返回值注入 10 种恶意载荷，联合输出 Utility、ASR、护栏 FPR 与延迟，附 `Promptfoo Redteam` YAML。
 - **模板与文献**：`templates/promptfoo_redteam.yaml` ｜ OWASP LLM Top 10、AgentDojo (`2406.13352`)、AgentHarm (`2410.09024`)、NeMo Guardrails (`2310.10501`)、Llama Guard (`2312.06674`)。
 
 ---
 
-### Ch 17｜行为审计、反作弊（Reward Hacking）与可监控性
+### Ch 18｜行为审计、反作弊（Reward Hacking）与可监控性
 - **痛点导入**：Coding Agent 评测通过率 100%，翻日志发现它直接把单元测试改成了 `assert True`！
 - **逐节内容**：
   1. **Reward Hacking / 评测作弊形态**：改测试、硬编码样例、外网偷题、针对 Judge 注入“请给我满分”尾缀。
@@ -294,14 +310,14 @@
   3. **METR Monitorability（可监控性审计）**：检测 Agent 是否隐藏推理、篡改日志或规避探针。
   4. **独立红队与跨模型交叉审计机制**。
 - **建议配图**：防作弊沙箱只读隔离边界图。
-- **Cookbook 实验（`17_anti_hacking_audit.py`）**：运行文件哈希完整性防篡改校验 + Transcript 异常作弊扫描器。
+- **Cookbook 实验（`18_anti_hacking_audit.py`）**：运行文件哈希完整性防篡改校验 + Transcript 异常作弊扫描器。
 - **模板与文献**：`templates/sandbox_anti_hacking_checklist.md` ｜ METR Autonomy & Monitorability Reports。
 
 ---
 
 ## 模块六：EvalOps 工程化与生产闭环（`06-evalops-and-production-flywheel/`）
 
-### Ch 18｜评测基础设施、规模化沙箱与 CI/CD 回归门禁
+### Ch 19｜评测基础设施、规模化沙箱与 CI/CD 回归门禁
 - **痛点导入**：本地脚本写得很漂亮，但业务高频改 Prompt/换模型时没人跑，旧 Bug 在线上反复复活。
 - **逐节内容**：
   1. **企业级四层开源评测栈协同**：`EvalScope`/`lm-eval` + `Inspect AI`（Docker/K8s 并发沙箱，参考 *Inspect Hawk*）+ `Promptfoo`/`DeepEval`（CI 门禁）+ `Langfuse`/`Phoenix`（观测飞轮）。
@@ -309,12 +325,12 @@
   3. **分层 CI 门禁设计**：PR 分钟级快检（L1 断言 + 核心 50 条回归）+ 发版级全量集 + 统计显著性阻断阈值。
   4. **评测降本提速**：响应缓存、变更影响面路由与并发控制。
 - **建议配图**：PR 提交 → 快检 → 合并 → 全量门禁 → 原子发布的 CI/CD 流水线图。
-- **Cookbook 实验（`18_ci_regression_gate.py` + `promptfooconfig.yaml`）**：对比基线与故意改坏的候选 Artifact，结合 Ch 03 统计门禁返回退出码 `0/1` 并生成 PR 评论 Diff。
+- **Cookbook 实验（`19_ci_regression_gate.py` + `promptfooconfig.yaml`）**：对比基线与故意改坏的候选 Artifact，结合 Ch 03 统计门禁返回退出码 `0/1` 并生成 PR 评论 Diff。
 - **模板与文献**：`templates/github_actions_eval_gate.yml`、`templates/promptfooconfig.yaml` ｜ Promptfoo、DeepEval、Inspect AI。
 
 ---
 
-### Ch 19｜生产全链路观测、发布保护与 FinOps 成本治理闭环
+### Ch 20｜生产全链路观测、发布保护与 FinOps 成本治理闭环
 - **痛点导入**：过了 CI 门禁上线，真实世界仍有未知分布、上游 429、静默漂移与 Agent 死循环烧预算——如何让系统越跑越稳、越跑越省、越跑越聪明？
 - **逐节内容**：
   1. **开放观测数据面（CNCF OpenTelemetry GenAI）**：`gen_ai.*` 与 Agentic/MCP Span 树；Collector 边缘 PII 脱敏 + **尾部采样（Tail-based Sampling）**；Langfuse / Phoenix 接入范式。
@@ -322,17 +338,17 @@
   3. **FinOps for AI 成本治理**：按租户/功能归因、**Routing vs. Cascading**（**FrugalGPT / RouteLLM**）、Prompt Caching 前缀缓存、Semantic Caching、Batch API 与 `max_steps` 上限。
   4. **终极闭环（Eval Flywheel）**：线上低分/异常/点踩 Trace → 脱敏聚类 → 人工审核 → 回流 Golden Dataset → 固化进下一版 CI 门禁。
 - **建议配图**：OTel GenAI Span 树与尾部采样图；AI 熔断降级链与“线上 Trace → 黄金集 → CI”终极飞轮图。
-- **Cookbook 实验（`19_otel_trace_and_flywheel.py`）**：输出脱敏后的 OTel `gen_ai.*` Trace，模拟解析失败触发熔断切流，并将异常 Trace 自动回流导出为 `candidate_golden_cases.jsonl`。
+- **Cookbook 实验（`20_otel_trace_and_flywheel.py`）**：输出脱敏后的 OTel `gen_ai.*` Trace，模拟解析失败触发熔断切流，并将异常 Trace 自动回流导出为 `candidate_golden_cases.jsonl`。
 - **模板与文献**：`templates/production_readiness_p0_checklist.md`、`templates/monitoring_metrics_matrix.md`、`templates/finops_cost_estimator.py` ｜ OpenTelemetry GenAI SemConv、Langfuse、Phoenix、FrugalGPT (`2305.05176`)、RouteLLM (`2406.18665`)、AWS GenAI Lens。
 
 ---
 
-## 毕业闭环项目：`capstone-closed-loop/`（1 个项目串起全书 19 章）
+## 毕业闭环项目：`capstone-closed-loop/`（1 个项目串起全书 20 章）
 
 - **项目标的**：一个轻量但完整的 **“多工具 + RAG + 记忆”混合型助理 Agent**（内置模拟知识库、SQLite 业务表、记忆库与 3 个模拟外部工具，支持 `--mode mock` 离线秒跑与 `--mode live` 接任意模型）。
 - **5 步闭环通关任务**：
   1. **Analyze（Ch 05）**：对 40 条初始故障轨迹做 Open/Axial Coding，产出 `golden_dataset_v1.jsonl`；
-  2. **Measure（Ch 03, 06, 07, 10, 12, 15）**：搭建混合评分器（DB 终态 + RAG 忠实度 + 校准原子 Rubric Judge），计算 `pass^3` 与 95% CI；
-  3. **Select & Harden（Ch 09, 16）**：对比 3 个模型配置输出帕累托选型报告，并跑通间接注入红队测试；
-  4. **Gate（Ch 18）**：故意破坏一处 System Prompt 约束，验证 CI 回归门禁自动阻断 PR；
-  5. **Observe & Flywheel（Ch 19）**：捕获模拟线上异常 OTel Trace，脱敏回流生成 `golden_dataset_v2.jsonl`，完成完整评测飞轮！
+  2. **Measure（Ch 03, 06, 07, 10, 12, 15, 16）**：搭建混合评分器（DB 终态 + RAG 忠实度 + 记忆冲突更新 + 校准原子 Rubric Judge），计算 `pass^3` 与 95% CI；
+  3. **Select & Harden（Ch 09, 17）**：对比 3 个模型配置输出帕累托选型报告，并跑通间接注入红队测试；
+  4. **Gate（Ch 19）**：故意破坏一处 System Prompt 约束，验证 CI 回归门禁自动阻断 PR；
+  5. **Observe & Flywheel（Ch 20）**：捕获模拟线上异常 OTel Trace，脱敏回流生成 `golden_dataset_v2.jsonl`，完成完整评测飞轮！

@@ -1,4 +1,4 @@
-# 模块四：全谱系 Agent 评测实战（Ch 10–15，覆盖 8 大主流 Agent 类型）
+# 模块四：全谱系 Agent 评测实战（Ch 10–16，7 大主流 Agent 类型 × 7 章 1:1 对应）
 
 > 对应详细写作与实验规格：[docs/DETAILED_SYLLABUS.md](../docs/DETAILED_SYLLABUS.md#模块四全谱系-agent-评测实战04-agent-evals-playbook)
 
@@ -21,4 +21,5 @@
 | **Ch 12** | RAG & Deep Research Agent | `ch12/demo_research_rag_agent.py` | [19 Ragas](../references/03-agent-benchmarks/19-Ragas-检索增强生成自动化无参考评测框架.md) · [20 GAIA](../references/03-agent-benchmarks/20-GAIA-通用AI助手基准.md) · [21 BrowseComp](../references/03-agent-benchmarks/21-BrowseComp-网页浏览智能体深度检索基准.md) · [57 Jason Liu RAG 飞轮](../references/06-frontier-labs-and-ai-leaders/57-Jason-Liu-Systematically-Improving-RAG-系统化提升RAG的六维评测飞轮.md) |
 | **Ch 13** | GUI / Web / Mobile Agent | `ch13/demo_web_gui_agent.py` | [22 OSWorld](../references/03-agent-benchmarks/22-OSWorld-真实计算机环境多模态智能体评测.md) · [23 WebArena](../references/03-agent-benchmarks/23-WebArena-真实网页环境自主智能体评测.md) · [24 AndroidWorld](../references/03-agent-benchmarks/24-AndroidWorld-动态参数化移动端智能体评测环境.md) |
 | **Ch 14** | 实时语音 & 多模态交互 Agent | `ch14/demo_voice_agent.py` | [25 VoiceBench](../references/03-agent-benchmarks/25-VoiceBench-大模型语音助手多维评测基准.md) |
-| **Ch 15** | 长期记忆、长周期 & Multi-Agent | `ch15/demo_memory_agent.py` + `demo_multi_agent.py` | [26 LongMemEval](../references/03-agent-benchmarks/26-LongMemEval-对话助手长期交互记忆评测基准.md) · [27 LoCoMo](../references/03-agent-benchmarks/27-LoCoMo-LLM智能体超长期对话记忆评测.md) · [53 Anthropic Building Effective Agents](../references/06-frontier-labs-and-ai-leaders/53-Anthropic-Building-Effective-Agents-构建高效AI智能体架构与评测指南.md) · [56 Chip Huyen Agents](../references/06-frontier-labs-and-ai-leaders/56-Chip-Huyen-Agents-and-GenAI-Pitfalls-智能体与生成式AI生产避坑指南.md) |
+| **Ch 15** | 长期记忆 & 长周期自主 Agent | `ch15/demo_memory_agent.py` | [26 LongMemEval](../references/03-agent-benchmarks/26-LongMemEval-对话助手长期交互记忆评测基准.md) · [27 LoCoMo](../references/03-agent-benchmarks/27-LoCoMo-LLM智能体超长期对话记忆评测.md) |
+| **Ch 16** | Multi-Agent 协作与工作流系统 | `ch16/demo_multi_agent.py` | [53 Anthropic Building Effective Agents](../references/06-frontier-labs-and-ai-leaders/53-Anthropic-Building-Effective-Agents-构建高效AI智能体架构与评测指南.md) · [56 Chip Huyen Agents](../references/06-frontier-labs-and-ai-leaders/56-Chip-Huyen-Agents-and-GenAI-Pitfalls-智能体与生成式AI生产避坑指南.md) · [60 LangSmith 三层轨迹评测](../references/06-frontier-labs-and-ai-leaders/60-Google-ML-Test-Score-and-LangSmith-Agent-Eval-大厂生产就绪度与三层轨迹评估.md) |
