@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-eval-cookbook"
+version = "0.1.0"
+description = "AI Model & Agent Evaluation Full-Stack Tutorial, Python Cookbook, Templates & 60 Curated Chinese Reference Notes."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "openai>=1.50.0",
+    "pydantic>=2.7.0",
+    "pyyaml>=6.0.1",
+    "python-dotenv>=1.0.1",
+]
+
+[project.optional-dependencies]
+model-eval = [
+    "evalscope>=0.10.0",
+    "lm-eval>=0.4.5",
+]
+agent-eval = [
+    "inspect-ai>=0.3.50",
+    "ragas>=0.2.0",
+    "deepeval>=1.5.0",
+]
+observability = [
+    "opentelemetry-api>=1.27.0",
+    "opentelemetry-sdk>=1.27.0",
+    "langfuse>=2.50.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["common*"]
