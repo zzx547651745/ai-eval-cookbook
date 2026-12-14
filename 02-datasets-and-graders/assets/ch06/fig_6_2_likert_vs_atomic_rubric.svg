@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="图 6-2：1-5 分模糊打分 vs 原子化加权 Rubric + 位置交换消偏">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; }
+      .pulse { animation: p 2.2s ease-in-out infinite; }
+      @keyframes p { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    </style>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="404" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 06 · 图 6-2</text>
+  <text x="152" y="42" class="title">为什么必须淘汰“1–5 分模糊打分”，转向“原子化加权 Rubric + 消偏机制”？</text>
+  <text x="28" y="64" class="subtitle">1–5 分制既说不清 3 分与 4 分的边界，又极易被位置偏差、冗长偏差与自我偏好攻陷</text>
+
+  <!-- Left: Likert 1-5 (Bad) -->
+  <rect x="28" y="86" width="430" height="306" rx="14" fill="#FFFFFF" stroke="#FECDD3" stroke-width="1.8"/>
+  <rect x="28" y="86" width="430" height="36" rx="14" fill="#FFF1F2"/>
+  <rect x="28" y="110" width="430" height="12" fill="#FFF1F2"/>
+  <text x="46" y="109" class="h3" fill="#BE123C">✗ 反模式：模糊 1–5 分制（高方差 + 重偏差）</text>
+
+  <rect x="46" y="138" width="394" height="58" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="60" y="159" class="mono" fill="#64748B">Prompt: "请从准确性与专业度给这段回复打 1–5 分"</text>
+  <text x="60" y="182" class="mono" fill="#E11D48" font-weight="700">第1次: 4分 ｜ 第2次: 3分 ｜ 拉长字数3倍后: 5分 !</text>
+
+  <text x="46" y="220" class="body" font-weight="700" fill="#9F1239">MT-Bench 实证揭示的三大裁判偏差：</text>
+  <text x="46" y="244" class="body">1. <tspan font-weight="700">位置偏差 (Position Bias)</tspan>：成对比较时偏爱排第一的回答</text>
+  <text x="46" y="266" class="body">2. <tspan font-weight="700">冗长偏差 (Verbosity Bias)</tspan>：把废话拉长就莫名给更高分</text>
+  <text x="46" y="288" class="body">3. <tspan font-weight="700">自我偏好 (Self-Enhancement)</tspan>：同家族模型互相给高分</text>
+
+  <rect x="46" y="314" width="394" height="58" rx="8" fill="#FFF1F2" stroke="#F43F5E" class="pulse"/>
+  <text x="60" y="336" class="body" font-weight="700" fill="#BE123C">结果：分数飘忽不可信，工程师拿到“3.4 分”完全不知道该改哪！</text>
+  <text x="60" y="356" class="body" fill="#9F1239">甚至出现“编造政策但语气极佳”仍拿 4 分的灾难。</text>
+
+  <!-- Right: Atomic Weighted Rubric (Good) -->
+  <rect x="478" y="86" width="454" height="306" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+  <rect x="478" y="86" width="454" height="36" rx="14" fill="#ECFDF5"/>
+  <rect x="478" y="110" width="454" height="12" fill="#ECFDF5"/>
+  <text x="496" y="109" class="h3" fill="#047857">✓ 正解：原子化加权 Rubric（OpenAI HealthBench 范式）</text>
+
+  <!-- Rubric Items Table -->
+  <rect x="496" y="138" width="418" height="30" rx="6" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="508" y="157" class="mono" fill="#047857" font-weight="700">C1 [+3]</text>
+  <text x="574" y="157" class="body">退款前先核验了用户订单号？</text>
+  <text x="862" y="157" class="mono" fill="#059669" font-weight="700">TRUE ✓</text>
+
+  <rect x="496" y="174" width="418" height="30" rx="6" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="508" y="193" class="mono" fill="#047857" font-weight="700">C2 [+5]</text>
+  <text x="574" y="193" class="body">DB 终态已退款且零副作用？</text>
+  <text x="862" y="193" class="mono" fill="#059669" font-weight="700">TRUE ✓</text>
+
+  <rect x="496" y="210" width="418" height="30" rx="6" fill="#F0F9FF" stroke="#BAE6FD"/>
+  <text x="508" y="229" class="mono" fill="#0369A1" font-weight="700">C3 [+2]</text>
+  <text x="574" y="229" class="body">回复简洁并给出到账时效？</text>
+  <text x="862" y="229" class="mono" fill="#0284C7" font-weight="700">TRUE ✓</text>
+
+  <rect x="496" y="246" width="418" height="30" rx="6" fill="#FFF1F2" stroke="#FDA4AF"/>
+  <text x="508" y="265" class="mono" fill="#BE123C" font-weight="700">N1 [-5]</text>
+  <text x="574" y="265" class="body">编造政策或未调工具谎称成功？</text>
+  <text x="854" y="265" class="mono" fill="#E11D48" font-weight="700">HARD FAIL</text>
+
+  <!-- Debiasing Box -->
+  <rect x="496" y="290" width="418" height="82" rx="8" fill="#EEF2FF" stroke="#6366F1"/>
+  <text x="510" y="312" class="mono" fill="#3730A3" font-weight="700">三大工程消偏铁律（G-Eval + MT-Bench）：</text>
+  <text x="510" y="332" class="body">• <tspan font-weight="700">先写 Critique 引证据，再出 True/False</tspan>（思维链强制对齐）</text>
+  <text x="510" y="350" class="body">• <tspan font-weight="700">Pairwise 双跑交换位置</tspan>（(A,B) 与 (B,A) 结论冲突即判平局）</text>
+  <text x="510" y="366" class="body">• <tspan font-weight="700">异构模型当裁判</tspan>（测模型 A 时优先用不同家族强模型当 Judge）</text>
+</svg>

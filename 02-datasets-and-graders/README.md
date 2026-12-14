@@ -4,11 +4,11 @@
 
 ## 章节规划
 
-| 章节 | 主题 | 计划 Cookbook 脚本 | 核心产出 |
-| :--- | :--- | :--- | :--- |
-| **Ch 05** | 从 Error Analysis（Open/Axial Coding）到黄金评测集构建 | `05_error_analysis_clustering.py` | Golden Dataset Schema 与 Dev/Val/Holdout 切分 |
-| **Ch 06** | 三层评分器金字塔（Grader Triad）与原子化加权 Rubric 工程 | `06_grader_triad_and_rubric.py` | [原子 Rubric 模板](../templates/atomic_rubric_template.yaml) |
-| **Ch 07** | 裁判校准（TPR/TNR/$\kappa$）、标准漂移与 Agent-as-a-Judge | `07_judge_calibration_and_agent_judge.py` | 裁判校准验收报告 + 主动取证裁判原型 |
+| 章节 | 主题 | 状态 | Cookbook 脚本 | 核心产出 |
+| :--- | :--- | :---: | :--- | :--- |
+| **[Ch 05](./ch05-error-analysis-and-golden-dataset.md)** | 从 Error Analysis（Open/Axial Coding）到黄金评测集构建 | ✅ 已完成 | [`05_error_analysis_clustering.py`](./05_error_analysis_clustering.py) | [`golden_dataset_schema.json`](../templates/golden_dataset_schema.json) |
+| **[Ch 06](./ch06-grader-triad-and-rubric.md)** | 三层评分器金字塔（Grader Triad）与原子化加权 Rubric 工程 | ✅ 已完成 | [`06_grader_triad_and_rubric.py`](./06_grader_triad_and_rubric.py) | [`atomic_rubric_template.yaml`](../templates/atomic_rubric_template.yaml) |
+| **[Ch 07](./ch07-judge-calibration-and-agent-judge.md)** | 裁判校准（TPR/TNR/$\kappa$）、标准漂移与 Agent-as-a-Judge | ✅ 已完成 | [`07_judge_calibration_and_agent_judge.py`](./07_judge_calibration_and_agent_judge.py) | [`judge_calibration_report.md`](../templates/judge_calibration_report.md) |
 
 ## 本模块必读中文文献
 

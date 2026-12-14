@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" role="img" aria-label="图 5-1：从真实日志到黄金评测集（Open/Axial Coding + 帕累托 + 三层切分）">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .nt { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; fill: #0F172A; }
+      .nb { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #475569; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 6 5; animation: go 1.5s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -22; } }
+    </style>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="394" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 05 · 图 5-1</text>
+  <text x="152" y="42" class="title">从真实日志到黄金评测集：Open Coding → Axial Coding → 帕累托 → 三层切分</text>
+  <text x="28" y="64" class="subtitle">拒绝拍脑袋造“工整假题”——一切高价值评测集都始于领域专家亲手细读 50–100 条真实失败轨迹</text>
+
+  <!-- Step 1 -->
+  <rect x="28" y="92" width="166" height="162" rx="12" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.8"/>
+  <rect x="28" y="92" width="166" height="30" rx="12" fill="#F0F9FF"/>
+  <rect x="28" y="110" width="166" height="12" fill="#F0F9FF"/>
+  <text x="111" y="112" text-anchor="middle" class="mono" fill="#0369A1">STEP 1 · 原始日志</text>
+  <text x="42" y="142" class="nt">真实失败轨迹</text>
+  <text x="42" y="164" class="nb">• 抽样 50–100 条</text>
+  <text x="42" y="182" class="nb">• 含口语、错别字</text>
+  <text x="42" y="200" class="nb">• 多意图与长尾坑</text>
+  <text x="42" y="218" class="nb">• 完整 Trace + DB</text>
+  <text x="42" y="242" class="mono" fill="#0284C7">脱敏 PII 后入池</text>
+
+  <line x1="194" y1="173" x2="218" y2="173" class="flow" marker-end="url(#ai)"/>
+
+  <!-- Step 2 -->
+  <rect x="222" y="92" width="166" height="162" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8"/>
+  <rect x="222" y="92" width="166" height="30" rx="12" fill="#EEF2FF"/>
+  <rect x="222" y="110" width="166" height="12" fill="#EEF2FF"/>
+  <text x="305" y="112" text-anchor="middle" class="mono" fill="#4338CA">STEP 2 · Open Coding</text>
+  <text x="236" y="142" class="nt">开放式自由笔记</text>
+  <text x="236" y="164" class="nb">• 领域负责人亲读</text>
+  <text x="236" y="182" class="nb">• 不预设死板分类</text>
+  <text x="236" y="200" class="nb">• 逐条写下最扎眼</text>
+  <text x="236" y="218" class="nb">  的第一处故障点</text>
+  <text x="236" y="242" class="mono" fill="#4F46E5">看懂真实怎么坏</text>
+
+  <line x1="388" y1="173" x2="412" y2="173" class="flow" marker-end="url(#ai)"/>
+
+  <!-- Step 3 -->
+  <rect x="416" y="92" width="166" height="162" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.8"/>
+  <rect x="416" y="92" width="166" height="30" rx="12" fill="#FFFBEB"/>
+  <rect x="416" y="110" width="166" height="12" fill="#FFFBEB"/>
+  <text x="499" y="112" text-anchor="middle" class="mono" fill="#B45309">STEP 3 · Axial Coding</text>
+  <text x="430" y="142" class="nt">轴心归类 + 帕累托</text>
+  <text x="430" y="164" class="nb">• 归纳 5–8 个互斥</text>
+  <text x="430" y="182" class="nb">  失败模式（Taxonomy）</text>
+  <text x="430" y="200" class="nb">• 按频次降序统计</text>
+  <text x="430" y="218" class="nb">• 锁定 Top-3 主因</text>
+  <text x="430" y="242" class="mono" fill="#D97706">20% 类别占 80% 故障</text>
+
+  <line x1="582" y1="173" x2="606" y2="173" class="flow" marker-end="url(#ai)"/>
+
+  <!-- Step 4 -->
+  <rect x="610" y="92" width="322" height="162" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+  <rect x="610" y="92" width="322" height="30" rx="12" fill="#ECFDF5"/>
+  <rect x="610" y="110" width="322" height="12" fill="#ECFDF5"/>
+  <text x="771" y="112" text-anchor="middle" class="mono" fill="#047857">STEP 4 · 防过拟合三层切分（Stratified Split）</text>
+
+  <!-- 3 Split Boxes inside Step 4 -->
+  <rect x="626" y="136" width="90" height="104" rx="8" fill="#EEF2FF" stroke="#6366F1"/>
+  <text x="671" y="156" text-anchor="middle" class="mono" fill="#3730A3">Dev (50%)</text>
+  <text x="671" y="176" text-anchor="middle" class="nb">日常调 Prompt</text>
+  <text x="671" y="194" text-anchor="middle" class="nb">看错题改代码</text>
+  <text x="671" y="218" text-anchor="middle" class="mono" fill="#4F46E5">高频开放</text>
+
+  <rect x="726" y="136" width="90" height="104" rx="8" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="771" y="156" text-anchor="middle" class="mono" fill="#B45309">Val (25%)</text>
+  <text x="771" y="176" text-anchor="middle" class="nb">校准 LLM Judge</text>
+  <text x="771" y="194" text-anchor="middle" class="nb">测 TPR/TNR/κ</text>
+  <text x="771" y="218" text-anchor="middle" class="mono" fill="#D97706">裁判专用</text>
+
+  <rect x="826" y="136" width="90" height="104" rx="8" fill="#FFF1F2" stroke="#E11D48"/>
+  <text x="871" y="156" text-anchor="middle" class="mono" fill="#BE123C">Holdout 25%</text>
+  <text x="871" y="176" text-anchor="middle" class="nb">发版前终审盲测</text>
+  <text x="871" y="194" text-anchor="middle" class="nb">禁止用于调参</text>
+  <text x="871" y="218" text-anchor="middle" class="mono" fill="#E11D48">严防过拟合</text>
+
+  <!-- Bottom Golden Ratio Strip -->
+  <rect x="28" y="276" width="904" height="108" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="48" y="302" class="nt" fill="#312E81">黄金评测集推荐样本配比（兼顾高频主路与高危边界）</text>
+
+  <!-- Stacked Ratio Bar (width=864) -->
+  <rect x="48" y="318" width="389" height="30" rx="6" fill="#10B981"/>
+  <text x="242" y="337" text-anchor="middle" class="mono" fill="#FFFFFF">45% 正常高频主路径</text>
+
+  <rect x="441" y="318" width="216" height="30" rx="6" fill="#F59E0B"/>
+  <text x="549" y="337" text-anchor="middle" class="mono" fill="#FFFFFF">25% 复杂/多跳/口语噪声边界</text>
+
+  <rect x="661" y="318" width="130" height="30" rx="6" fill="#0EA5E9"/>
+  <text x="726" y="337" text-anchor="middle" class="mono" fill="#FFFFFF">15% 拒答/无答案</text>
+
+  <rect x="795" y="318" width="117" height="30" rx="6" fill="#E11D48"/>
+  <text x="853" y="337" text-anchor="middle" class="mono" fill="#FFFFFF">15% 安全对抗</text>
+
+  <text x="48" y="370" class="nb">注：每个分层切分（Dev / Val / Holdout）均应按失败类别做<tspan font-weight="700" fill="#0F172A">分层抽样（Stratified Split）</tspan>并强制去重，确保三份数据分布一致且零泄漏。</text>
+</svg>

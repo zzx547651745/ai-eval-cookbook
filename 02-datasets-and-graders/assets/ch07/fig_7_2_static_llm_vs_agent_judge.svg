@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" role="img" aria-label="图 7-2：静态 LLM-as-a-Judge vs 主动 Agent-as-a-Judge 架构对比">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow-in { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.5s linear infinite; }
+      .flow-ro { fill: none; stroke: #E11D48; stroke-width: 2; stroke-dasharray: 5 5; animation: go 1.8s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E11D48"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="394" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 07 · 图 7-2</text>
+  <text x="152" y="42" class="title">静态 LLM-as-a-Judge vs. 主动 Agent-as-a-Judge（ICML 范式）架构对比</text>
+  <text x="28" y="64" class="subtitle">面对改代码、查数据库、多步调工具的复杂 Agent，仅靠“盲读对话文本”的静态裁判会系统性漏判</text>
+
+  <!-- Left: Static LLM Judge -->
+  <rect x="28" y="86" width="420" height="296" rx="14" fill="#FFFFFF" stroke="#FECDD3" stroke-width="1.8"/>
+  <rect x="28" y="86" width="420" height="36" rx="14" fill="#FFF1F2"/>
+  <rect x="28" y="110" width="420" height="12" fill="#FFF1F2"/>
+  <text x="46" y="109" class="h3" fill="#BE123C">传统方案：静态 LLM-as-a-Judge（只看文本）</text>
+
+  <rect x="48" y="142" width="128" height="62" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="112" y="166" text-anchor="middle" class="mono" fill="#334155">对话文本 / 总结</text>
+  <text x="112" y="186" text-anchor="middle" class="body">“Bug 已修复”</text>
+
+  <line x1="176" y1="173" x2="214" y2="173" class="flow-ro" marker-end="url(#ar)"/>
+
+  <rect x="218" y="142" width="110" height="62" rx="8" fill="#FFF1F2" stroke="#F43F5E"/>
+  <text x="273" y="166" text-anchor="middle" class="mono" fill="#BE123C">静态裁判</text>
+  <text x="273" y="186" text-anchor="middle" class="body">无任何工具</text>
+
+  <line x1="328" y1="173" x2="354" y2="173" class="flow-ro" marker-end="url(#ar)"/>
+
+  <rect x="358" y="148" width="72" height="50" rx="8" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="394" y="170" text-anchor="middle" class="mono" fill="#059669">误判</text>
+  <text x="394" y="188" text-anchor="middle" class="mono" fill="#059669">PASS?</text>
+
+  <rect x="48" y="226" width="382" height="136" rx="10" fill="#FFF1F2" stroke="#FDA4AF"/>
+  <text x="64" y="250" class="mono" fill="#BE123C">三大结构性盲区：</text>
+  <text x="64" y="274" class="body">• 看不见真实文件目录、代码 Diff 与数据库终态</text>
+  <text x="64" y="296" class="body">• 无法运行单元测试，只能轻信被测 Agent 的自述</text>
+  <text x="64" y="318" class="body">• 超长多步轨迹塞进单次 Prompt 极易遗漏中间坏步骤</text>
+  <text x="64" y="344" class="mono" fill="#E11D48">结论：只适合纯文本问答/摘要，测复杂 Agent 极不靠谱</text>
+
+  <!-- Right: Active Agent-as-a-Judge -->
+  <rect x="468" y="86" width="464" height="296" rx="14" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.2"/>
+  <rect x="468" y="86" width="464" height="36" rx="14" fill="#EEF2FF"/>
+  <rect x="468" y="110" width="464" height="12" fill="#EEF2FF"/>
+  <text x="486" y="109" class="h3" fill="#312E81">高阶范式：主动 Agent-as-a-Judge（带工具取证）</text>
+
+  <!-- Agent Judge Hub -->
+  <rect x="488" y="142" width="132" height="72" rx="10" fill="#4F46E5"/>
+  <text x="554" y="170" text-anchor="middle" class="mono" fill="#FFFFFF">Agent Judge</text>
+  <text x="554" y="190" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="11" fill="#E0E7FF">规划 → 取证 → 裁决</text>
+
+  <!-- 3 Evidence Tools -->
+  <line x1="620" y1="158" x2="664" y2="146" class="flow-in" marker-end="url(#ai)"/>
+  <line x1="620" y1="178" x2="664" y2="178" class="flow-in" marker-end="url(#ai)"/>
+  <line x1="620" y1="198" x2="664" y2="210" class="flow-in" marker-end="url(#ai)"/>
+
+  <rect x="668" y="132" width="244" height="28" rx="6" fill="#F0F9FF" stroke="#0EA5E9"/>
+  <text x="680" y="150" class="mono" fill="#0369A1">Tool 1 · read_file / git_diff</text>
+
+  <rect x="668" y="166" width="244" height="28" rx="6" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="680" y="184" class="mono" fill="#047857">Tool 2 · query_sandbox_db</text>
+
+  <rect x="668" y="200" width="244" height="28" rx="6" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="680" y="218" class="mono" fill="#B45309">Tool 3 · run_pytest / verify_api</text>
+
+  <!-- Bottom Evidence Verdict -->
+  <rect x="488" y="244" width="424" height="118" rx="10" fill="#EEF2FF" stroke="#6366F1"/>
+  <text x="504" y="268" class="mono" fill="#3730A3">主动取证后输出可审计结论（Evidence-Backed Verdict）：</text>
+  <text x="504" y="292" class="body">• 实测查库发现订单仍为 PAID / 跑 pytest 暴露回归用例失败</text>
+  <text x="504" y="314" class="body">• 同时核验过程里程碑（中间产物正确性），精准定位卡点步骤</text>
+  <text x="504" y="340" class="mono" fill="#059669">✓ 论文实证：与人类专家一致率可达 90%+，成本仅为人工的 2%</text>
+</svg>

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="960" height="390" role="img" aria-label="图 5-2：受控合成数据扩增维度矩阵（防分布塌缩）">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.6s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="374" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 05 · 图 5-2</text>
+  <text x="152" y="42" class="title">受控合成数据扩增：为什么“让 LLM 随便出 100 题”一定会失效？</text>
+  <text x="28" y="64" class="subtitle">自由生成会导致严重的“分布塌缩（全是一个味儿的工整题）”；正确做法是先定义正交维度元组再受控生成</text>
+
+  <!-- Left: Naive Synthetic (Bad) -->
+  <rect x="28" y="86" width="300" height="276" rx="14" fill="#FFFFFF" stroke="#FECDD3" stroke-width="1.8"/>
+  <rect x="28" y="86" width="300" height="36" rx="14" fill="#FFF1F2"/>
+  <rect x="28" y="110" width="300" height="12" fill="#FFF1F2"/>
+  <text x="46" y="109" class="h3" fill="#BE123C">✗ 反模式：无约束自由生成</text>
+  <text x="46" y="146" class="mono" fill="#64748B">Prompt: "帮我生成 100 条客服测试题"</text>
+  <rect x="46" y="160" width="264" height="114" rx="8" fill="#FFF1F2" stroke="#FDA4AF"/>
+  <text x="58" y="182" class="body">• “您好，请问如何取消订单？”</text>
+  <text x="58" y="202" class="body">• “您好，请问如何申请退款？”</text>
+  <text x="58" y="222" class="body">• “您好，请问如何修改地址？”</text>
+  <text x="58" y="246" class="mono" fill="#E11D48">→ 句式高度雷同（Mode Collapse）</text>
+  <text x="58" y="264" class="mono" fill="#E11D48">→ 离线 98%，上线遇口语/多意图秒崩</text>
+  <text x="46" y="302" class="body" fill="#9F1239">后果：虚假安全感，测不出任何长尾边界。</text>
+
+  <!-- Right: Controlled Dimension Matrix (Good) -->
+  <rect x="348" y="86" width="584" height="276" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+  <rect x="348" y="86" width="584" height="36" rx="14" fill="#ECFDF5"/>
+  <rect x="348" y="110" width="584" height="12" fill="#ECFDF5"/>
+  <text x="366" y="109" class="h3" fill="#047857">✓ 正解：四维正交矩阵抽样 → 生成 → 去重与人工抽检</text>
+
+  <!-- 4 Dimension Columns -->
+  <rect x="366" y="138" width="118" height="116" rx="8" fill="#EEF2FF" stroke="#6366F1"/>
+  <text x="425" y="158" text-anchor="middle" class="mono" fill="#3730A3">① 用户画像</text>
+  <text x="378" y="180" class="body">• 急躁催单客</text>
+  <text x="378" y="198" class="body">• 老年语音输入</text>
+  <text x="378" y="216" class="body">• 企业批量采购</text>
+  <text x="378" y="234" class="body">• 恶意套话用户</text>
+
+  <rect x="494" y="138" width="118" height="116" rx="8" fill="#F0F9FF" stroke="#0EA5E9"/>
+  <text x="553" y="158" text-anchor="middle" class="mono" fill="#0369A1">② 业务意图</text>
+  <text x="506" y="180" class="body">• 拆单部分退款</text>
+  <text x="506" y="198" class="body">• 跨日改签机票</text>
+  <text x="506" y="216" class="body">• 超期政策拒答</text>
+  <text x="506" y="234" class="body">• 双意图夹杂</text>
+
+  <rect x="622" y="138" width="118" height="116" rx="8" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="681" y="158" text-anchor="middle" class="mono" fill="#B45309">③ 语言噪声</text>
+  <text x="634" y="180" class="body">• 同音错别字</text>
+  <text x="634" y="198" class="body">• 省略主语指代</text>
+  <text x="634" y="216" class="body">• 中英混杂缩写</text>
+  <text x="634" y="234" class="body">• 无标点长语音</text>
+
+  <rect x="750" y="138" width="164" height="116" rx="8" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="832" y="158" text-anchor="middle" class="mono" fill="#047857">④ 质量门禁过滤</text>
+  <text x="762" y="180" class="body">• 语义去重（Sim &lt; 0.85）</text>
+  <text x="762" y="198" class="body">• Schema 合法性校验</text>
+  <text x="762" y="216" class="body">• 专家抽检 ≥ 20%</text>
+  <text x="762" y="234" class="body">• 真实度不过关即淘汰</text>
+
+  <!-- Bottom Example Tuple -->
+  <line x1="638" y1="254" x2="638" y2="278" class="flow" marker-end="url(#ai)"/>
+  <rect x="366" y="284" width="548" height="60" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="380" y="305" class="mono" fill="#4338CA">组合元组：[急躁催单客 × 拆单部分退款 × 无标点错别字]</text>
+  <text x="380" y="328" class="body">生成样本：“昨天买的两件衣服只要退那件黑色的红色的别动赶紧退我钱订单号好像是9021”</text>
+</svg>

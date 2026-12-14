@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="图 6-1：Anthropic 三层评分器金字塔（Grader Triad）">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .lt { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14.5px; font-weight: 700; }
+      .lb { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; }
+      .flow { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 6 5; animation: go 1.6s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -22; } }
+    </style>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="404" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 06 · 图 6-1</text>
+  <text x="152" y="42" class="title">Anthropic 三层评分器金字塔（Grader Triad）：能用代码判，绝不用大模型判</text>
+  <text x="28" y="64" class="subtitle">自下而上成本与方差递增：用 L1 确定性代码兜住 70% 客观底线，L2 裁判负责语义，L3 人工做最终校准锚点</text>
+
+  <!-- Tier 3 (Top): Human Experts -->
+  <rect x="176" y="88" width="608" height="84" rx="12" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8"/>
+  <rect x="176" y="88" width="166" height="84" rx="12" fill="#E11D48"/>
+  <rect x="326" y="88" width="16" height="84" fill="#E11D48"/>
+  <text x="259" y="124" text-anchor="middle" class="mono" fill="#FFE4E6">L3 · 塔尖（抽检校准）</text>
+  <text x="259" y="146" text-anchor="middle" class="lt" fill="#FFFFFF">人工专家评审</text>
+  <text x="360" y="116" class="lb"><tspan font-weight="700" fill="#9F1239">职责</tspan>：标定黄金真值、校准 L2 裁判（TPR/TNR/κ）、攻克主观审美与高风险合规</text>
+  <text x="360" y="140" class="lb"><tspan font-weight="700" fill="#9F1239">特性</tspan>：权威最高但最慢最贵；不跑全量回归，只做 50–100 条金标与线上抽检</text>
+
+  <!-- Tier 2 (Middle): Model-based Graders -->
+  <rect x="116" y="190" width="728" height="90" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2"/>
+  <rect x="116" y="190" width="176" height="90" rx="12" fill="#D97706"/>
+  <rect x="276" y="190" width="16" height="90" fill="#D97706"/>
+  <text x="204" y="226" text-anchor="middle" class="mono" fill="#FEF3C7">L2 · 中坚（开放语义）</text>
+  <text x="204" y="248" text-anchor="middle" class="lt" fill="#FFFFFF">LLM / Agent Judge</text>
+  <text x="310" y="218" class="lb"><tspan font-weight="700" fill="#92400E">职责</tspan>：评估忠实度、语气、指令完备性、多步推理合理性等难以写死规则的维度</text>
+  <text x="310" y="242" class="lb"><tspan font-weight="700" fill="#92400E">工程铁律</tspan>：必须用<tspan font-weight="700" fill="#B45309">原子化 Rubric + 先 Critique 后 Pass/Fail + 消偏校准</tspan></text>
+  <text x="310" y="264" class="mono" fill="#B45309">速度：秒级 ｜ 成本：低–中 ｜ 风险：存在位置/冗长/自我偏好三大偏差</text>
+
+  <!-- Tier 1 (Base): Deterministic Code Assertions -->
+  <rect x="44" y="298" width="872" height="94" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="2.2"/>
+  <rect x="44" y="298" width="188" height="94" rx="12" fill="#059669"/>
+  <rect x="216" y="298" width="16" height="94" fill="#059669"/>
+  <text x="138" y="336" text-anchor="middle" class="mono" fill="#D1FAE5">L1 · 底座（永远首选）</text>
+  <text x="138" y="358" text-anchor="middle" class="lt" fill="#FFFFFF">确定性代码与状态断言</text>
+  <text x="250" y="324" class="lb"><tspan font-weight="700" fill="#047857">职责</tspan>：JSON Schema 校验、正则/字数约束、工具参数 AST、单元测试、数据库终态与零副作用检查</text>
+  <text x="250" y="348" class="lb"><tspan font-weight="700" fill="#047857">优势</tspan>：<tspan font-weight="700" fill="#059669">毫秒级、零成本、零随机方差、100% 可复现</tspan>——先由 L1 一票否决，通过后再送 L2 省钱又精准</text>
+  <text x="250" y="372" class="mono" fill="#047857">推荐配比：业务回归集中 ≥ 60%–70% 的检查项应尽量下沉为 L1 确定性断言</text>
+
+  <!-- Right Escalation Arrow -->
+  <line x1="928" y1="340" x2="928" y2="128" class="flow" marker-end="url(#ai)"/>
+</svg>

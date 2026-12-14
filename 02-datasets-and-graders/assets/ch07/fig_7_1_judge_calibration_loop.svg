@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" role="img" aria-label="图 7-1：Criteria Drift 与 LLM Judge 人机协同校准准入闭环">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .nt { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; fill: #0F172A; }
+      .nb { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #475569; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow-in { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 6 5; animation: go 1.5s linear infinite; }
+      .flow-ro { fill: none; stroke: #E11D48; stroke-width: 2.2; stroke-dasharray: 6 5; animation: go 1.8s linear infinite; }
+      .flow-em { fill: none; stroke: #10B981; stroke-width: 2.4; stroke-dasharray: 6 5; animation: go 1.5s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -22; } }
+    </style>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E11D48"/>
+    </marker>
+    <marker id="ae" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="394" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 07 · 图 7-1</text>
+  <text x="152" y="42" class="title">谁来检验裁判？（Who Validates the Validators）：LLM Judge 量化校准与准入闭环</text>
+  <text x="28" y="64" class="subtitle">未经人工金标集校准的 LLM Judge 禁止直接上岗——必须通过 TPR、TNR 与 Cohen's κ 三重红线验收</text>
+
+  <!-- Step 1: Human Val Set -->
+  <rect x="28" y="96" width="176" height="148" rx="12" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.8"/>
+  <rect x="28" y="96" width="176" height="28" rx="12" fill="#F0F9FF"/>
+  <rect x="28" y="112" width="176" height="12" fill="#F0F9FF"/>
+  <text x="116" y="115" text-anchor="middle" class="mono" fill="#0369A1">1. 人工金标 Val 集</text>
+  <text x="42" y="144" class="nt">50–100 条盲标</text>
+  <text x="42" y="166" class="nb">• 领域专家独立标</text>
+  <text x="42" y="184" class="nb">  Pass / Fail 真值</text>
+  <text x="42" y="202" class="nb">• 含正负均衡样本</text>
+  <text x="42" y="226" class="mono" fill="#0284C7">绝对不用于调 Prompt</text>
+
+  <line x1="204" y1="170" x2="232" y2="170" class="flow-in" marker-end="url(#ai)"/>
+
+  <!-- Step 2: Run Judge -->
+  <rect x="236" y="96" width="176" height="148" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8"/>
+  <rect x="236" y="96" width="176" height="28" rx="12" fill="#EEF2FF"/>
+  <rect x="236" y="112" width="176" height="12" fill="#EEF2FF"/>
+  <text x="324" y="115" text-anchor="middle" class="mono" fill="#4338CA">2. 跑待测 Judge</text>
+  <text x="250" y="144" class="nt">自动批改 Val 集</text>
+  <text x="250" y="166" class="nb">• 按原子 Rubric 评</text>
+  <text x="250" y="184" class="nb">• 先出 Critique</text>
+  <text x="250" y="202" class="nb">• 后出 Pass / Fail</text>
+  <text x="250" y="226" class="mono" fill="#4F46E5">记录全部判定明细</text>
+
+  <line x1="412" y1="170" x2="440" y2="170" class="flow-in" marker-end="url(#ai)"/>
+
+  <!-- Step 3: Confusion Matrix & Gate -->
+  <rect x="444" y="88" width="240" height="164" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2"/>
+  <rect x="444" y="88" width="240" height="28" rx="12" fill="#FFFBEB"/>
+  <rect x="444" y="104" width="240" height="12" fill="#FFFBEB"/>
+  <text x="564" y="107" text-anchor="middle" class="mono" fill="#B45309">3. 混淆矩阵与量化准入门禁</text>
+  <text x="460" y="136" class="nb"><tspan font-weight="700" fill="#0F172A">TPR（真阳率）</tspan>：好回答别误杀 ≥ 85%</text>
+  <text x="460" y="158" class="nb"><tspan font-weight="700" fill="#0F172A">TNR（真阴率）</tspan>：坏回答别放行 ≥ 85%</text>
+  <text x="460" y="180" class="nb"><tspan font-weight="700" fill="#0F172A">Cohen's κ</tspan>：剔除巧合一致 ≥ 0.70</text>
+  <rect x="460" y="198" width="208" height="38" rx="6" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="564" y="215" text-anchor="middle" class="mono" fill="#B45309">三项全达标？</text>
+  <text x="564" y="230" text-anchor="middle" class="nb">任一不达标 → 禁止上线！</text>
+
+  <!-- Gate Pass -> Step 4 -->
+  <line x1="684" y1="170" x2="736" y2="170" class="flow-em" marker-end="url(#ae)"/>
+  <text x="710" y="160" text-anchor="middle" class="mono" fill="#059669">PASS</text>
+
+  <rect x="742" y="114" width="190" height="112" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+  <text x="837" y="144" text-anchor="middle" class="mono" fill="#047857">✓ 准许上岗（Production）</text>
+  <text x="837" y="168" text-anchor="middle" class="nb">接入全量回归与线上抽样</text>
+  <text x="837" y="188" text-anchor="middle" class="nb">并附带置信区间误差修正</text>
+  <text x="837" y="210" text-anchor="middle" class="mono" fill="#059669">定期复检防漂移</text>
+
+  <!-- Gate Fail Loop -> Fix Criteria Drift -->
+  <path d="M 564 252 L 564 326 Q 564 342 548 342 L 340 342 Q 324 342 324 326 L 324 252" class="flow-ro" marker-end="url(#ar)"/>
+  <rect x="348" y="302" width="444" height="72" rx="10" fill="#FFF1F2" stroke="#F43F5E" stroke-width="1.5"/>
+  <text x="570" y="325" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="12.5" font-weight="700" fill="#BE123C">
+    ✗ 未达标分支：导出全部 FP（放行坏答案）与 FN（误杀好答案）分歧样例
+  </text>
+  <text x="570" y="346" text-anchor="middle" class="nb" fill="#9F1239">
+    应对 Criteria Drift（标准漂移）：专家细读分歧 → 明确边界条款 / 补充 Few-shot 反例 → 迭代 Rubric 重跑校准
+  </text>
+  <text x="570" y="364" text-anchor="middle" class="mono" fill="#E11D48">
+    通常只需 2–3 轮分歧复盘，即可把裁判 TPR/TNR 从 65% 拉升至 90%+
+  </text>
+</svg>
