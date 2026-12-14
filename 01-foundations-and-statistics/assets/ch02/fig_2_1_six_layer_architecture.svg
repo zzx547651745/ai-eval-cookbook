@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-label="图 2-1：AI 评测体系六大组成模块全景架构图">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .card { fill: #FFFFFF; stroke-width: 1.8; }
+      .c-t { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; fill: #0F172A; }
+      .c-en { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; fill: #64748B; }
+      .c-b { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .chip { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 600; }
+      .flow { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 6 5; animation: dash 1.7s linear infinite; }
+      .flow-back { fill: none; stroke: #0284C7; stroke-width: 2.2; stroke-dasharray: 6 5; animation: dash 2.1s linear infinite; }
+      @keyframes dash { to { stroke-dashoffset: -22; } }
+    </style>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="454" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 02 · 图 2-1</text>
+  <text x="152" y="42" class="title">AI 评测体系六大核心组成模块全景架构（Eval Flywheel）</text>
+  <text x="28" y="64" class="subtitle">从目标规范 → 数据沙箱 → 执行引擎 → 分层裁判 → 统计归因 → 生产回流，六大组件咬合构成完整闭环</text>
+
+  <!-- Row 1: Layers 1, 2, 3 -->
+  <!-- Layer 1 -->
+  <rect x="28" y="86" width="276" height="142" rx="12" class="card" stroke="#4F46E5"/>
+  <rect x="28" y="86" width="276" height="6" rx="3" fill="#4F46E5"/>
+  <rect x="44" y="102" width="24" height="24" rx="12" fill="#4F46E5"/>
+  <text x="56" y="118" text-anchor="middle" class="chip" fill="#FFFFFF">1</text>
+  <text x="76" y="118" class="c-t">目标与规范层</text>
+  <text x="44" y="138" class="c-en">Spec &amp; Benchmark Layer</text>
+  <text x="44" y="159" class="c-b">• 明确业务目标与 Capability/Regression</text>
+  <text x="44" y="177" class="c-b">• 锁定 Artifact Bundle 版本指纹</text>
+  <rect x="44" y="192" width="244" height="24" rx="6" fill="#EEF2FF"/>
+  <text x="166" y="208" text-anchor="middle" class="chip" fill="#4338CA">对应：Ch 01–04 ｜ HELM / CLEAR</text>
+
+  <line x1="304" y1="157" x2="338" y2="157" class="flow" marker-end="url(#ai)"/>
+
+  <!-- Layer 2 -->
+  <rect x="342" y="86" width="276" height="142" rx="12" class="card" stroke="#0EA5E9"/>
+  <rect x="342" y="86" width="276" height="6" rx="3" fill="#0EA5E9"/>
+  <rect x="358" y="102" width="24" height="24" rx="12" fill="#0284C7"/>
+  <text x="370" y="118" text-anchor="middle" class="chip" fill="#FFFFFF">2</text>
+  <text x="390" y="118" class="c-t">数据集与环境层</text>
+  <text x="358" y="138" class="c-en">Dataset &amp; Stateful Sandbox</text>
+  <text x="358" y="159" class="c-b">• 黄金集（Dev / Val / Holdout 隔离）</text>
+  <text x="358" y="177" class="c-b">• DB/容器/网页沙箱 + 用户模拟器</text>
+  <rect x="358" y="192" width="244" height="24" rx="6" fill="#F0F9FF"/>
+  <text x="480" y="208" text-anchor="middle" class="chip" fill="#0369A1">对应：Ch 05, 10–16 ｜ Docker / Mock DB</text>
+
+  <line x1="618" y1="157" x2="652" y2="157" class="flow" marker-end="url(#ai)"/>
+
+  <!-- Layer 3 -->
+  <rect x="656" y="86" width="276" height="142" rx="12" class="card" stroke="#10B981"/>
+  <rect x="656" y="86" width="276" height="6" rx="3" fill="#10B981"/>
+  <rect x="672" y="102" width="24" height="24" rx="12" fill="#059669"/>
+  <text x="684" y="118" text-anchor="middle" class="chip" fill="#FFFFFF">3</text>
+  <text x="704" y="118" class="c-t">被测系统与执行引擎层</text>
+  <text x="672" y="138" class="c-en">SUT &amp; Eval Harness</text>
+  <text x="672" y="159" class="c-b">• 并发调度、多试次采样（Trials × k）</text>
+  <text x="672" y="177" class="c-b">• 超时熔断 + 录制 Transcript/Outcome</text>
+  <rect x="672" y="192" width="244" height="24" rx="6" fill="#ECFDF5"/>
+  <text x="794" y="208" text-anchor="middle" class="chip" fill="#047857">对应：Ch 08–16 ｜ Inspect AI / EvalScope</text>
+
+  <!-- Connector 3 -> 4 (vertical down on right) -->
+  <path d="M 794 228 L 794 260" class="flow" marker-end="url(#ai)"/>
+
+  <!-- Row 2: Layers 6 <- 5 <- 4 (right to left flow) -->
+  <!-- Layer 4 (Right) -->
+  <rect x="656" y="266" width="276" height="142" rx="12" class="card" stroke="#F59E0B"/>
+  <rect x="656" y="266" width="276" height="6" rx="3" fill="#F59E0B"/>
+  <rect x="672" y="282" width="24" height="24" rx="12" fill="#D97706"/>
+  <text x="684" y="298" text-anchor="middle" class="chip" fill="#FFFFFF">4</text>
+  <text x="704" y="298" class="c-t">评分与裁判层</text>
+  <text x="672" y="318" class="c-en">Grader Triad &amp; Calibration</text>
+  <text x="672" y="339" class="c-b">• 代码/状态断言 → Rubric Judge → 人工</text>
+  <text x="672" y="357" class="c-b">• 偏差治理 + TPR/TNR/κ 对齐校准</text>
+  <rect x="672" y="372" width="244" height="24" rx="6" fill="#FFFBEB"/>
+  <text x="794" y="388" text-anchor="middle" class="chip" fill="#B45309">对应：Ch 06–07 ｜ Ragas / AgentEvals</text>
+
+  <line x1="656" y1="337" x2="622" y2="337" class="flow" marker-end="url(#ai)"/>
+
+  <!-- Layer 5 (Middle) -->
+  <rect x="342" y="266" width="276" height="142" rx="12" class="card" stroke="#F43F5E"/>
+  <rect x="342" y="266" width="276" height="6" rx="3" fill="#F43F5E"/>
+  <rect x="358" y="282" width="24" height="24" rx="12" fill="#E11D48"/>
+  <text x="370" y="298" text-anchor="middle" class="chip" fill="#FFFFFF">5</text>
+  <text x="390" y="298" class="c-t">统计分析与归因层</text>
+  <text x="358" y="318" class="c-en">Stats &amp; Error Analysis</text>
+  <text x="358" y="339" class="c-b">• 95% CI / 配对检验 / pass^k 稳定性</text>
+  <text x="358" y="357" class="c-b">• 失败聚类 + 质量/成本/延迟帕累托</text>
+  <rect x="358" y="372" width="244" height="24" rx="6" fill="#FFF1F2"/>
+  <text x="480" y="388" text-anchor="middle" class="chip" fill="#BE123C">对应：Ch 03, 05, 09 ｜ common/stats.py</text>
+
+  <line x1="342" y1="337" x2="308" y2="337" class="flow" marker-end="url(#ai)"/>
+
+  <!-- Layer 6 (Left) -->
+  <rect x="28" y="266" width="276" height="142" rx="12" class="card" stroke="#6366F1"/>
+  <rect x="28" y="266" width="276" height="6" rx="3" fill="#6366F1"/>
+  <rect x="44" y="282" width="24" height="24" rx="12" fill="#4F46E5"/>
+  <text x="56" y="298" text-anchor="middle" class="chip" fill="#FFFFFF">6</text>
+  <text x="76" y="298" class="c-t">工程闭环与观测层</text>
+  <text x="44" y="318" class="c-en">EvalOps &amp; Data Flywheel</text>
+  <text x="44" y="339" class="c-b">• CI/CD 发版门禁、灰度与语义熔断</text>
+  <text x="44" y="357" class="c-b">• OTel Trace 观测 + Badcase 自动回流</text>
+  <rect x="44" y="372" width="244" height="24" rx="6" fill="#EEF2FF"/>
+  <text x="166" y="388" text-anchor="middle" class="chip" fill="#4338CA">对应：Ch 18–20 ｜ Promptfoo / Langfuse</text>
+
+  <!-- Feedback Loop Arrow 6 -> 2 -->
+  <path d="M 166 408 L 166 436 Q 166 446 176 446 L 470 446 Q 480 446 480 436 L 480 416" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+  <path d="M 166 266 L 166 234" class="flow-back" marker-end="url(#ac)"/>
+  <rect x="92" y="236" width="148" height="22" rx="11" fill="#F0F9FF" stroke="#0EA5E9"/>
+  <text x="166" y="251" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10.5" font-weight="700" fill="#0369A1">Badcase 回流迭代 ↑</text>
+
+  <!-- Footer Note -->
+  <text x="480" y="438" text-anchor="middle" class="subtitle">提示：任何单一开源工具通常只覆盖其中 1–2 层；工程落地的关键是用标准化协议（如 OTel / JSONL）串联六层形成飞轮</text>
+</svg>

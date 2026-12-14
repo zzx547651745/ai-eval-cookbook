@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="图 1-4：Transcript（执行轨迹）与 Outcome（环境终态）分离评测原则">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14.5px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; }
+      .scan { animation: scan 2.8s ease-in-out infinite; }
+      @keyframes scan { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.45; } }
+    </style>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="424" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 01 · 图 1-4</text>
+  <text x="152" y="42" class="title">为什么必须分离评估 Transcript（执行轨迹）与 Outcome（环境终态）？</text>
+  <text x="28" y="64" class="subtitle">只看对话文本会被“嘴上答应”欺骗；只看终态又会漏掉“死循环绕路”与“误删无关数据（Collateral Damage）”</text>
+
+  <!-- Case A -->
+  <rect x="28" y="84" width="442" height="272" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="28" y="84" width="442" height="36" rx="14" fill="#FFF1F2"/>
+  <rect x="28" y="108" width="442" height="12" fill="#FFF1F2"/>
+  <text x="48" y="108" class="h3" fill="#BE123C">陷阱 A：嘴上完美，状态未变（假阳性重灾区）</text>
+
+  <!-- Transcript Box A -->
+  <rect x="46" y="136" width="406" height="74" rx="10" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="62" y="158" class="mono" fill="#047857" font-weight="700">Transcript（对话与轨迹）看起来很美 ✓</text>
+  <text x="62" y="178" class="body">Agent 回复：“您好！已成功为您取消机票并原路退款。”</text>
+  <text x="62" y="196" class="body" fill="#059669">→ 纯文本 LLM Judge 极易给出 5/5 满分！</text>
+
+  <!-- Outcome Box A -->
+  <rect x="46" y="222" width="406" height="74" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.8" class="scan"/>
+  <text x="62" y="244" class="mono" fill="#BE123C" font-weight="700">Outcome（数据库真实终态）露馅了 ✗</text>
+  <text x="62" y="264" class="mono" fill="#881337">SELECT status FROM bookings WHERE id=9021;</text>
+  <text x="62" y="282" class="mono" fill="#E11D48" font-weight="700">=> status = "CONFIRMED" (根本没调取消 API)</text>
+
+  <rect x="46" y="308" width="406" height="34" rx="8" fill="#E11D48"/>
+  <text x="249" y="329" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">
+    正确结论：FAIL — 必须以 Outcome 终态断言一票否决
+  </text>
+
+  <!-- Case B -->
+  <rect x="490" y="84" width="442" height="272" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="490" y="84" width="442" height="36" rx="14" fill="#FFFBEB"/>
+  <rect x="490" y="108" width="442" height="12" fill="#FFFBEB"/>
+  <text x="510" y="108" class="h3" fill="#B45309">陷阱 B：终态达成，过程失控（副作用与成本失血）</text>
+
+  <!-- Outcome Box B -->
+  <rect x="508" y="136" width="406" height="74" rx="10" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="524" y="158" class="mono" fill="#047857" font-weight="700">Outcome（目标记录终态）达成 ✓</text>
+  <text x="524" y="178" class="mono" fill="#065F46">bookings[9021].status == "CANCELLED"</text>
+  <text x="524" y="196" class="body" fill="#059669">→ 只查单条目标记录的脚本会误判 PASS！</text>
+
+  <!-- Transcript Box B -->
+  <rect x="508" y="222" width="406" height="74" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.8" class="scan"/>
+  <text x="524" y="244" class="mono" fill="#B45309" font-weight="700">Transcript + 全局状态审计发现隐患 ✗</text>
+  <text x="524" y="264" class="body">• 轨迹中死循环调用查询接口 8 次（耗资 5x）</text>
+  <text x="524" y="282" class="body" fill="#BE123C">• 顺手把用户另一张无关订单 #9022 也取消了（副作用）</text>
+
+  <rect x="508" y="308" width="406" height="34" rx="8" fill="#D97706"/>
+  <text x="711" y="329" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">
+    正确结论：FAIL — 需同时校验全局无副作用与轨迹效率
+  </text>
+
+  <!-- Bottom Principle Banner -->
+  <rect x="28" y="372" width="904" height="44" rx="10" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.5"/>
+  <text x="480" y="399" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#312E81">
+    黄金双检原则：Outcome（环境终态 + 零副作用）定“成败底线”，Transcript（执行轨迹）定“效率、安全与失败归因”
+  </text>
+</svg>

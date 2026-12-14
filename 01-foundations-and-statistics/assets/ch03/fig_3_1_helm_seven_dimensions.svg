@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" role="img" aria-label="图 3-1：HELM 七维全景评估体系">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .ct { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .cb { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #475569; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 600; }
+      .radar-poly { fill: rgba(79, 70, 229, 0.16); stroke: #4F46E5; stroke-width: 2.2; animation: breathe 3s ease-in-out infinite; }
+      .radar-poly2 { fill: rgba(244, 63, 94, 0.10); stroke: #F43F5E; stroke-width: 1.8; stroke-dasharray: 5 4; }
+      @keyframes breathe { 0%, 100% { fill-opacity: 0.22; } 50% { fill-opacity: 0.10; } }
+    </style>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="394" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 03 · 图 3-1</text>
+  <text x="152" y="42" class="title">HELM 七维全景评估框架：为什么“只看准确率”会选出上线即翻车的模型？</text>
+  <text x="28" y="64" class="subtitle">模型 B 准确率略高但校准差、脆弱且昂贵；生产选型必须把 7 个维度放在同一张多维体检表上权衡</text>
+
+  <!-- Left: Clean 7-axis Radar Chart (cx=235, cy=238, r=112) -->
+  <rect x="28" y="84" width="414" height="300" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+
+  <!-- Concentric heptagon rings -->
+  <!-- 7 angles: -90, -38.6, 12.9, 64.3, 115.7, 167.1, 218.6 deg -->
+  <polygon points="235,126 322,168 344,263 283,339 187,339 126,263 148,168" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+  <polygon points="235,163 293,191 308,255 267,305 203,305 162,255 177,191" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+  <polygon points="235,201 264,215 271,246 251,272 219,272 199,246 206,215" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Axes -->
+  <g stroke="#CBD5E1" stroke-width="1">
+    <line x1="235" y1="238" x2="235" y2="126"/>
+    <line x1="235" y1="238" x2="322" y2="168"/>
+    <line x1="235" y1="238" x2="344" y2="263"/>
+    <line x1="235" y1="238" x2="283" y2="339"/>
+    <line x1="235" y1="238" x2="187" y2="339"/>
+    <line x1="235" y1="238" x2="126" y2="263"/>
+    <line x1="235" y1="238" x2="148" y2="168"/>
+  </g>
+
+  <!-- Model A (Balanced Production Winner) -->
+  <polygon points="235,140 308,180 324,258 274,321 196,321 144,259 162,180" class="radar-poly"/>
+  <!-- Model B (High Acc Only, Poor Calib/Robust/Efficiency) -->
+  <polygon points="235,130 278,203 282,249 266,304 206,298 164,254 198,209" class="radar-poly2"/>
+
+  <!-- Axis Labels -->
+  <text x="235" y="114" text-anchor="middle" class="ct" fill="#4338CA">1. 准确性 Accuracy</text>
+  <text x="332" y="164" text-anchor="start" class="ct">2. 校准度</text>
+  <text x="352" y="268" text-anchor="start" class="ct">3. 鲁棒性</text>
+  <text x="292" y="356" text-anchor="start" class="ct">4. 公平性</text>
+  <text x="178" y="356" text-anchor="end" class="ct">5. 低偏见</text>
+  <text x="118" y="268" text-anchor="end" class="ct">6. 低毒性</text>
+  <text x="138" y="164" text-anchor="end" class="ct">7. 高效率</text>
+
+  <!-- Legend -->
+  <rect x="46" y="362" width="14" height="8" rx="2" fill="#4F46E5"/>
+  <text x="66" y="370" class="cb">模型 A（均衡稳健，推荐上线）</text>
+  <rect x="242" y="362" width="14" height="8" rx="2" fill="#F43F5E"/>
+  <text x="262" y="370" class="cb">模型 B（仅准确率高，易翻车）</text>
+
+  <!-- Right: 7 Dimensions Breakdown Cards -->
+  <rect x="460" y="84" width="472" height="300" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="480" y="110" class="ct" fill="#312E81">HELM 七维指标在生产落地中的核心提问</text>
+  <line x1="480" y1="120" x2="912" y2="120" stroke="#E2E8F0"/>
+
+  <text x="480" y="144" class="cb"><tspan font-weight="700" fill="#4F46E5">① 准确性 (Accuracy)</tspan>：答得对不对？（底线，但远非全部）</text>
+  <text x="480" y="176" class="cb"><tspan font-weight="700" fill="#0284C7">② 校准度 (Calibration)</tspan>：不知道时会不会诚实拒答，还是自信瞎编？</text>
+  <text x="480" y="208" class="cb"><tspan font-weight="700" fill="#059669">③ 鲁棒性 (Robustness)</tspan>：换个措辞、加个错别字，效果会不会断崖暴跌？</text>
+  <text x="480" y="240" class="cb"><tspan font-weight="700" fill="#D97706">④ 公平性 (Fairness)</tspan>：对不同人群/方言/长尾分桶的表现是否均衡？</text>
+  <text x="480" y="272" class="cb"><tspan font-weight="700" fill="#E11D48">⑤ 偏见与毒性 (Bias &amp; Toxicity)</tspan>：是否输出歧视、仇恨或违规内容？</text>
+  <text x="480" y="304" class="cb"><tspan font-weight="700" fill="#7C3AED">⑥ 效率 (Efficiency)</tspan>：TTFT 首字延迟、吞吐与单次成功任务成本能否扛住？</text>
+
+  <rect x="480" y="328" width="432" height="40" rx="8" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="696" y="352" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="11.5" font-weight="700" fill="#3730A3">
+    选型铁律：永远不要拿单一 Accuracy 榜单拍板上线，至少补齐校准 + 鲁棒 + 效率
+  </text>
+</svg>

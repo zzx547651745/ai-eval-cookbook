@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="图 4-1：Model ↔ UX ↔ Business 三层价值指标金字塔与反向排障路径">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .lt { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14.5px; font-weight: 700; }
+      .lb { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; }
+      .flow-up { fill: none; stroke: #10B981; stroke-width: 2.5; stroke-dasharray: 6 5; animation: up 1.6s linear infinite; }
+      .flow-dn { fill: none; stroke: #E11D48; stroke-width: 2.5; stroke-dasharray: 6 5; animation: up 1.6s linear infinite; }
+      @keyframes up { to { stroke-dashoffset: -22; } }
+    </style>
+    <marker id="au" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="ad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E11D48"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="424" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 04 · 图 4-1</text>
+  <text x="152" y="42" class="title">三层价值指标体系（Model ↔ UX ↔ Business）与双向归因路径</text>
+  <text x="28" y="64" class="subtitle">正向传导驱动业务增长，反向排障定位根因——严禁把“模型层刷分”直接等同于“商业价值提升”</text>
+
+  <!-- Left Upward Arrow (Value Transmission) -->
+  <line x1="66" y1="382" x2="66" y2="106" class="flow-up" marker-end="url(#au)"/>
+  <rect x="24" y="218" width="84" height="44" rx="8" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="66" y="237" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="11" font-weight="700" fill="#047857">正向传导</text>
+  <text x="66" y="253" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10" fill="#065F46">技术 → 商业</text>
+
+  <!-- Tier 3 (Top): Business Outcomes -->
+  <rect x="196" y="92" width="568" height="90" rx="14" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/>
+  <rect x="196" y="92" width="150" height="90" rx="14" fill="#4F46E5"/>
+  <rect x="330" y="92" width="16" height="90" fill="#4F46E5"/>
+  <text x="271" y="130" text-anchor="middle" class="mono" fill="#E0E7FF">L3 · 业务结果层</text>
+  <text x="271" y="152" text-anchor="middle" class="lt" fill="#FFFFFF">Business</text>
+  <text x="364" y="118" class="lb"><tspan font-weight="700" fill="#312E81">核心指标</tspan>：一次解决率 (FCR)、转人工率、转化率、平均处理时长 (AHT)</text>
+  <text x="364" y="142" class="lb"><tspan font-weight="700" fill="#312E81">经济护栏</tspan>：单次成功任务成本 (Cost per Successful Task)、客诉率</text>
+  <text x="364" y="166" class="lb"><tspan font-weight="700" fill="#312E81">特点</tspan>：老板和业务最关心，但滞后长、归因粗，需靠下两层解释</text>
+
+  <!-- Tier 2 (Middle): User Experience -->
+  <rect x="152" y="200" width="656" height="92" rx="14" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="2"/>
+  <rect x="152" y="200" width="156" height="92" rx="14" fill="#0284C7"/>
+  <rect x="292" y="200" width="16" height="92" fill="#0284C7"/>
+  <text x="230" y="238" text-anchor="middle" class="mono" fill="#E0F2FE">L2 · 用户体验层</text>
+  <text x="230" y="260" text-anchor="middle" class="lt" fill="#FFFFFF">UX Signals</text>
+  <text x="326" y="226" class="lb"><tspan font-weight="700" fill="#0369A1">显式信号（极稀疏 &lt; 3%）</tspan>：点赞/点踩（Thumbs Up/Down）、满意度打分</text>
+  <text x="326" y="250" class="lb"><tspan font-weight="700" fill="#0369A1">隐式信号（全量富矿）</tspan>：代码/文案采纳率、人工编辑距离、中途取消/重生成率</text>
+  <text x="326" y="274" class="lb"><tspan font-weight="700" fill="#0369A1">交互体感</tspan>：追问纠错率（“你答非所问，我问的是…”）、TTFT 首字等待耐心</text>
+
+  <!-- Tier 1 (Bottom): Model & Component -->
+  <rect x="116" y="310" width="728" height="94" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+  <rect x="116" y="310" width="160" height="94" rx="14" fill="#059669"/>
+  <rect x="260" y="310" width="16" height="94" fill="#059669"/>
+  <text x="196" y="348" text-anchor="middle" class="mono" fill="#D1FAE5">L1 · 模型与组件层</text>
+  <text x="196" y="370" text-anchor="middle" class="lt" fill="#FFFFFF">Model / Eval</text>
+  <text x="294" y="336" class="lb"><tspan font-weight="700" fill="#047857">离线可控指标</tspan>：检索 Recall/Precision、Faithfulness 忠实度、工具参数准确率</text>
+  <text x="294" y="360" class="lb"><tspan font-weight="700" fill="#047857">可靠性与性能</tspan>：DB 终态 pass^k、首次协议合规率、输出字数、TTFT / TPOT / Token</text>
+  <text x="294" y="384" class="lb"><tspan font-weight="700" fill="#047857">特点</tspan>：发版前即可低成本快速测量，但必须定期校验与 L2/L3 的相关性！</text>
+
+  <!-- Right Downward Arrow (Reverse Root-Cause Debugging) -->
+  <line x1="894" y1="106" x2="894" y2="382" class="flow-dn" marker-end="url(#ad)"/>
+  <rect x="852" y="218" width="84" height="44" rx="8" fill="#FFF1F2" stroke="#F43F5E"/>
+  <text x="894" y="237" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="11" font-weight="700" fill="#BE123C">反向排障</text>
+  <text x="894" y="253" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10" fill="#9F1239">指标跌 → 追根</text>
+</svg>

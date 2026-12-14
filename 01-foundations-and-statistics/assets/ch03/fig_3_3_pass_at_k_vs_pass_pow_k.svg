@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="图 3-3：pass@k 上升 vs pass^k 指数雪崩双曲线对比">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; fill: #0F172A; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; }
+      .curve-g { fill: none; stroke: #10B981; stroke-width: 3; stroke-dasharray: 8 4; animation: move 2.2s linear infinite; }
+      .curve-r { fill: none; stroke: #E11D48; stroke-width: 3; stroke-dasharray: 8 4; animation: move 2.2s linear infinite; }
+      .blink { animation: blink 1.6s ease-in-out infinite; }
+      @keyframes move { to { stroke-dashoffset: -24; } }
+      @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    </style>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="404" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 03 · 图 3-3</text>
+  <text x="152" y="42" class="title">非确定性剪刀差：单次成功率 p = 85% 时，pass@k 逼近 100% 而 pass^k 指数雪崩</text>
+  <text x="28" y="64" class="subtitle">Demo 演示看 pass@k 容易让人盲目乐观；生产上线必须盯住 pass^k（连续 k 次全成功的真实可靠性）</text>
+
+  <!-- Left Plot Area: x for k=1..10 mapped to 90..540 (50px per step), y for 0%..100% mapped to 340..130 (2.1px per 1%) -->
+  <rect x="28" y="84" width="554" height="308" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+
+  <!-- Horizontal gridlines: 100%=130, 80%=172, 60%=214, 40%=256, 20%=298, 0%=340 -->
+  <g stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="82" y1="130" x2="554" y2="130"/>
+    <line x1="82" y1="172" x2="554" y2="172"/>
+    <line x1="82" y1="214" x2="554" y2="214"/>
+    <line x1="82" y1="256" x2="554" y2="256"/>
+    <line x1="82" y1="298" x2="554" y2="298"/>
+    <line x1="82" y1="340" x2="554" y2="340" stroke="#94A3B8" stroke-dasharray="none"/>
+  </g>
+  <line x1="82" y1="120" x2="82" y2="340" stroke="#94A3B8" stroke-width="1.2"/>
+
+  <!-- Y labels -->
+  <text x="74" y="134" text-anchor="end" class="mono" fill="#64748B">100%</text>
+  <text x="74" y="176" text-anchor="end" class="mono" fill="#64748B">80%</text>
+  <text x="74" y="218" text-anchor="end" class="mono" fill="#64748B">60%</text>
+  <text x="74" y="260" text-anchor="end" class="mono" fill="#64748B">40%</text>
+  <text x="74" y="302" text-anchor="end" class="mono" fill="#64748B">20%</text>
+  <text x="74" y="344" text-anchor="end" class="mono" fill="#64748B">0%</text>
+
+  <!-- X labels: k=1(90), 2(140), 3(190), 4(240), 5(290), 6(340), 7(390), 8(440), 9(490), 10(540) -->
+  <text x="90" y="358" text-anchor="middle" class="mono" fill="#64748B">k=1</text>
+  <text x="190" y="358" text-anchor="middle" class="mono" fill="#64748B">k=3</text>
+  <text x="290" y="358" text-anchor="middle" class="mono" fill="#4F46E5" font-weight="700">k=5</text>
+  <text x="440" y="358" text-anchor="middle" class="mono" fill="#64748B">k=8</text>
+  <text x="540" y="358" text-anchor="middle" class="mono" fill="#64748B">k=10</text>
+
+  <!-- Highlight vertical line at k=5 (x=290) -->
+  <line x1="290" y1="130" x2="290" y2="340" stroke="#6366F1" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+  <!-- pass@k curve for p=0.85: k=1:85%(161.5), k=2:97.75%(134.7), k=3:99.66%(130.7), k=5:99.99%(130), k=10:100%(130) -->
+  <polyline points="90,162 140,135 190,131 240,130 290,130 340,130 390,130 440,130 490,130 540,130" class="curve-g"/>
+  <circle cx="90" cy="162" r="4.5" fill="#059669"/>
+  <circle cx="190" cy="131" r="4.5" fill="#059669"/>
+  <circle cx="290" cy="130" r="5.5" fill="#059669"/>
+  <circle cx="540" cy="130" r="4.5" fill="#059669"/>
+  <text x="298" y="122" class="mono" fill="#059669" font-weight="700">pass@5 = 99.99%</text>
+
+  <!-- pass^k curve for p=0.85: k=1:85%(161.5), k=2:72.25%(188.3), k=3:61.4%(211), k=4:52.2%(230.4), k=5:44.4%(246.8), k=6:37.7%(260.8), k=7:32.1%(272.7), k=8:27.2%(282.8), k=9:23.2%(291.4), k=10:19.7%(298.7) -->
+  <polyline points="90,162 140,188 190,211 240,230 290,247 340,261 390,273 440,283 490,291 540,299" class="curve-r"/>
+  <circle cx="90" cy="162" r="4.5" fill="#E11D48"/>
+  <circle cx="190" cy="211" r="4.5" fill="#E11D48"/>
+  <circle cx="290" cy="247" r="6" fill="#E11D48" class="blink"/>
+  <circle cx="540" cy="299" r="4.5" fill="#E11D48"/>
+  <text x="298" y="244" class="mono" fill="#BE123C" font-weight="700">pass^5 = 44.4% !</text>
+  <text x="488" y="318" class="mono" fill="#BE123C">pass^10 = 19.7%</text>
+
+  <!-- Right Panel: Engineering Selection Guide -->
+  <rect x="600" y="84" width="332" height="308" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="620" y="112" class="h3">业务该选 pass@k 还是 pass^k？</text>
+  <line x1="620" y1="122" x2="912" y2="122" stroke="#E2E8F0"/>
+
+  <!-- Card Green -->
+  <rect x="620" y="136" width="292" height="106" rx="10" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="634" y="158" class="mono" fill="#047857" font-weight="700">pass@k = 1 − (1 − p)^k</text>
+  <text x="634" y="178" class="body"><tspan font-weight="700">适用</tspan>：代码生成、研究助手、头脑风暴</text>
+  <text x="634" y="198" class="body"><tspan font-weight="700">特征</tspan>：允许跑 5 次挑 1 个能过单测的解</text>
+  <text x="634" y="218" class="body"><tspan font-weight="700">含义</tspan>：衡量模型的<tspan font-weight="700" fill="#059669">探索能力上限</tspan></text>
+
+  <!-- Card Rose -->
+  <rect x="620" y="258" width="292" height="116" rx="10" fill="#FFF1F2" stroke="#F43F5E"/>
+  <text x="634" y="280" class="mono" fill="#BE123C" font-weight="700">pass^k = p^k（τ-bench 核心指标）</text>
+  <text x="634" y="300" class="body"><tspan font-weight="700">适用</tspan>：客服退改签、财务审批、运维 Agent</text>
+  <text x="634" y="320" class="body"><tspan font-weight="700">特征</tspan>：每次真实用户请求都必须一次做对</text>
+  <text x="634" y="340" class="body"><tspan font-weight="700">警示</tspan>：单步 90% 串 5 步，pass^5 仅 <tspan font-weight="700" fill="#E11D48">59.0%</tspan></text>
+  <text x="634" y="360" class="body">要让 5 步串联 ≥ 90%，单步须 ≥ <tspan font-weight="700" fill="#E11D48">97.9%</tspan></text>
+</svg>

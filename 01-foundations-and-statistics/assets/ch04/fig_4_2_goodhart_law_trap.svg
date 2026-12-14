@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="图 4-2：Goodhart's Law 实战解剖——为什么离线涨到 95% 而线上转人工率暴涨 12%">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; fill: #0F172A; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; }
+      .line-up { fill: none; stroke: #10B981; stroke-width: 3; stroke-dasharray: 7 4; animation: go 1.8s linear infinite; }
+      .line-bad { fill: none; stroke: #E11D48; stroke-width: 3; stroke-dasharray: 7 4; animation: go 1.8s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -22; } }
+    </style>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="384" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 04 · 图 4-2</text>
+  <text x="152" y="42" class="title">Goodhart's Law 实战解剖：当离线代理指标变成 KPI，副作用如何击穿线上业务？</text>
+  <text x="28" y="64" class="subtitle">“当一项测量指标成为优化目标时，它就不再是一个好的测量指标”——v1 → v5 真实迭代退化链条</text>
+
+  <!-- Left Chart: v1..v5 Dual Curves -->
+  <rect x="28" y="84" width="490" height="288" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="48" y="110" class="h3">v1 → v5 迭代趋势：离线相关性一路高歌，线上转人工率同步飙升</text>
+
+  <!-- Gridlines -->
+  <g stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="76" y1="136" x2="492" y2="136"/>
+    <line x1="76" y1="184" x2="492" y2="184"/>
+    <line x1="76" y1="232" x2="492" y2="232"/>
+    <line x1="76" y1="280" x2="492" y2="280"/>
+    <line x1="76" y1="328" x2="492" y2="328" stroke="#94A3B8" stroke-dasharray="none"/>
+  </g>
+  <!-- X ticks: v1(100), v2(190), v3(280), v4(370), v5(460) -->
+  <text x="100" y="348" text-anchor="middle" class="mono" fill="#64748B">v1</text>
+  <text x="190" y="348" text-anchor="middle" class="mono" fill="#64748B">v2</text>
+  <text x="280" y="348" text-anchor="middle" class="mono" fill="#64748B">v3</text>
+  <text x="370" y="348" text-anchor="middle" class="mono" fill="#64748B">v4</text>
+  <text x="460" y="348" text-anchor="middle" class="mono" fill="#BE123C" font-weight="700">v5(翻车)</text>
+
+  <!-- Offline Relevance (82% -> 95%): y=190 -> 140 -->
+  <polyline points="100,192 190,178 280,164 370,152 460,140" class="line-up"/>
+  <circle cx="100" cy="192" r="4.5" fill="#059669"/>
+  <circle cx="460" cy="140" r="5" fill="#059669"/>
+  <text x="108" y="186" class="mono" fill="#047857">离线分 82%</text>
+  <text x="394" y="132" class="mono" fill="#047857" font-weight="700">离线分 95% ↑</text>
+
+  <!-- Online Human Handoff Rate (18% -> 30%): y=296 -> 220 -->
+  <polyline points="100,296 190,290 280,270 370,246 460,218" class="line-bad"/>
+  <circle cx="100" cy="296" r="4.5" fill="#E11D48"/>
+  <circle cx="460" cy="218" r="5.5" fill="#E11D48"/>
+  <text x="108" y="314" class="mono" fill="#BE123C">转人工率 18%</text>
+  <text x="372" y="210" class="mono" fill="#BE123C" font-weight="700">转人工率 30% ↑</text>
+
+  <!-- Right Panel: Causal Chain & Guardrail Fix -->
+  <rect x="536" y="84" width="396" height="288" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="556" y="110" class="h3" fill="#9F1239">背后隐藏的因果链（04_metric_correlation_demo.py）</text>
+  <line x1="556" y1="120" x2="912" y2="120" stroke="#E2E8F0"/>
+
+  <rect x="556" y="134" width="356" height="52" rx="8" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="570" y="155" class="body"><tspan font-weight="700" fill="#B45309">1. 团队单一刷分</tspan>：拼命优化 LLM Judge“相关性”</text>
+  <text x="570" y="174" class="body">→ 模型学会把回复从 180 字拉长到 620 字迎合裁判</text>
+
+  <rect x="556" y="198" width="356" height="52" rx="8" fill="#FFF1F2" stroke="#F43F5E"/>
+  <text x="570" y="219" class="body"><tspan font-weight="700" fill="#BE123C">2. 触发双杀副作用</tspan>：回复变长 → P95 延迟翻倍至 4.8s</text>
+  <text x="570" y="238" class="body">→ 手机端用户失去耐心、看不懂长文 → 直接点“转人工”</text>
+
+  <rect x="556" y="264" width="356" height="92" rx="8" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="570" y="286" class="mono" fill="#047857" font-weight="700">✓ 破解之道：主指标 + 护栏指标一票否决</text>
+  <text x="570" y="308" class="body">• 给离线裁判加入“简洁度约束”与位置/长度消偏</text>
+  <text x="570" y="328" class="body">• A/B 发版绑定硬护栏：P95 延迟 / 字数 / 转人工率</text>
+  <text x="570" y="346" class="body">• 用历史迭代数据算相关系数，淘汰“伪代理指标”</text>
+</svg>

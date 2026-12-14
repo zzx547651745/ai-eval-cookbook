@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" role="img" aria-label="图 2-2：模型评测 vs RAG 评测 vs Agent 评测四维边界对比图">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .en { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; fill: #64748B; }
+      .k { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E293B; }
+      .v { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #475569; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 600; }
+      .bar { animation: grow 2.4s ease-in-out infinite; }
+      @keyframes grow { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+    </style>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="394" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 02 · 图 2-2</text>
+  <text x="152" y="42" class="title">模型评测 vs. RAG 应用评测 vs. Agent 评测：四维边界一次拉齐</text>
+  <text x="28" y="64" class="subtitle">不同形态的 AI 系统，其环境状态、核心评判锚点与首选工具栈截然不同——切忌混为一谈</text>
+
+  <!-- Card 1: Model Eval -->
+  <rect x="28" y="84" width="288" height="296" rx="12" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.8"/>
+  <rect x="28" y="84" width="288" height="54" rx="12" fill="#F0F9FF"/>
+  <rect x="28" y="124" width="288" height="14" fill="#F0F9FF"/>
+  <text x="46" y="109" class="h3" fill="#0369A1">L1 · 基础模型评测</text>
+  <text x="46" y="127" class="en">Foundation Model Evals</text>
+
+  <text x="46" y="160" class="k">① 输入与交互形态</text>
+  <text x="46" y="178" class="v">单轮 Prompt → 模型直接生成文本/代码</text>
+
+  <text x="46" y="204" class="k">② 环境状态</text>
+  <text x="46" y="222" class="v">无状态（Stateless），无外部读写副作用</text>
+
+  <text x="46" y="248" class="k">③ 核心评判锚点</text>
+  <text x="46" y="266" class="v">知识推理、指令遵循、事实校准、吞吐延迟</text>
+
+  <text x="46" y="292" class="k">④ 典型基准与工具</text>
+  <rect x="46" y="302" width="252" height="26" rx="6" fill="#F0F9FF" stroke="#BAE6FD"/>
+  <text x="172" y="319" text-anchor="middle" class="mono" fill="#0369A1">MMLU-Pro / IFEval / LiveBench</text>
+  <rect x="46" y="336" width="252" height="26" rx="6" fill="#EEF2FF"/>
+  <text x="172" y="353" text-anchor="middle" class="mono" fill="#4338CA">lm-eval / OpenCompass / EvalScope</text>
+
+  <!-- Card 2: RAG Eval -->
+  <rect x="336" y="84" width="288" height="296" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.8"/>
+  <rect x="336" y="84" width="288" height="54" rx="12" fill="#ECFDF5"/>
+  <rect x="336" y="124" width="288" height="14" fill="#ECFDF5"/>
+  <text x="354" y="109" class="h3" fill="#047857">L2 · RAG 与知识问答评测</text>
+  <text x="354" y="127" class="en">Retrieval-Augmented Evals</text>
+
+  <text x="354" y="160" class="k">① 输入与交互形态</text>
+  <text x="354" y="178" class="v">Query → 检索召回/重排 → 基于证据生成</text>
+
+  <text x="354" y="204" class="k">② 环境状态</text>
+  <text x="354" y="222" class="v">只读知识库（向量库 / 文档库 / 网页搜索）</text>
+
+  <text x="354" y="248" class="k">③ 核心评判锚点</text>
+  <text x="354" y="266" class="v">检索 Recall/Precision 与生成忠实度解耦</text>
+
+  <text x="354" y="292" class="k">④ 典型基准与工具</text>
+  <rect x="354" y="302" width="252" height="26" rx="6" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="480" y="319" text-anchor="middle" class="mono" fill="#047857">RAGAS / FACTS / GAIA / BrowseComp</text>
+  <rect x="354" y="336" width="252" height="26" rx="6" fill="#EEF2FF"/>
+  <text x="480" y="353" text-anchor="middle" class="mono" fill="#4338CA">Ragas / DeepEval / Langfuse</text>
+
+  <!-- Card 3: Agent Eval -->
+  <rect x="644" y="84" width="288" height="296" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.2"/>
+  <rect x="644" y="84" width="288" height="54" rx="12" fill="#EEF2FF"/>
+  <rect x="644" y="124" width="288" height="14" fill="#EEF2FF"/>
+  <text x="662" y="109" class="h3" fill="#312E81">L3 · 多步 Agent 评测</text>
+  <text x="662" y="127" class="en">Stateful &amp; Tool-Use Agent Evals</text>
+  <rect x="852" y="96" width="64" height="20" rx="10" fill="#4F46E5" class="bar"/>
+  <text x="884" y="110" text-anchor="middle" class="mono" fill="#FFFFFF">最高难度</text>
+
+  <text x="662" y="160" class="k">① 输入与交互形态</text>
+  <text x="662" y="178" class="v">多轮规划 → 调工具/写代码/点界面 → 闭环</text>
+
+  <text x="662" y="204" class="k">② 环境状态</text>
+  <text x="662" y="222" class="v">可读写有状态沙箱（DB/容器/OS/用户模拟）</text>
+
+  <text x="662" y="248" class="k">③ 核心评判锚点</text>
+  <text x="662" y="266" class="v">终态 Outcome + 零副作用 + pass^k + 安全</text>
+
+  <text x="662" y="292" class="k">④ 典型基准与工具</text>
+  <rect x="662" y="302" width="252" height="26" rx="6" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="788" y="319" text-anchor="middle" class="mono" fill="#3730A3">τ-bench / SWE-bench / OSWorld</text>
+  <rect x="662" y="336" width="252" height="26" rx="6" fill="#FFF1F2"/>
+  <text x="788" y="353" text-anchor="middle" class="mono" fill="#BE123C">Inspect AI / AgentEvals / Promptfoo</text>
+</svg>

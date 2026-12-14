@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-label="图 1-1：三代软件测试的本质跃迁">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .card { fill: #FFFFFF; stroke: #E2E8F0; stroke-width: 1.5; }
+      .card-hi { fill: #FFFFFF; stroke: #4F46E5; stroke-width: 2; }
+      .col-title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .col-sub { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; fill: #64748B; }
+      .label { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; font-weight: 600; fill: #1E293B; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 11.5px; fill: #475569; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; fill: #334155; }
+      .pill-em { fill: #ECFDF5; stroke: #10B981; stroke-width: 1; }
+      .pill-em-t { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #059669; }
+      .pill-am { fill: #FFFBEB; stroke: #F59E0B; stroke-width: 1; }
+      .pill-am-t { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #B45309; }
+      .pill-in { fill: #EEF2FF; stroke: #6366F1; stroke-width: 1; }
+      .pill-in-t { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #4338CA; }
+      .pill-ro { fill: #FFF1F2; stroke: #F43F5E; stroke-width: 1; }
+      .pill-ro-t { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #BE123C; }
+      .flow-line { fill: none; stroke-width: 2; stroke-dasharray: 5 5; animation: dash 1.8s linear infinite; }
+      .pulse { animation: pulse 2.2s ease-in-out infinite; transform-origin: center; }
+      @keyframes dash { to { stroke-dashoffset: -20; } }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    </style>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="arr-ro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E11D48"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect x="8" y="8" width="944" height="414" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 01 · 图 1-1</text>
+  <text x="152" y="42" class="title">三代软件测试的本质跃迁：从确定性断言到概率轨迹评测</text>
+  <text x="28" y="64" class="subtitle">复杂度沿“输出空间开放度 × 随机性 × 环境副作用”三维指数级扩张，传统单元测试无法独立兜底</text>
+
+  <!-- Column 1: Traditional Software -->
+  <rect x="28" y="82" width="286" height="318" rx="12" class="card"/>
+  <rect x="28" y="82" width="286" height="6" rx="3" fill="#10B981"/>
+  <text x="46" y="112" class="col-title">第一代 · 传统确定性软件</text>
+  <text x="46" y="130" class="col-sub">f(x) = y · Deterministic</text>
+
+  <!-- Mini Flow 1 -->
+  <rect x="46" y="148" width="58" height="32" rx="6" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="75" y="168" text-anchor="middle" class="mono">输入 x</text>
+  <line x1="104" y1="164" x2="142" y2="164" stroke="#10B981" class="flow-line" marker-end="url(#arr-em)"/>
+  <rect x="146" y="148" width="60" height="32" rx="6" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="176" y="168" text-anchor="middle" class="mono">代码 f</text>
+  <line x1="206" y1="164" x2="238" y2="164" stroke="#10B981" class="flow-line" marker-end="url(#arr-em)"/>
+  <rect x="242" y="148" width="54" height="32" rx="6" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="269" y="168" text-anchor="middle" class="mono">唯一 y</text>
+
+  <!-- Specs 1 -->
+  <line x1="46" y1="198" x2="296" y2="198" stroke="#E2E8F0"/>
+  <text x="46" y="220" class="label">输出特征</text>
+  <text x="46" y="238" class="body">• 同样输入跑 1 万次，结果完全一致</text>
+  <text x="46" y="256" class="body">• 只有精确匹配（Exact Match）</text>
+
+  <text x="46" y="284" class="label">核心测试手段</text>
+  <text x="46" y="302" class="body">• 单元测试（pytest / JUnit）</text>
+  <text x="46" y="320" class="body">• 断言：assert add(2, 3) == 5</text>
+
+  <rect x="46" y="346" width="250" height="34" rx="8" class="pill-em"/>
+  <text x="171" y="367" text-anchor="middle" class="pill-em-t">失效信号明显：编译报错 / 500 异常</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 318 240 L 334 240" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr-am)"/>
+
+  <!-- Column 2: Traditional ML -->
+  <rect x="337" y="82" width="286" height="318" rx="12" class="card"/>
+  <rect x="337" y="82" width="286" height="6" rx="3" fill="#F59E0B"/>
+  <text x="355" y="112" class="col-title">第二代 · 传统机器学习</text>
+  <text x="355" y="130" class="col-sub">P(y|x) · Closed Label Space</text>
+
+  <!-- Mini Flow 2 -->
+  <rect x="355" y="148" width="54" height="32" rx="6" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="382" y="168" text-anchor="middle" class="mono">特征 x</text>
+  <line x1="409" y1="164" x2="443" y2="164" stroke="#F59E0B" class="flow-line" marker-end="url(#arr-am)"/>
+  <rect x="447" y="148" width="62" height="32" rx="6" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="478" y="168" text-anchor="middle" class="mono">分类器</text>
+  <line x1="509" y1="158" x2="543" y2="152" stroke="#F59E0B" class="flow-line" marker-end="url(#arr-am)"/>
+  <line x1="509" y1="170" x2="543" y2="176" stroke="#F59E0B" class="flow-line" marker-end="url(#arr-am)"/>
+  <rect x="547" y="140" width="58" height="22" rx="5" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="576" y="155" text-anchor="middle" class="mono">0.82 正</text>
+  <rect x="547" y="166" width="58" height="22" rx="5" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="576" y="181" text-anchor="middle" class="mono">0.18 负</text>
+
+  <!-- Specs 2 -->
+  <line x1="355" y1="198" x2="605" y2="198" stroke="#E2E8F0"/>
+  <text x="355" y="220" class="label">输出特征</text>
+  <text x="355" y="238" class="body">• 封闭标签集（有限类别或连续标量）</text>
+  <text x="355" y="256" class="body">• 存在标准 Ground Truth 真值标签</text>
+
+  <text x="355" y="284" class="label">核心测试手段</text>
+  <text x="355" y="302" class="body">• 静态离线测试集评估</text>
+  <text x="355" y="320" class="body">• 指标：Accuracy / F1 / AUC / RMSE</text>
+
+  <rect x="355" y="346" width="250" height="34" rx="8" class="pill-am"/>
+  <text x="480" y="367" text-anchor="middle" class="pill-am-t">风险：数据漂移与离线/线上偏差</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 627 240 L 643 240" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr-in)"/>
+
+  <!-- Column 3: LLM & Agents (Highlighted) -->
+  <rect x="646" y="82" width="286" height="318" rx="12" class="card-hi"/>
+  <rect x="646" y="82" width="286" height="6" rx="3" fill="#4F46E5"/>
+  <text x="664" y="112" class="col-title" fill="#312E81">第三代 · LLM 与 Agent 系统</text>
+  <text x="664" y="130" class="col-sub">Open Space · Multi-Step · Side Effects</text>
+
+  <!-- Mini Flow 3 -->
+  <rect x="664" y="148" width="52" height="32" rx="6" fill="#EEF2FF" stroke="#6366F1"/>
+  <text x="690" y="168" text-anchor="middle" class="mono">自然语言</text>
+  <line x1="716" y1="164" x2="742" y2="164" stroke="#4F46E5" class="flow-line" marker-end="url(#arr-in)"/>
+  <rect x="746" y="146" width="68" height="36" rx="6" fill="#4F46E5"/>
+  <text x="780" y="168" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">Agent</text>
+  <line x1="814" y1="154" x2="844" y2="146" stroke="#4F46E5" class="flow-line" marker-end="url(#arr-in)"/>
+  <line x1="814" y1="164" x2="844" y2="164" stroke="#4F46E5" class="flow-line" marker-end="url(#arr-in)"/>
+  <line x1="814" y1="174" x2="844" y2="182" stroke="#E11D48" class="flow-line" marker-end="url(#arr-ro)"/>
+  <rect x="848" y="136" width="68" height="18" rx="4" fill="#EEF2FF" stroke="#6366F1"/>
+  <text x="882" y="149" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10" fill="#3730A3">开放文本</text>
+  <rect x="848" y="156" width="68" height="18" rx="4" fill="#F0F9FF" stroke="#0EA5E9"/>
+  <text x="882" y="169" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10" fill="#0369A1">多步工具</text>
+  <rect x="848" y="176" width="68" height="18" rx="4" fill="#FFF1F2" stroke="#F43F5E" class="pulse"/>
+  <text x="882" y="189" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10" fill="#BE123C">DB 副作用</text>
+
+  <!-- Specs 3 -->
+  <line x1="664" y1="202" x2="914" y2="202" stroke="#E2E8F0"/>
+  <text x="664" y="220" class="label">输出特征</text>
+  <text x="664" y="238" class="body">• 开放生成空间，同一问法答案不唯一</text>
+  <text x="664" y="256" class="body">• 非确定性采样 + 多轮调用改写真实状态</text>
+
+  <text x="664" y="284" class="label">核心评测范式</text>
+  <text x="664" y="302" class="body">• 沙箱多试次（Trials）+ 统计置信区间</text>
+  <text x="664" y="320" class="body">• 终态断言 + 轨迹评估 + 校准裁判</text>
+
+  <rect x="664" y="346" width="250" height="34" rx="8" class="pill-ro"/>
+  <text x="789" y="367" text-anchor="middle" class="pill-ro-t">核心杀手：HTTP 200 下的静默失败</text>
+</svg>

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="图 2-3：一次标准 Eval Run 的内部解剖流水线">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .nt { font-family: "JetBrains Mono", Consolas, monospace; font-size: 12.5px; font-weight: 700; fill: #0F172A; }
+      .ns { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #475569; }
+      .flow { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.4s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="344" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 02 · 图 2-3</text>
+  <text x="152" y="42" class="title">一次标准 Eval Run 的内部解剖（与 02_eval_anatomy_walkthrough.py 一一对应）</text>
+  <text x="28" y="64" class="subtitle">把抽象术语拆成 6 个具体的数据对象：看懂这张流水线，就能看懂任何主流评测框架源码</text>
+
+  <!-- Node 1: Dataset / Task -->
+  <rect x="28" y="104" width="124" height="128" rx="12" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.8"/>
+  <rect x="28" y="104" width="124" height="28" rx="12" fill="#F0F9FF"/>
+  <rect x="28" y="120" width="124" height="12" fill="#F0F9FF"/>
+  <text x="90" y="123" text-anchor="middle" class="nt" fill="#0369A1">1. Dataset</text>
+  <text x="90" y="152" text-anchor="middle" class="ns" font-weight="700">考题集合 (Tasks)</text>
+  <text x="90" y="172" text-anchor="middle" class="ns">• 输入 Prompt</text>
+  <text x="90" y="190" text-anchor="middle" class="ns">• 期望终态/标签</text>
+  <text x="90" y="208" text-anchor="middle" class="ns">• 初始环境快照</text>
+
+  <line x1="152" y1="168" x2="178" y2="168" class="flow" marker-end="url(#arr)"/>
+
+  <!-- Node 2: SUT -->
+  <rect x="182" y="104" width="124" height="128" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8"/>
+  <rect x="182" y="104" width="124" height="28" rx="12" fill="#EEF2FF"/>
+  <rect x="182" y="120" width="124" height="12" fill="#EEF2FF"/>
+  <text x="244" y="123" text-anchor="middle" class="nt" fill="#4338CA">2. SUT</text>
+  <text x="244" y="152" text-anchor="middle" class="ns" font-weight="700">被测系统</text>
+  <text x="244" y="172" text-anchor="middle" class="ns">• Model + Prompt</text>
+  <text x="244" y="190" text-anchor="middle" class="ns">• Tools / RAG</text>
+  <text x="244" y="208" text-anchor="middle" class="ns">• 版本指纹锁定</text>
+
+  <line x1="306" y1="168" x2="332" y2="168" class="flow" marker-end="url(#arr)"/>
+
+  <!-- Node 3: Harness -->
+  <rect x="336" y="92" width="144" height="152" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+  <rect x="336" y="92" width="144" height="28" rx="12" fill="#ECFDF5"/>
+  <rect x="336" y="108" width="144" height="12" fill="#ECFDF5"/>
+  <text x="408" y="111" text-anchor="middle" class="nt" fill="#047857">3. Harness</text>
+  <text x="408" y="140" text-anchor="middle" class="ns" font-weight="700">执行调度引擎</text>
+  <text x="408" y="160" text-anchor="middle" class="ns">• 每题跑 k 次 Trial</text>
+  <text x="408" y="178" text-anchor="middle" class="ns">• 隔离沙箱重置</text>
+  <text x="408" y="196" text-anchor="middle" class="ns">• 录制 Transcript</text>
+  <text x="408" y="214" text-anchor="middle" class="ns">• 采集 Outcome</text>
+
+  <line x1="480" y1="168" x2="506" y2="168" class="flow" marker-end="url(#arr)"/>
+
+  <!-- Node 4: Grader -->
+  <rect x="510" y="104" width="134" height="128" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.8"/>
+  <rect x="510" y="104" width="134" height="28" rx="12" fill="#FFFBEB"/>
+  <rect x="510" y="120" width="134" height="12" fill="#FFFBEB"/>
+  <text x="577" y="123" text-anchor="middle" class="nt" fill="#B45309">4. Grader</text>
+  <text x="577" y="152" text-anchor="middle" class="ns" font-weight="700">分层评分器</text>
+  <text x="577" y="172" text-anchor="middle" class="ns">• L1 代码/状态断言</text>
+  <text x="577" y="190" text-anchor="middle" class="ns">• L2 Rubric 裁判</text>
+  <text x="577" y="208" text-anchor="middle" class="ns">• 输出 Pass/Fail</text>
+
+  <line x1="644" y1="168" x2="670" y2="168" class="flow" marker-end="url(#arr)"/>
+
+  <!-- Node 5: Aggregator -->
+  <rect x="674" y="104" width="124" height="128" rx="12" fill="#FFFFFF" stroke="#F43F5E" stroke-width="1.8"/>
+  <rect x="674" y="104" width="124" height="28" rx="12" fill="#FFF1F2"/>
+  <rect x="674" y="120" width="124" height="12" fill="#FFF1F2"/>
+  <text x="736" y="123" text-anchor="middle" class="nt" fill="#BE123C">5. Stats</text>
+  <text x="736" y="152" text-anchor="middle" class="ns" font-weight="700">统计聚合器</text>
+  <text x="736" y="172" text-anchor="middle" class="ns">• 均值 &amp; 95% CI</text>
+  <text x="736" y="190" text-anchor="middle" class="ns">• pass@k / pass^k</text>
+  <text x="736" y="208" text-anchor="middle" class="ns">• 成本与延迟统计</text>
+
+  <line x1="798" y1="168" x2="824" y2="168" class="flow" marker-end="url(#arr)"/>
+
+  <!-- Node 6: Report -->
+  <rect x="828" y="104" width="104" height="128" rx="12" fill="#4F46E5" stroke="#4338CA" stroke-width="1.8"/>
+  <text x="880" y="138" text-anchor="middle" class="nt" fill="#FFFFFF">6. Report</text>
+  <text x="880" y="162" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="11" fill="#E0E7FF">发版决策</text>
+  <text x="880" y="182" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="11" fill="#E0E7FF">CI 门禁</text>
+  <text x="880" y="202" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="11" fill="#E0E7FF">归因工单</text>
+
+  <!-- Bottom Anatomy Summary Bar -->
+  <rect x="28" y="268" width="904" height="64" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="48" y="294" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">
+    标准 6 步评测 SOP（后续第 10–16 章所有 Agent 实战均严格复用此骨架）：
+  </text>
+  <text x="48" y="317" font-family="JetBrains Mono, PingFang SC, sans-serif" font-size="11.5" fill="#4F46E5" font-weight="600">
+    ① 定目标与基准  →  ② 定指标与评分器  →  ③ 定数据集与沙箱  →  ④ 跑 Harness 录轨迹  →  ⑤ 做统计与归因  →  ⑥ 固化门禁与回流
+  </text>
+</svg>

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="图 1-3：双轨评测演进闭环（Capability Eval 毕业晋升为 Regression Eval）">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .card-t { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 15px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; }
+      .flow-in { fill: none; stroke: #4F46E5; stroke-width: 2.8; stroke-dasharray: 7 5; animation: move 1.5s linear infinite; }
+      .flow-cy { fill: none; stroke: #0284C7; stroke-width: 2.2; stroke-dasharray: 6 5; animation: move 2s linear infinite; }
+      @keyframes move { to { stroke-dashoffset: -24; } }
+    </style>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="404" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 01 · 图 1-3</text>
+  <text x="152" y="42" class="title">双轨评测演进闭环：Capability Eval（拉上限）→ Regression Eval（守底线）</text>
+  <text x="28" y="64" class="subtitle">评测集不是一成不变的静态题库，而是随模型能力演进持续“毕业晋升 + 线上反哺”的活系统</text>
+
+  <!-- Left Card: Capability Evals -->
+  <rect x="34" y="88" width="340" height="206" rx="14" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2"/>
+  <rect x="34" y="88" width="340" height="38" rx="14" fill="#FFFBEB"/>
+  <rect x="34" y="114" width="340" height="12" fill="#FFFBEB"/>
+  <text x="54" y="113" class="card-t" fill="#B45309">能力评测集（Capability Evals）</text>
+  <rect x="280" y="96" width="78" height="22" rx="11" fill="#F59E0B"/>
+  <text x="319" y="111" text-anchor="middle" class="mono" fill="#FFFFFF" font-weight="700">拉上限</text>
+
+  <text x="54" y="152" class="body">• <tspan font-weight="700">核心问题</tspan>：这个 AI 还能做到多强？</text>
+  <text x="54" y="176" class="body">• <tspan font-weight="700">理想初始通过率</tspan>：20% – 60%（留出爬坡空间）</text>
+  <text x="54" y="200" class="body">• <tspan font-weight="700">题目来源</tspan>：高难多步推理、复杂边界、新场景</text>
+  <text x="54" y="224" class="body">• <tspan font-weight="700">运行频率</tspan>：模型选型 / Prompt 大改 / 架构升级</text>
+
+  <!-- Progress bar inside Capability -->
+  <rect x="54" y="248" width="300" height="26" rx="6" fill="#F1F5F9"/>
+  <rect x="54" y="248" width="165" height="26" rx="6" fill="#F59E0B"/>
+  <text x="136" y="265" text-anchor="middle" class="mono" fill="#FFFFFF" font-weight="700">当前爬坡：55%</text>
+  <text x="290" y="265" text-anchor="middle" class="mono" fill="#64748B">目标 ≥ 95%</text>
+
+  <!-- Center Promotion Arrow -->
+  <path d="M 380 186 L 574 186" class="flow-in" marker-end="url(#ai)"/>
+  <rect x="406" y="140" width="144" height="36" rx="8" fill="#EEF2FF" stroke="#6366F1"/>
+  <text x="478" y="156" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="11.5" font-weight="700" fill="#3730A3">“毕业晋升”管道</text>
+  <text x="478" y="171" text-anchor="middle" class="mono" fill="#4F46E5">稳定通过 ≥ 95%</text>
+  <text x="478" y="208" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="11" fill="#64748B">能力一旦攻克，立即固化防回退</text>
+
+  <!-- Right Card: Regression Evals -->
+  <rect x="584" y="88" width="342" height="206" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+  <rect x="584" y="88" width="342" height="38" rx="14" fill="#ECFDF5"/>
+  <rect x="584" y="114" width="342" height="12" fill="#ECFDF5"/>
+  <text x="604" y="113" class="card-t" fill="#047857">回归评测集（Regression Evals）</text>
+  <rect x="832" y="96" width="78" height="22" rx="11" fill="#10B981"/>
+  <text x="871" y="111" text-anchor="middle" class="mono" fill="#FFFFFF" font-weight="700">守底线</text>
+
+  <text x="604" y="152" class="body">• <tspan font-weight="700">核心问题</tspan>：这次改动有没有把旧功能改坏？</text>
+  <text x="604" y="176" class="body">• <tspan font-weight="700">门禁要求</tspan>：必须 ≈ 100%（掉分即阻断发版）</text>
+  <text x="604" y="200" class="body">• <tspan font-weight="700">题目来源</tspan>：毕业的能力题 + 历史线上 P0 事故</text>
+  <text x="604" y="224" class="body">• <tspan font-weight="700">运行频率</tspan>：每次 PR / Prompt 变更 / CI 自动跑</text>
+
+  <!-- Progress bar inside Regression -->
+  <rect x="604" y="248" width="302" height="26" rx="6" fill="#ECFDF5" stroke="#10B981"/>
+  <rect x="604" y="248" width="296" height="26" rx="6" fill="#10B981"/>
+  <text x="755" y="265" text-anchor="middle" class="mono" fill="#FFFFFF" font-weight="700">CI 门禁红线：99.5% – 100% PASS</text>
+
+  <!-- Bottom Feedback Loop -->
+  <path d="M 755 294 L 755 344 Q 755 362 737 362 L 222 362 Q 204 362 204 344 L 204 302" class="flow-cy" marker-end="url(#ac)"/>
+  <rect x="292" y="336" width="376" height="52" rx="10" fill="#F0F9FF" stroke="#0EA5E9" stroke-width="1.5"/>
+  <text x="480" y="357" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="12.5" font-weight="700" fill="#0369A1">
+    线上生产观测 → Badcase 挖掘与 Error Analysis 反哺
+  </text>
+  <text x="480" y="376" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="11" fill="#0C4A6E">
+    把真实用户踩出的新坑拆解为新考题，持续补充“能力题”与“防复发回归题”
+  </text>
+</svg>

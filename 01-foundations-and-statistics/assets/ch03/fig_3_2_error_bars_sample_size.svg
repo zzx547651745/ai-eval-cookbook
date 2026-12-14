@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="图 3-2：不同样本量下的 95% Wilson 置信区间宽度对照与配对检验优势">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; fill: #0F172A; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; }
+      .pulse { animation: pulse 2.2s ease-in-out infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    </style>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="404" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 03 · 图 3-2</text>
+  <text x="152" y="42" class="title">样本量决定误差棒宽度（观测准确率 = 80.0% 时的 95% Wilson 置信区间）</text>
+  <text x="28" y="64" class="subtitle">样本量过小时，误差棒极宽——“涨了 3 个点”很可能纯属抛硬币噪声；配对检验可大幅缩减所需样本量</text>
+
+  <!-- Left Panel: Error Bars Chart (x range 50%..100% mapped to x=130..530 -> 8px per 1%) -->
+  <rect x="28" y="84" width="554" height="308" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="48" y="112" class="h3">相同观测分 80.0%，样本量 N 越大的误差棒收缩对比</text>
+
+  <!-- Vertical gridlines for 60%, 70%, 80%, 90%, 100% -->
+  <!-- 50% = 130, 60% = 210, 70% = 290, 80% = 370, 90% = 450, 100% = 530 -->
+  <g stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="210" y1="128" x2="210" y2="342"/>
+    <line x1="290" y1="128" x2="290" y2="342"/>
+    <line x1="370" y1="128" x2="370" y2="342" stroke="#4F46E5" stroke-width="1.5"/>
+    <line x1="450" y1="128" x2="450" y2="342"/>
+    <line x1="530" y1="128" x2="530" y2="342"/>
+  </g>
+
+  <!-- X-axis labels -->
+  <text x="210" y="362" text-anchor="middle" class="mono" fill="#64748B">60%</text>
+  <text x="290" y="362" text-anchor="middle" class="mono" fill="#64748B">70%</text>
+  <text x="370" y="362" text-anchor="middle" class="mono" fill="#4F46E5" font-weight="700">80% (点估计)</text>
+  <text x="450" y="362" text-anchor="middle" class="mono" fill="#64748B">90%</text>
+  <text x="530" y="362" text-anchor="middle" class="mono" fill="#64748B">100%</text>
+
+  <!-- Row 1: N = 30 -> [62.7%, 90.5%] -> x = 231.6 to 454 -->
+  <text x="48" y="160" class="mono" fill="#BE123C" font-weight="700">N = 30</text>
+  <line x1="232" y1="156" x2="454" y2="156" stroke="#F43F5E" stroke-width="5" stroke-linecap="round" class="pulse"/>
+  <line x1="232" y1="148" x2="232" y2="164" stroke="#E11D48" stroke-width="2"/>
+  <line x1="454" y1="148" x2="454" y2="164" stroke="#E11D48" stroke-width="2"/>
+  <circle cx="370" cy="156" r="5" fill="#E11D48"/>
+  <text x="462" y="160" class="mono" fill="#BE123C">[62.7%, 90.5%]</text>
+
+  <!-- Row 2: N = 100 -> [71.1%, 86.7%] -> x = 298.8 to 423.6 -->
+  <text x="48" y="212" class="mono" fill="#B45309" font-weight="700">N = 100</text>
+  <line x1="299" y1="208" x2="424" y2="208" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+  <line x1="299" y1="200" x2="299" y2="216" stroke="#D97706" stroke-width="2"/>
+  <line x1="424" y1="200" x2="424" y2="216" stroke="#D97706" stroke-width="2"/>
+  <circle cx="370" cy="208" r="5" fill="#D97706"/>
+  <text x="432" y="212" class="mono" fill="#B45309">[71.1%, 86.7%]</text>
+
+  <!-- Row 3: N = 500 -> [76.3%, 83.3%] -> x = 340.4 to 396.4 -->
+  <text x="48" y="264" class="mono" fill="#0369A1" font-weight="700">N = 500</text>
+  <line x1="340" y1="260" x2="396" y2="260" stroke="#0EA5E9" stroke-width="5" stroke-linecap="round"/>
+  <line x1="340" y1="252" x2="340" y2="268" stroke="#0284C7" stroke-width="2"/>
+  <line x1="396" y1="252" x2="396" y2="268" stroke="#0284C7" stroke-width="2"/>
+  <circle cx="370" cy="260" r="5" fill="#0284C7"/>
+  <text x="404" y="264" class="mono" fill="#0369A1">[76.3%, 83.3%]</text>
+
+  <!-- Row 4: N = 2000 -> [78.2%, 81.7%] -> x = 355.6 to 383.6 -->
+  <text x="48" y="316" class="mono" fill="#047857" font-weight="700">N = 2000</text>
+  <line x1="356" y1="312" x2="384" y2="312" stroke="#10B981" stroke-width="5" stroke-linecap="round"/>
+  <line x1="356" y1="304" x2="356" y2="320" stroke="#059669" stroke-width="2"/>
+  <line x1="384" y1="304" x2="384" y2="320" stroke="#059669" stroke-width="2"/>
+  <circle cx="370" cy="312" r="5" fill="#059669"/>
+  <text x="392" y="316" class="mono" fill="#047857">[78.2%, 81.7%]</text>
+
+  <!-- Right Panel: Paired Test Advantage -->
+  <rect x="600" y="84" width="332" height="308" rx="14" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8"/>
+  <rect x="600" y="84" width="332" height="38" rx="14" fill="#EEF2FF"/>
+  <rect x="600" y="110" width="332" height="12" fill="#EEF2FF"/>
+  <text x="620" y="109" class="h3" fill="#312E81">如何少花样本测出真提升？用配对检验！</text>
+
+  <text x="620" y="148" class="body"><tspan font-weight="700">核心技巧（Anthropic Error Bars）</tspan>：</text>
+  <text x="620" y="170" class="body">让模型 A 和模型 B 跑<tspan font-weight="700" fill="#4F46E5">完全同一组题目</tspan>，</text>
+  <text x="620" y="190" class="body">逐题做差 dᵢ = score_B(i) − score_A(i)。</text>
+
+  <rect x="620" y="208" width="292" height="72" rx="8" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="634" y="230" class="mono" fill="#047857" font-weight="700">✓ 抵消题目难易度方差</text>
+  <text x="634" y="250" class="body">简单题 A/B 都对、难题 A/B 都错，</text>
+  <text x="634" y="268" class="body">只盯住“A 错 B 对 vs A 对 B 错”分歧题！</text>
+
+  <rect x="620" y="294" width="292" height="80" rx="8" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="634" y="316" class="mono" fill="#B45309" font-weight="700">⚠ 别忘聚类标准误 (Clustered SE)</text>
+  <text x="634" y="336" class="body">若 10 道题共享同一篇长文档/同一沙箱，</text>
+  <text x="634" y="354" class="body">它们彼此相关，切忌当成 10 个独立样本！</text>
+</svg>
