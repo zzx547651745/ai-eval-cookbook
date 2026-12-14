@@ -4,11 +4,11 @@
 
 ## 章节规划
 
-| 章节 | 主题 | 计划 Cookbook 脚本 | 核心产出 |
+| 章节 | 主题 | Cookbook 脚本 | 核心产出 |
 | :--- | :--- | :--- | :--- |
-| **Ch 19** | 四层开源评测栈、原子化发版（Artifact Bundle）与 CI/CD 回归门禁 | `19_ci_regression_gate.py` | GitHub Actions / GitLab CI 门禁模板 |
-| **Ch 20** | OTel GenAI 全链路观测、边缘 PII 脱敏、尾部采样与线上质量监控 | `20_otel_trace_and_monitoring.py` | [上线 P0 清单](../templates/production_readiness_p0_checklist.md) · [5 维监控矩阵](../templates/monitoring_metrics_matrix.md) |
-| **Ch 21** | 灰度发布保护、语义熔断降级、FinOps 成本治理与 Badcase 回流飞轮 | `21_circuit_breaker_and_flywheel.py` | FinOps 成本估算与回流审核模板 |
+| **[Ch 19](./ch19-ci-cd-and-regression-gates.md)** | 四层开源评测栈、原子化发版（Artifact Bundle）与 CI/CD 回归门禁 | [`19_ci_regression_gate.py`](./19_ci_regression_gate.py) | [GitHub Actions 门禁](../templates/github_actions_eval_gate.yml) · [Promptfoo 配置](../templates/promptfooconfig.yaml) |
+| **[Ch 20](./ch20-production-observability-and-monitoring.md)** | OTel GenAI 全链路观测、边缘 PII 脱敏、尾部采样与线上质量监控 | [`20_otel_trace_and_monitoring.py`](./20_otel_trace_and_monitoring.py) | [上线 P0 清单](../templates/production_readiness_p0_checklist.md) · [5 维监控矩阵](../templates/monitoring_metrics_matrix.md) |
+| **[Ch 21](./ch21-canary-finops-and-eval-flywheel.md)** | 灰度发布保护、语义熔断降级、FinOps 成本治理与 Badcase 回流飞轮 | [`21_circuit_breaker_and_flywheel.py`](./21_circuit_breaker_and_flywheel.py) | [FinOps 成本估算器](../templates/finops_cost_estimator.py) |
 
 ## 本模块必读中文文献
 

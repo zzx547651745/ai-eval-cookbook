@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="图 20-1：OpenTelemetry GenAI 全链路观测与尾部采样架构">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #0284C7; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow { fill: none; stroke: #0284C7; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.4s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="344" rx="16" class="bg"/>
+  <rect x="28" y="24" width="118" height="24" rx="12" fill="#E0F2FE"/>
+  <text x="87" y="40" text-anchor="middle" class="tag">CH 20 · 图 20-1</text>
+  <text x="158" y="42" class="title">OpenTelemetry GenAI Span 树、边缘 PII 脱敏与尾部采样架构</text>
+  <text x="28" y="64" class="subtitle">100% 捕获线上报错/重试/高延迟/点踩异常 Trace，同时对正常流量按 20% 采样大幅降低观测存储成本</text>
+
+  <rect x="28" y="96" width="268" height="178" rx="12" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.8"/>
+  <text x="44" y="122" class="h3" fill="#0369A1">1. OTel GenAI Span 树</text>
+  <text x="44" y="148" class="mono" fill="#0F172A">invoke_agent (release=v2.1.0)</text>
+  <text x="58" y="172" class="mono" fill="#0284C7">├─ execute_tool (MCP/SQLite)</text>
+  <text x="58" y="196" class="mono" fill="#4F46E5">├─ retrieve_policy (RAG)</text>
+  <text x="58" y="220" class="mono" fill="#059669">└─ gen_ai.chat (TTFT/Tokens)</text>
+  <text x="44" y="252" class="body">绑定 prompt_version &amp; session_id</text>
+
+  <path d="M 296 184 L 330 184" class="flow" marker-end="url(#arr)"/>
+
+  <rect x="334" y="96" width="276" height="178" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.8"/>
+  <text x="350" y="122" class="h3" fill="#B45309">2. Collector 边缘脱敏 + 尾部采样</text>
+  <text x="350" y="148" class="body">• PII 脱敏：手机号 / 身份证 / 银行卡</text>
+  <text x="350" y="170" class="body">• 异常条件：重试 / 解析失败 / TTFT&gt;2.5s</text>
+  <text x="350" y="192" class="body">  / 用户点踩 / 中途取消 / 在线裁判 FAIL</text>
+  <rect x="350" y="210" width="244" height="48" rx="8" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="362" y="230" class="mono" fill="#B45309">异常 Trace：100% 全量保留</text>
+  <text x="362" y="248" class="mono" fill="#059669">健康 Trace：20% 采样（省 60%+ 存储）</text>
+
+  <path d="M 610 184 L 644 184" class="flow" marker-end="url(#arr)"/>
+
+  <rect x="648" y="96" width="284" height="178" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.8"/>
+  <text x="664" y="122" class="h3" fill="#065F46">3. 5 维线上质量监控大盘</text>
+  <text x="664" y="148" class="body">① 基础设施：TTFT / E2E P95</text>
+  <text x="664" y="170" class="body">② 链路质量：首次合规率 + 重试率</text>
+  <text x="664" y="192" class="body">   + Rogan-Gladen 校准真实通过率</text>
+  <text x="664" y="214" class="body">③ 用户体验：取消率 / 点踩率</text>
+  <text x="664" y="236" class="body">④ 业务结果 &amp; ⑤ 每成功任务成本</text>
+
+  <rect x="28" y="292" width="904" height="42" rx="10" fill="#0F172A"/>
+  <text x="48" y="318" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" fill="#38BDF8">Command: python 06-evalops-and-production-flywheel/20_otel_trace_and_monitoring.py</text>
+</svg>

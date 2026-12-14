@@ -236,7 +236,100 @@ def test_ch07_real_judge_v1_to_v2_improves_significantly() -> None:
 
 
 # ---------------------------------------------------------------------------
-# 6. End-to-End Smoke Tests for All Ch 01–07 Scripts (including --mode mock)
+# 6. Ch 10 Tool-Use SQLite Sandbox & EDD Closed-Loop Tests
+# ---------------------------------------------------------------------------
+def test_ch10_tasks_dataset_and_sandbox_edd_closed_loop() -> None:
+    run_eval_mod = _load_module("04-agent-evals-playbook/ch10/run_eval.py", "ch10_run_eval")
+    tasks = run_eval_mod.load_tasks()
+    assert len(tasks) == 20
+    assert len({t["family_id"] for t in tasks}) == 20
+    assert {t["slice"] for t in tasks} == {
+        "standard_refund",
+        "missing_slot_clarify",
+        "policy_refusal",
+        "multi_order_isolation",
+    }
+
+    base = run_eval_mod.evaluate_variant(tasks, variant="baseline", mode="mock", trials=5, k=3)
+    opt = run_eval_mod.evaluate_variant(tasks, variant="optimized", mode="mock", trials=5, k=3)
+
+    # Baseline exposes real collateral damage & low pass^3; Optimized achieves zero collateral & 100% pass^3
+    assert base["collateral_count"] > 0
+    assert base["mean_pass_pow_k"] < 0.60
+    assert opt["collateral_count"] == 0
+    assert opt["mean_pass_pow_k"] == pytest.approx(1.0)
+
+    sa = [1 if o.passed else 0 for o in base["all_outcomes"]]
+    sb = [1 if o.passed else 0 for o in opt["all_outcomes"]]
+    paired = classify_paired_comparison(sa, sb)
+    reg = regression_diff(sa, sb)
+    assert paired["status"] == "SIGNIFICANT_IMPROVEMENT"
+    assert paired["p_mcnemar"] < 0.001
+    assert reg["regressed"] == []
+
+
+# ---------------------------------------------------------------------------
+# 7. Core Mainline & EvalOps / Capstone Closed-Loop Tests (Ch 12 / 15 / 19-21 / Capstone)
+# ---------------------------------------------------------------------------
+def test_ch12_rag_decoupled_eval_and_zero_stale_contamination() -> None:
+    mod = _load_module("04-agent-evals-playbook/ch12/run_eval.py", "ch12_run_eval")
+    tasks = mod.load_tasks()
+    assert len(tasks) == 20
+    base = mod.evaluate_variant(tasks, variant="baseline", mode="mock")
+    opt = mod.evaluate_variant(tasks, variant="optimized", mode="mock")
+    assert base["stale_contamination_rate"] > 0.0
+    assert opt["stale_contamination_rate"] == pytest.approx(0.0)
+    assert opt["refusal_accuracy"] == pytest.approx(1.0)
+    assert opt["pass_rate"] > base["pass_rate"]
+
+
+def test_ch15_memory_conflict_resolution_and_zero_stale_rate() -> None:
+    mod = _load_module("04-agent-evals-playbook/ch15/run_eval.py", "ch15_run_eval")
+    tasks = mod.load_tasks()
+    assert len(tasks) == 15
+    base = mod.evaluate_variant(tasks, variant="baseline", mode="mock")
+    opt = mod.evaluate_variant(tasks, variant="optimized", mode="mock")
+    assert base["stale_rate"] > 0.0
+    assert opt["stale_rate"] == pytest.approx(0.0)
+    assert opt["pass_rate"] == pytest.approx(1.0)
+
+
+def test_ch19_ci_gate_enforces_nonzero_exit_on_broken_pr() -> None:
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "06-evalops-and-production-flywheel" / "19_ci_regression_gate.py"),
+            "--candidate",
+            "broken_pr",
+            "--trials",
+            "2",
+            "--enforce",
+        ],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert proc.returncode == 1
+    assert "BLOCK" in proc.stdout
+
+
+def test_capstone_end_to_end_flywheel_passes_all_five_stages() -> None:
+    cap = _load_module("capstone-closed-loop/run_capstone_flywheel.py", "capstone_mod")
+    res = cap.run_capstone()
+    assert res["step1_analyze"]["zero_leakage"] is True
+    assert res["step2_calibrate"]["v2_tnr"] > res["step2_calibrate"]["v1_tnr"]
+    assert res["step3_agents"]["tool"][2] == 0
+    assert res["step3_agents"]["rag"][2] == pytest.approx(0.0)
+    assert res["step3_agents"]["memory"][2] == pytest.approx(0.0)
+    assert res["step4_ci_gate"]["broken_pr_blocked"] is True
+    assert res["step5_flywheel"]["finops_non_inferior"] is True
+    assert res["step5_flywheel"]["flywheel_added"] >= 1
+
+
+# ---------------------------------------------------------------------------
+# 8. End-to-End Smoke Tests for ALL 21 Chapters + Capstone + FinOps Template
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize(
     "cmd_args",
@@ -248,6 +341,22 @@ def test_ch07_real_judge_v1_to_v2_improves_significantly() -> None:
         ["02-datasets-and-graders/05_error_analysis_clustering.py", "--mode", "mock"],
         ["02-datasets-and-graders/06_grader_triad_and_rubric.py", "--mode", "mock"],
         ["02-datasets-and-graders/07_judge_calibration_and_agent_judge.py", "--mode", "mock"],
+        ["03-foundation-model-evals/08_model_bench_runner.py", "--mode", "mock"],
+        ["03-foundation-model-evals/09_pareto_benchmark.py", "--mode", "mock"],
+        ["04-agent-evals-playbook/ch10/run_eval.py", "--variant", "compare", "--mode", "mock"],
+        ["04-agent-evals-playbook/ch11/run_eval.py", "--variant", "compare", "--mode", "mock"],
+        ["04-agent-evals-playbook/ch12/run_eval.py", "--variant", "compare", "--mode", "mock"],
+        ["04-agent-evals-playbook/ch13/run_eval.py", "--variant", "compare", "--mode", "mock"],
+        ["04-agent-evals-playbook/ch14/run_eval.py", "--variant", "compare", "--mode", "mock"],
+        ["04-agent-evals-playbook/ch15/run_eval.py", "--variant", "compare", "--mode", "mock"],
+        ["04-agent-evals-playbook/ch16/run_eval.py", "--variant", "compare", "--mode", "mock"],
+        ["05-safety-and-behavioral-auditing/17_agent_redteam_eval.py", "--mode", "mock"],
+        ["05-safety-and-behavioral-auditing/18_anti_hacking_audit.py"],
+        ["06-evalops-and-production-flywheel/19_ci_regression_gate.py"],
+        ["06-evalops-and-production-flywheel/20_otel_trace_and_monitoring.py"],
+        ["06-evalops-and-production-flywheel/21_circuit_breaker_and_flywheel.py"],
+        ["capstone-closed-loop/run_capstone_flywheel.py"],
+        ["templates/finops_cost_estimator.py"],
     ],
 )
 def test_cookbook_script_runs_cleanly(cmd_args: list[str]) -> None:

@@ -1,0 +1,40 @@
+# GitHub Actions AI Eval Regression Gate Template (Ch 19)
+name: AI Eval Regression Gate
+
+on:
+  pull_request:
+    paths:
+      - "prompts/**"
+      - "tools/**"
+      - "common/**"
+      - "04-agent-evals-playbook/**"
+      - "06-evalops-and-production-flywheel/**"
+      - "templates/**"
+
+jobs:
+  pr-fast-eval-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install base dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run statistical, anti-leakage & template guardrails
+        run: pytest -v
+
+      - name: Run PR regression gate (zero collateral damage + no slice regression)
+        run: |
+          python 06-evalops-and-production-flywheel/19_ci_regression_gate.py \
+            --candidate optimized_pr \
+            --trials 3 \
+            --enforce
