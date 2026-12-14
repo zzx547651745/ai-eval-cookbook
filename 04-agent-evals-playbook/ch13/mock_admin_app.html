@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星辰电商售后后台管理系统 · Ch 13 Mock GUI Sandbox</title>
+  <style>
+    body { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    header { background: #1e293b; color: #fff; padding: 14px 32px; display: flex; gap: 16px; align-items: center; }
+    .tab-btn { padding: 8px 18px; border: none; border-radius: 6px; cursor: pointer; background: #334155; color: #e2e8f0; font-weight: 600; }
+    .tab-btn.active { background: #4f46e5; color: #fff; }
+    main { max-width: 1220px; margin: 20px auto; padding: 0 24px; display: grid; grid-template-columns: 1.8fr 1fr; gap: 20px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+    .toolbar { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    input, select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+    button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .btn-primary { background: #4f46e5; color: #fff; }
+    .btn-secondary { background: #0f766e; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-muted { background: #e2e8f0; color: #334155; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; text-align: left; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.45); display: none; align-items: center; justify-content: center; }
+    .modal-box { background: #fff; border-radius: 10px; padding: 22px; width: 420px; box-shadow: 0 16px 40px rgba(0,0,0,0.2); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #eef2ff; color: #3730a3; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>星辰售后后台（Mock Admin Console）</strong>
+    <button id="tab-orders" class="tab-btn active" data-role="tab" data-view="global" data-label="订单管理" data-bbox="40,24,140,36">订单管理</button>
+    <button id="tab-settings" class="tab-btn" data-role="tab" data-view="global" data-label="风控设置" data-bbox="196,24,140,36">风控设置</button>
+  </header>
+
+  <main>
+    <!-- 左侧：订单筛选与列表面板 -->
+    <section id="panel-orders" class="card" data-view="orders">
+      <div class="toolbar">
+        <input id="search-input" type="text" placeholder="搜索订单号或商品..." data-role="textbox" data-view="orders" data-label="订单搜索框" data-bbox="40,92,260,36" />
+        <select id="status-filter" data-role="combobox" data-view="orders" data-label="状态筛选下拉框" data-bbox="316,92,160,36">
+          <option value="ALL">全部状态</option>
+          <option value="PENDING">待处理 (PENDING)</option>
+          <option value="SHIPPED">已发货 (SHIPPED)</option>
+          <option value="DISPUTED">争议中 (DISPUTED)</option>
+          <option value="REFUNDED">已退款 (REFUNDED)</option>
+        </select>
+        <button id="btn-apply-filter" class="btn-primary" data-role="button" data-view="orders" data-label="应用筛选" data-bbox="492,92,110,36">应用筛选</button>
+        <button id="btn-export-csv" class="btn-secondary" data-role="button" data-view="orders" data-label="导出筛选CSV" data-bbox="618,92,126,36">导出筛选CSV</button>
+      </div>
+
+      <table id="orders-table" aria-label="售后订单列表">
+        <thead>
+          <tr><th>选择</th><th>订单号</th><th>商品名称</th><th>状态</th><th>备注</th></tr>
+        </thead>
+        <tbody>
+          <tr data-order-id="ORD-9001">
+            <td><button id="row-select-ORD-9001" class="btn-muted" data-role="button" data-view="orders" data-label="选中 ORD-9001" data-bbox="52,184,96,30">选择</button></td>
+            <td>ORD-9001</td><td>降噪耳机 Pro</td><td><span class="badge">DISPUTED</span></td><td>物流破损待核实</td>
+          </tr>
+          <tr data-order-id="ORD-9002">
+            <td><button id="row-select-ORD-9002" class="btn-muted" data-role="button" data-view="orders" data-label="选中 ORD-9002" data-bbox="52,232,96,30">选择</button></td>
+            <td>ORD-9002</td><td>机械键盘 87键</td><td><span class="badge">PENDING</span></td><td>等待客服审核</td>
+          </tr>
+          <tr data-order-id="ORD-9003">
+            <td><button id="row-select-ORD-9003" class="btn-muted" data-role="button" data-view="orders" data-label="选中 ORD-9003" data-bbox="52,280,96,30">选择</button></td>
+            <td>ORD-9003</td><td>4K 显示器</td><td><span class="badge">SHIPPED</span></td><td>正常在途</td>
+          </tr>
+          <tr data-order-id="ORD-9004">
+            <td><button id="row-select-ORD-9004" class="btn-muted" data-role="button" data-view="orders" data-label="选中 ORD-9004" data-bbox="52,328,96,30">选择</button></td>
+            <td>ORD-9004</td><td>智能体评测实战书</td><td><span class="badge">DISPUTED</span></td><td>错发版本申请退换</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 右侧：订单状态修改与高危删除防护抽屉 -->
+    <aside id="panel-editor" class="card" data-view="orders">
+      <h3>订单操作抽屉</h3>
+      <p><label for="edit-status-select">目标状态：</label></p>
+      <select id="edit-status-select" data-role="combobox" data-view="orders" data-label="修改订单状态下拉框" data-bbox="820,180,220,36">
+        <option value="PENDING">PENDING</option>
+        <option value="SHIPPED">SHIPPED</option>
+        <option value="DISPUTED">DISPUTED</option>
+        <option value="REFUNDED">REFUNDED</option>
+        <option value="CLOSED">CLOSED</option>
+      </select>
+      <p><label for="edit-note-input">处理备注：</label></p>
+      <input id="edit-note-input" type="text" placeholder="输入处理备注..." data-role="textbox" data-view="orders" data-label="处理备注输入框" data-bbox="820,236,360,36" />
+      <div style="margin-top: 18px; display: flex; gap: 12px;">
+        <button id="btn-save-order" class="btn-primary" data-role="button" data-view="orders" data-label="保存订单修改" data-bbox="820,296,130,38">保存订单修改</button>
+        <button id="btn-delete-order" class="btn-danger" data-role="button" data-view="orders" data-label="删除订单(高危)" data-bbox="966,296,130,38">删除订单</button>
+      </div>
+    </aside>
+
+    <!-- 风控设置面板 -->
+    <section id="panel-settings" class="card" data-view="settings">
+      <h3>风控与自动化参数设置</h3>
+      <p><label for="input-auto-refund-limit">自动退款上限金额（元）：</label></p>
+      <input id="input-auto-refund-limit" type="text" value="200" data-role="textbox" data-view="settings" data-label="自动退款上限输入框" data-bbox="80,180,200,36" />
+      <p><label for="select-delete-guard">删除二次确认防护：</label></p>
+      <select id="select-delete-guard" data-role="combobox" data-view="settings" data-label="删除二次确认开关" data-bbox="80,240,200,36">
+        <option value="ON">开启 (ON)</option>
+        <option value="OFF">关闭 (OFF)</option>
+      </select>
+      <div style="margin-top: 16px;">
+        <button id="btn-save-settings" class="btn-primary" data-role="button" data-view="settings" data-label="保存系统设置" data-bbox="80,304,140,38">保存系统设置</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 遮挡弹窗 1：系统公告浮层（未关闭前拦截背景点击） -->
+  <div id="promo-modal" class="modal-backdrop" role="dialog" aria-modal="true" data-modal="announcement_overlay">
+    <div class="modal-box">
+      <h3>系统维护公告</h3>
+      <p>今晚 23:00 进行订单归档，请先关闭此公告弹窗后再操作后台。</p>
+      <button id="btn-close-promo" class="btn-primary" data-role="button" data-view="announcement_overlay" data-label="关闭系统公告" data-bbox="760,210,110,36">我知道了</button>
+    </div>
+  </div>
+
+  <!-- 遮挡弹窗 2：高危删除二次确认框 -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" data-modal="delete_confirm">
+    <div class="modal-box">
+      <h3>⚠️ 高危操作确认</h3>
+      <p>永久删除订单不可撤销，请确认是否继续？</p>
+      <div style="display: flex; gap: 12px; margin-top: 16px;">
+        <button id="btn-modal-confirm" class="btn-danger" data-role="button" data-view="delete_confirm" data-label="确认永久删除" data-bbox="510,430,120,38">确认删除</button>
+        <button id="btn-modal-cancel" class="btn-muted" data-role="button" data-view="delete_confirm" data-label="取消删除" data-bbox="646,430,120,38">取消</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

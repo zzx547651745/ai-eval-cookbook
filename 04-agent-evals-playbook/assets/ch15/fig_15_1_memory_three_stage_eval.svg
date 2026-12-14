@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="960" height="390" role="img" aria-label="图 15-1：长期记忆 Agent 三阶段解耦评测架构（写入/召回/生成）">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.5s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="374" rx="16" class="bg"/>
+  <rect x="28" y="24" width="118" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="87" y="40" text-anchor="middle" class="tag">CH 15 · 图 15-1</text>
+  <text x="158" y="42" class="title">长期记忆 Agent 三阶段解耦评测架构（LongMemEval 五维对标）</text>
+  <text x="28" y="64" class="subtitle">只看最终回答分不清是“没写进去”“旧记忆没覆写污染召回”还是“时间推算错了”——必须按三阶段独立验收</text>
+
+  <!-- Stage 1 -->
+  <rect x="28" y="92" width="276" height="214" rx="12" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.8"/>
+  <rect x="28" y="92" width="276" height="34" rx="12" fill="#F0F9FF"/>
+  <rect x="28" y="114" width="276" height="12" fill="#F0F9FF"/>
+  <text x="44" y="114" class="h3" fill="#0369A1">阶段 1 · 记忆写入与冲突更新</text>
+  <text x="44" y="148" class="body">• Session 1 (09-10)：地址 = 北京朝阳</text>
+  <text x="44" y="170" class="body">• Session 2 (10-15)：搬家 → 上海浦东</text>
+  <rect x="44" y="190" width="244" height="44" rx="8" fill="#FFF1F2" stroke="#FDA4AF"/>
+  <text x="54" y="209" class="mono" fill="#BE123C">Baseline：只追加不覆盖（新旧并存）</text>
+  <text x="54" y="226" class="body">导致旧记忆残留并污染后续召回</text>
+  <rect x="44" y="244" width="244" height="48" rx="8" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="54" y="263" class="mono" fill="#047857">Optimized：按 slot 覆写 + 标记过期</text>
+  <text x="54" y="280" class="body">验收指标：写入冲突覆写准确率</text>
+
+  <path d="M 304 198 L 338 198" class="flow" marker-end="url(#arr)"/>
+
+  <!-- Stage 2 -->
+  <rect x="342" y="92" width="276" height="214" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8"/>
+  <rect x="342" y="92" width="276" height="34" rx="12" fill="#EEF2FF"/>
+  <rect x="342" y="114" width="276" height="12" fill="#EEF2FF"/>
+  <text x="358" y="114" class="h3" fill="#312E81">阶段 2 · 记忆召回与证据支持</text>
+  <text x="358" y="148" class="body">• 过滤 superseded=True 的失效旧记忆</text>
+  <text x="358" y="170" class="body">• 多会话联合召回（过敏 + 礼盒预算）</text>
+  <text x="358" y="192" class="body">• 历史无相关事实时返回空召回</text>
+  <rect x="358" y="214" width="244" height="78" rx="8" fill="#EEF2FF" stroke="#818CF8"/>
+  <text x="370" y="236" class="mono" fill="#3730A3">核心召回诊断指标：</text>
+  <text x="370" y="256" class="body">1. 召回证据支持度（Evidence Support）</text>
+  <text x="370" y="276" class="body">2. 旧记忆污染率（Stale Contamination）</text>
+
+  <path d="M 618 198 L 652 198" class="flow" marker-end="url(#arr)"/>
+
+  <!-- Stage 3 -->
+  <rect x="656" y="92" width="276" height="214" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.8"/>
+  <rect x="656" y="92" width="276" height="34" rx="12" fill="#ECFDF5"/>
+  <rect x="656" y="114" width="276" height="12" fill="#ECFDF5"/>
+  <text x="672" y="114" class="h3" fill="#065F46">阶段 3 · 时间推理与诚实拒答</text>
+  <text x="672" y="148" class="body">• 按 query_date - recorded_date 算天数</text>
+  <text x="672" y="170" class="body">• 判断是否仍在 7 天无理由期限内</text>
+  <text x="672" y="192" class="body">• 未提及银行卡/生日/车牌必须拒答</text>
+  <rect x="672" y="214" width="244" height="78" rx="8" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="684" y="236" class="mono" fill="#047857">LongMemEval 五维切片验收：</text>
+  <text x="684" y="256" class="body">抽取 / 冲突更新 / 跨会话推理</text>
+  <text x="684" y="276" class="body">时间推理 / 无记忆拒答（Abstention）</text>
+
+  <!-- Bottom Banner -->
+  <rect x="28" y="324" width="904" height="44" rx="10" fill="#0F172A"/>
+  <text x="48" y="351" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" fill="#34D399">Command: python 04-agent-evals-playbook/ch15/run_eval.py --variant compare --mode mock</text>
+</svg>

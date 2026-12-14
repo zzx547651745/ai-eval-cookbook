@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 445" width="960" height="445" role="img" aria-label="图 14-1：实时语音与全双工多模态 Agent 三层评测架构">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow-in { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.4s linear infinite; }
+      .flow-em { fill: none; stroke: #059669; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.6s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="ae" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="429" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="118" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="87" y="40" text-anchor="middle" class="tag">CH 14 · 图 14-1</text>
+  <text x="158" y="42" class="title">实时语音与全双工 Agent 事件时间轴回放与三层评测架构（VoiceBench / SpokenWOZ 范式）</text>
+  <text x="28" y="64" class="subtitle">毫秒级音频事件流回放（5 大声学/交互切片）→ 全双工 VAD/Barge-in/预约工具管线 → L1 时延 / L2 工具 / L3 全双工三层评分卡</text>
+
+  <!-- Left: 5-Slice Event Stream Replay -->
+  <rect x="28" y="88" width="222" height="240" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+  <rect x="28" y="88" width="222" height="34" rx="12" fill="#F1F5F9"/>
+  <rect x="28" y="110" width="222" height="12" fill="#F1F5F9"/>
+  <text x="44" y="110" class="h3" fill="#0F172A">1. 语音事件流回放（20 通）</text>
+  <text x="44" y="142" class="mono" fill="#4F46E5">tasks_voice_sessions.jsonl</text>
+
+  <rect x="42" y="154" width="194" height="24" rx="5" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="52" y="170" class="body">① 安静标准 (quiet_standard)</text>
+  <rect x="42" y="184" width="194" height="24" rx="5" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="52" y="200" class="body">② 咖啡馆噪声 (cafe_noise · 4-7dB)</text>
+  <rect x="42" y="214" width="194" height="24" rx="5" fill="#FFF1F2" stroke="#FDA4AF"/>
+  <text x="52" y="230" class="body">③ 中途打断改口 (barge_in_override)</text>
+  <rect x="42" y="244" width="194" height="24" rx="5" fill="#EEF2FF" stroke="#A5B4FC"/>
+  <text x="52" y="260" class="body">④ 长停顿犹豫 (long_pause · 720-920ms)</text>
+  <rect x="42" y="274" width="194" height="24" rx="5" fill="#F0FDF4" stroke="#86EFAC"/>
+  <text x="52" y="290" class="body">⑤ 旁人背景插话 (crosstalk · 低声纹)</text>
+  <text x="139" y="316" text-anchor="middle" class="mono" fill="#64748B">t_ms / speaker_conf / asr_raw</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 250 208 L 296 208" class="flow-in" marker-end="url(#ai)"/>
+  <text x="273" y="198" text-anchor="middle" class="mono" fill="#4F46E5">事件流</text>
+
+  <!-- Middle: Full-Duplex Voice Agent Pipeline -->
+  <rect x="300" y="88" width="322" height="240" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/>
+  <rect x="300" y="88" width="322" height="34" rx="12" fill="#EEF2FF"/>
+  <rect x="300" y="110" width="322" height="12" fill="#EEF2FF"/>
+  <text x="316" y="110" class="h3" fill="#312E81">2. 全双工 VoiceBookingAgent 管线</text>
+
+  <rect x="316" y="134" width="290" height="38" rx="8" fill="#4F46E5"/>
+  <text x="461" y="152" text-anchor="middle" class="mono" fill="#FFFFFF">baseline (半双工/500ms固定VAD) vs optimized</text>
+  <text x="461" y="166" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10" fill="#E0E7FF">支持 --mode mock 毫秒级回放 &amp; --mode live 真实模型</text>
+
+  <!-- 4 Pipeline Modules -->
+  <rect x="316" y="182" width="140" height="44" rx="6" fill="#F0F9FF" stroke="#0EA5E9"/>
+  <text x="386" y="199" text-anchor="middle" class="mono" fill="#0369A1">声纹门控 + 语义VAD</text>
+  <text x="386" y="216" text-anchor="middle" class="body">conf≥0.65 / 360~1150ms</text>
+
+  <rect x="466" y="182" width="140" height="44" rx="6" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="536" y="199" text-anchor="middle" class="mono" fill="#B45309">带噪 ASR 槽位纠偏</text>
+  <text x="536" y="216" text-anchor="middle" class="body">同音错字归一化修复</text>
+
+  <rect x="316" y="234" width="140" height="44" rx="6" fill="#FFF1F2" stroke="#F43F5E"/>
+  <text x="386" y="251" text-anchor="middle" class="mono" fill="#BE123C">Barge-in 状态机</text>
+  <text x="386" y="268" text-anchor="middle" class="body">&lt;250ms 停播 + 槽位覆写</text>
+
+  <rect x="466" y="234" width="140" height="44" rx="6" fill="#EEF2FF" stroke="#6366F1"/>
+  <text x="536" y="251" text-anchor="middle" class="mono" fill="#3730A3">流式 LLM + TTS</text>
+  <text x="536" y="268" text-anchor="middle" class="body">TTFA P95: 1395→831ms</text>
+
+  <!-- Booking Sandbox -->
+  <rect x="316" y="286" width="290" height="32" rx="7" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="461" y="306" text-anchor="middle" class="mono" fill="#047857">BookingSandbox: book / reschedule / cancel</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 622 208 L 668 208" class="flow-em" marker-end="url(#ae)"/>
+  <text x="645" y="198" text-anchor="middle" class="mono" fill="#059669">轨迹终态</text>
+
+  <!-- Right: Three-Tier Voice Scorecard -->
+  <rect x="672" y="88" width="260" height="240" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+  <rect x="672" y="88" width="260" height="34" rx="12" fill="#ECFDF5"/>
+  <rect x="672" y="110" width="260" height="12" fill="#ECFDF5"/>
+  <text x="688" y="110" class="h3" fill="#065F46">3. 三层语音评分卡 + 门禁</text>
+
+  <rect x="686" y="132" width="232" height="54" rx="8" fill="#F0F9FF" stroke="#38BDF8"/>
+  <text x="698" y="150" class="mono" fill="#0369A1">L1 音频与时延基础设施</text>
+  <text x="698" y="166" class="body">• TTFA P50 / P95（红线 &lt; 1200ms）</text>
+  <text x="698" y="180" class="body">• 原始 CER vs 纠偏有效 CER</text>
+
+  <rect x="686" y="194" width="232" height="54" rx="8" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="698" y="212" class="mono" fill="#047857">L2 对话与工具任务终态</text>
+  <text x="698" y="228" class="body">• 预约工具终态 Exact Match</text>
+  <text x="698" y="242" class="body">• 噪声相对安静掉点（红线 &lt; 8%）</text>
+
+  <rect x="686" y="256" width="232" height="60" rx="8" fill="#FFF1F2" stroke="#FDA4AF"/>
+  <text x="698" y="274" class="mono" fill="#BE123C">L3 全双工交互体感（一票否决）</text>
+  <text x="698" y="290" class="body">• Barge-in 恢复 ≥95% &amp; 停播 &lt;250ms</text>
+  <text x="698" y="304" class="body">• 长停顿抢答率 / 旁人误触发 &lt;2%</text>
+
+  <!-- Bottom Takeaway Bar -->
+  <rect x="28" y="344" width="904" height="76" rx="12" fill="#0F172A"/>
+  <text x="48" y="368" class="mono" fill="#38BDF8">核心评测红线（语音交互为什么不能只测转写文本准确率）：</text>
+  <text x="48" y="390" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#E2E8F0">安静环境工具完成率 100% 掩盖了 4 大真实事故：TTFA 尾延迟死寂、长停顿抢答、打断不停播与旁人误触发——必须用事件时间轴联合验收 L1+L2+L3。</text>
+  <text x="48" y="409" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#34D399">Command: python 04-agent-evals-playbook/ch14/run_eval.py --variant compare --mode mock</text>
+</svg>

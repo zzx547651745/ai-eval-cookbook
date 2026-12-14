@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" role="img" aria-label="图 12-1：RAG 检索与生成解耦四象限归因矩阵">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="394" rx="16" class="bg"/>
+  <rect x="28" y="24" width="118" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="87" y="40" text-anchor="middle" class="tag">CH 12 · 图 12-1</text>
+  <text x="158" y="42" class="title">RAG 评测核心原则：检索与生成严格解耦的四象限故障归因矩阵</text>
+  <text x="28" y="64" class="subtitle">回答错了先别急着换大模型——先看证据召回有没有拿到且无旧版污染，精准定位“检索锅” vs “生成锅”</text>
+
+  <!-- 2x2 Quadrant Grid -->
+  <!-- Q1: Top-Right (Good Retrieval + Good Generation) -->
+  <rect x="492" y="92" width="440" height="136" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+  <text x="512" y="118" class="h3" fill="#065F46">Q1 · 健康象限（检索准 + 生成忠实 + 引用正确）</text>
+  <text x="512" y="142" class="body">• 召回覆盖全部 ground_truth_doc_ids，且 0 旧版废止文档污染</text>
+  <text x="512" y="164" class="body">• 回答逐条声明均由上下文支撑，无答案题诚实拒答</text>
+  <text x="512" y="190" class="mono" fill="#059669">Ch 12 实测：Baseline 7/20 (35%) → Optimized 18/20 (90%)</text>
+  <text x="512" y="212" class="mono" fill="#047857">动作：纳入回归集永久保护</text>
+
+  <!-- Q3: Bottom-Right (Good Retrieval + Bad Generation) -->
+  <rect x="492" y="244" width="440" height="136" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.8"/>
+  <text x="512" y="270" class="h3" fill="#B45309">Q3 · 生成锅（证据已召回，但生成幻觉 / 漏引 / 乱编）</text>
+  <text x="512" y="294" class="body">• 文档已在上下文里，模型却无视证据瞎编或引用张冠李戴</text>
+  <text x="512" y="316" class="body">• 知识库无答案时不敢拒答，强行套用通用话术制造幻觉</text>
+  <text x="512" y="342" class="mono" fill="#B45309">优化抓手：加证据门限拒答、优化上下文组织与引用约束 Prompt</text>
+  <text x="512" y="364" class="mono" fill="#92400E">验证指标：Faithfulness / Citation Precision / 拒答准确率</text>
+
+  <!-- Q4: Top-Left (Bad Retrieval + Lucky Generation) -->
+  <rect x="28" y="92" width="440" height="136" rx="12" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.6"/>
+  <text x="48" y="118" class="h3" fill="#334155">Q4 · 隐蔽风险（检索漏召回，但靠模型参数记忆蒙对）</text>
+  <text x="48" y="142" class="body">• 没召回真实政策文档，模型凭预训练常识碰巧答对</text>
+  <text x="48" y="164" class="body">• 一旦企业政策变更（如运费险从 8 元调至 12 元）立即翻车</text>
+  <text x="48" y="190" class="mono" fill="#475569">危险性：端到端只看答案相似度会掩盖此漏洞</text>
+  <text x="48" y="212" class="mono" fill="#334155">对策：强制验收 Context Recall@k 与引用溯源</text>
+
+  <!-- Q2: Bottom-Left (Bad Retrieval + Bad Generation) -->
+  <rect x="28" y="244" width="440" height="136" rx="12" fill="#FFF1F2" stroke="#F43F5E" stroke-width="2"/>
+  <text x="48" y="270" class="h3" fill="#BE123C">Q2 · 检索锅（漏召回多跳文档 / 旧版政策覆盖新版）</text>
+  <text x="48" y="294" class="body">• 多跳问题只召回第一篇文档，漏掉第二篇关键政策</text>
+  <text x="48" y="316" class="body">• 已废止旧文档因字面匹配反超现行版（Stale Contamination）</text>
+  <text x="48" y="342" class="mono" fill="#BE123C">优化抓手：版本过滤、多跳子查询拆解、混合检索与重排</text>
+  <text x="48" y="364" class="mono" fill="#9F1239">验证指标：Context Recall@k / 旧版污染率（Baseline 25%→0%）</text>
+</svg>

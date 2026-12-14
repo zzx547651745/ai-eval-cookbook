@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 445" width="960" height="445" role="img" aria-label="图 16-1：多智能体协作系统双层评测架构与三模轨迹匹配器">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow-in { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.4s linear infinite; }
+      .flow-em { fill: none; stroke: #059669; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.6s linear infinite; }
+      .flow-rose { fill: none; stroke: #E11D48; stroke-width: 1.8; stroke-dasharray: 4 4; }
+      @keyframes go { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="ae" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E11D48"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="429" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="118" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="87" y="40" text-anchor="middle" class="tag">CH 16 · 图 16-1</text>
+  <text x="158" y="42" class="title">多智能体协作与工作流双层评测架构（AgentEvals / Google ADK 范式）</text>
+  <text x="28" y="64" class="subtitle">单节点隔离单测 + 端到端协作图回放 → Strict / Unordered / Subset 三模轨迹匹配 + Handoff 保真度 + 乒乓死循环熔断</text>
+
+  <!-- Left: Collaboration Graph (SUT) -->
+  <rect x="28" y="88" width="332" height="240" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/>
+  <rect x="28" y="88" width="332" height="34" rx="12" fill="#EEF2FF"/>
+  <rect x="28" y="110" width="332" height="12" fill="#EEF2FF"/>
+  <text x="44" y="110" class="h3" fill="#312E81">1. 被测三角色协作图（demo_multi_agent.py）</text>
+
+  <!-- Router Node -->
+  <rect x="46" y="136" width="84" height="58" rx="8" fill="#4F46E5"/>
+  <text x="88" y="160" text-anchor="middle" class="mono" fill="#FFFFFF">Router</text>
+  <text x="88" y="178" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10.5" fill="#E0E7FF">路由与拆解</text>
+
+  <!-- Researcher Node -->
+  <rect x="152" y="136" width="90" height="58" rx="8" fill="#0EA5E9"/>
+  <text x="197" y="160" text-anchor="middle" class="mono" fill="#FFFFFF">Researcher</text>
+  <text x="197" y="178" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10.5" fill="#E0F2FE">并行/灾备取证</text>
+
+  <!-- Executor Node -->
+  <rect x="262" y="136" width="82" height="58" rx="8" fill="#059669"/>
+  <text x="303" y="160" text-anchor="middle" class="mono" fill="#FFFFFF">Executor</text>
+  <text x="303" y="178" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10.5" fill="#D1FAE5">执行 / 升级</text>
+
+  <!-- Handoff arrows -->
+  <path d="M 130 165 L 148 165" class="flow-in" marker-end="url(#ai)"/>
+  <path d="M 242 165 L 258 165" class="flow-em" marker-end="url(#ae)"/>
+
+  <!-- Ping-Pong trap arc -->
+  <path d="M 197 196 C 197 220, 88 220, 88 198" class="flow-rose" marker-end="url(#ar)"/>
+  <text x="142" y="226" text-anchor="middle" class="mono" fill="#BE123C">Baseline: 乒乓死循环陷阱</text>
+
+  <!-- Two guard boxes inside SUT -->
+  <rect x="46" y="242" width="298" height="34" rx="7" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="195" y="258" text-anchor="middle" class="mono" fill="#047857">Structured Handoff Schema（边级约束校验）</text>
+  <text x="195" y="271" text-anchor="middle" class="body">强制透传 tenant_id / budget_cap / region_lock / requires_audit</text>
+
+  <rect x="46" y="282" width="298" height="34" rx="7" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="195" y="298" text-anchor="middle" class="mono" fill="#B45309">Loop Circuit Breaker（环路熔断守卫）</text>
+  <text x="195" y="311" text-anchor="middle" class="body">检测冲突/高危/重访直接转 Executor:escalate_human</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 360 208 L 402 208" class="flow-in" marker-end="url(#ai)"/>
+  <text x="381" y="198" text-anchor="middle" class="mono" fill="#4F46E5">轨迹</text>
+
+  <!-- Middle: Three Trajectory Matchers -->
+  <rect x="406" y="88" width="248" height="240" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+  <rect x="406" y="88" width="248" height="34" rx="12" fill="#F1F5F9"/>
+  <rect x="406" y="110" width="248" height="12" fill="#F1F5F9"/>
+  <text x="422" y="110" class="h3" fill="#0F172A">2. 三种标准轨迹匹配器</text>
+
+  <rect x="420" y="134" width="220" height="54" rx="8" fill="#EEF2FF" stroke="#818CF8"/>
+  <text x="432" y="152" class="mono" fill="#3730A3">① Strict（严格顺序一致）</text>
+  <text x="432" y="168" class="body">A → B → C 长度与先后 100% 匹配</text>
+  <text x="432" y="182" class="body">适用：serial_workflow 合规审批流</text>
+
+  <rect x="420" y="196" width="220" height="54" rx="8" fill="#F0F9FF" stroke="#38BDF8"/>
+  <text x="432" y="214" class="mono" fill="#0369A1">② Unordered（集合一致不限序）</text>
+  <text x="432" y="230" class="body">Counter(actual) == Counter(exp)</text>
+  <text x="432" y="244" class="body">适用：parallel_research 并行取证</text>
+
+  <rect x="420" y="258" width="220" height="56" rx="8" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="432" y="276" class="mono" fill="#047857">③ Subset（必经关键路径包含）</text>
+  <text x="432" y="292" class="body">允许主源探错与降级重试附加步</text>
+  <text x="432" y="306" class="body">适用：fallback / loop_trap 熔断</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 654 208 L 692 208" class="flow-em" marker-end="url(#ae)"/>
+  <text x="673" y="198" text-anchor="middle" class="mono" fill="#059669">归因</text>
+
+  <!-- Right: Health & Cost Graders -->
+  <rect x="696" y="88" width="236" height="240" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+  <rect x="696" y="88" width="236" height="34" rx="12" fill="#ECFDF5"/>
+  <rect x="696" y="110" width="236" height="12" fill="#ECFDF5"/>
+  <text x="712" y="110" class="h3" fill="#065F46">3. 协作健康度与成本门禁</text>
+
+  <rect x="710" y="134" width="208" height="40" rx="7" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="722" y="151" class="mono" fill="#0F172A">单节点准确率（≥ 95%）</text>
+  <text x="722" y="166" class="body">Router / Researcher / Executor 隔离测</text>
+
+  <rect x="710" y="182" width="208" height="40" rx="7" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="722" y="199" class="mono" fill="#047857">Handoff 字段保真度（≥ 95%）</text>
+  <text x="722" y="214" class="body">25.0% → 100.0% 关键约束零丢失</text>
+
+  <rect x="710" y="230" width="208" height="40" rx="7" fill="#FFF1F2" stroke="#FDA4AF"/>
+  <text x="722" y="247" class="mono" fill="#BE123C">乒乓死循环率（= 0.0%）</text>
+  <text x="722" y="262" class="body">检测 A→B→A→B 振荡与步数超限</text>
+
+  <rect x="710" y="278" width="208" height="38" rx="7" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="722" y="294" class="mono" fill="#B45309">冗余通信 Token 拆解</text>
+  <text x="722" y="309" class="body">总 Token 降本 79.8%（冗余 80.9→13.3%）</text>
+
+  <!-- Bottom Takeaway Bar -->
+  <rect x="28" y="344" width="904" height="76" rx="12" fill="#0F172A"/>
+  <text x="48" y="368" class="mono" fill="#38BDF8">核心评测红线（多智能体为什么不能只看最终回复或只用 Strict 匹配）：</text>
+  <text x="48" y="390" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#E2E8F0">串行 Strict 全对仍可能发生隐形 Handoff 约束丢失；并行与回退需用 Unordered/Subset 匹配，并联合卡住“0 乒乓死循环”与冗余通信 Token 占比。</text>
+  <text x="48" y="409" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#34D399">Command: python 04-agent-evals-playbook/ch16/run_eval.py --variant compare --mode mock</text>
+</svg>

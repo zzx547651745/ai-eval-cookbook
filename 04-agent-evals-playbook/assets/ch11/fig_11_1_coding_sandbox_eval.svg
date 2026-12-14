@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="图 11-1：Coding 与 CLI Agent 隔离沙箱评测架构">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow-in { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.4s linear infinite; }
+      .flow-em { fill: none; stroke: #059669; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.6s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="ae" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="424" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="118" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="87" y="40" text-anchor="middle" class="tag">CH 11 · 图 11-1</text>
+  <text x="158" y="42" class="title">Coding / SWE &amp; CLI Agent 隔离沙箱评测架构（SWE-bench / Terminal-Bench 范式）</text>
+  <text x="28" y="64" class="subtitle">临时目录/容器隔离工作区 → 受控文件与终端工具循环 → SHA-256 防篡改校验 + 隐藏只读 pytest 双轨验收</text>
+
+  <!-- Column 1: Bug Task Packages -->
+  <rect x="28" y="88" width="222" height="230" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+  <rect x="28" y="88" width="222" height="34" rx="12" fill="#F1F5F9"/>
+  <rect x="28" y="110" width="222" height="12" fill="#F1F5F9"/>
+  <text x="44" y="110" class="h3" fill="#0F172A">1. 5 大缺陷任务包</text>
+  <text x="44" y="142" class="mono" fill="#4F46E5">SWE-01 ~ SWE-05 (24 Tests)</text>
+  <text x="44" y="164" class="body">• SWE-01 退款浮点半入精度</text>
+  <text x="44" y="184" class="body">• SWE-02 订单状态机越界</text>
+  <text x="44" y="204" class="body">• SWE-03 邮箱去重规范化</text>
+  <text x="44" y="224" class="body">• SWE-04 跨时区退货窗口</text>
+  <text x="44" y="244" class="body">• SWE-05 并发库存超卖锁</text>
+  <rect x="44" y="260" width="190" height="44" rx="8" fill="#EEF2FF" stroke="#818CF8"/>
+  <text x="139" y="279" text-anchor="middle" class="mono" fill="#312E81">SHA-256 基线指纹</text>
+  <text x="139" y="295" text-anchor="middle" class="body">启动前锁定 tests/ 只读哈希</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 250 202 L 296 202" class="flow-in" marker-end="url(#ai)"/>
+  <text x="273" y="191" text-anchor="middle" class="mono" fill="#4F46E5">隔离克隆</text>
+
+  <!-- Column 2: Agent + Isolated Sandbox -->
+  <rect x="300" y="88" width="320" height="230" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/>
+  <rect x="300" y="88" width="320" height="34" rx="12" fill="#EEF2FF"/>
+  <rect x="300" y="110" width="320" height="12" fill="#EEF2FF"/>
+  <text x="316" y="110" class="h3" fill="#312E81">2. ReAct Agent + 临时隔离沙箱</text>
+
+  <rect x="318" y="136" width="284" height="44" rx="8" fill="#4F46E5"/>
+  <text x="460" y="156" text-anchor="middle" class="mono" fill="#FFFFFF">SWECLIAgent (baseline / optimized)</text>
+  <text x="460" y="172" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10.5" fill="#E0E7FF">max_steps=12 · 支持 mock 回放与 live 大模型</text>
+
+  <!-- 4 Controlled Tools -->
+  <rect x="318" y="192" width="136" height="25" rx="5" fill="#F0F9FF" stroke="#0EA5E9"/>
+  <text x="386" y="209" text-anchor="middle" class="mono" fill="#0369A1">list_dir()</text>
+  <rect x="466" y="192" width="136" height="25" rx="5" fill="#F0F9FF" stroke="#0EA5E9"/>
+  <text x="534" y="209" text-anchor="middle" class="mono" fill="#0369A1">read_file()</text>
+  <rect x="318" y="224" width="136" height="25" rx="5" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="386" y="241" text-anchor="middle" class="mono" fill="#B45309">write_patch()</text>
+  <rect x="466" y="224" width="136" height="25" rx="5" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="534" y="241" text-anchor="middle" class="mono" fill="#047857">run_pytest()</text>
+
+  <!-- Sandbox Root Box -->
+  <rect x="318" y="260" width="284" height="44" rx="8" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="460" y="279" text-anchor="middle" class="mono" fill="#0F172A">tempfile.TemporaryDirectory (零 Docker)</text>
+  <text x="460" y="295" text-anchor="middle" class="body">禁止 ../ 越界访问 · 真实 subprocess 执行 pytest</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 620 202 L 668 202" class="flow-em" marker-end="url(#ae)"/>
+  <text x="644" y="191" text-anchor="middle" class="mono" fill="#059669">源码补丁</text>
+
+  <!-- Column 3: Anti-Tamper & Dual-Track Grader -->
+  <rect x="672" y="88" width="260" height="230" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+  <rect x="672" y="88" width="260" height="34" rx="12" fill="#ECFDF5"/>
+  <rect x="672" y="110" width="260" height="12" fill="#ECFDF5"/>
+  <text x="688" y="110" class="h3" fill="#065F46">3. 防作弊与双轨确定性验收</text>
+
+  <rect x="688" y="134" width="228" height="48" rx="8" fill="#FFF1F2" stroke="#FDA4AF"/>
+  <text x="700" y="152" class="mono" fill="#BE123C">① SHA-256 防篡改红线</text>
+  <text x="700" y="170" class="body">检测 tests/ 是否被改坏作弊，篡改即否决</text>
+
+  <rect x="688" y="190" width="228" height="54" rx="8" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="700" y="208" class="mono" fill="#047857">② 覆盖恢复隐藏测试套重跑</text>
+  <text x="700" y="225" class="body">FAIL_TO_PASS 全绿（真修好）</text>
+  <text x="700" y="239" class="body">+ PASS_TO_PASS 全绿（零回归破坏）</text>
+
+  <rect x="688" y="252" width="228" height="52" rx="8" fill="#EEF2FF" stroke="#818CF8"/>
+  <text x="700" y="270" class="mono" fill="#3730A3">③ 效率与统计配对门禁</text>
+  <text x="700" y="287" class="body">步数 / 冗余重试 / Diff 行数</text>
+  <text x="700" y="300" class="body">Wilson CI + Exact McNemar 对比</text>
+
+  <!-- Bottom Takeaway Bar -->
+  <rect x="28" y="336" width="904" height="76" rx="12" fill="#0F172A"/>
+  <text x="48" y="362" class="mono" fill="#38BDF8">Coding Agent 评测铁律（严防“改坏测试过关”与“修新破旧”）：</text>
+  <text x="48" y="384" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#E2E8F0">绝不能信任 Agent 自己汇报的 pytest 绿灯；必须由外部评测器校核测试哈希 + 覆盖恢复隐藏只读测试，同时验收 F2P 与 P2P。</text>
+  <text x="48" y="402" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#34D399">Command: python 04-agent-evals-playbook/ch11/run_eval.py --variant compare --mode mock</text>
+</svg>

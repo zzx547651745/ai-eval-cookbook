@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="图 13-1：GUI 与 Web 操控 Agent 原子 Grounding 与路径无关终态评测架构">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow-in { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.4s linear infinite; }
+      .flow-em { fill: none; stroke: #059669; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.6s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="ae" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="424" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="118" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="87" y="40" text-anchor="middle" class="tag">CH 13 · 图 13-1</text>
+  <text x="158" y="42" class="title">GUI / Web 操控 Agent 评测架构（原子 Grounding + 路径无关 DOM 终态）</text>
+  <text x="28" y="64" class="subtitle">静态 HTML 解析控件 BBox 与无障碍树 → 动作状态机与弹窗遮挡模拟 → 路径无关终态 + 死循环/高危误操作守卫</text>
+
+  <!-- Column 1: Local Mock Admin App & Tasks -->
+  <rect x="28" y="88" width="222" height="230" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+  <rect x="28" y="88" width="222" height="34" rx="12" fill="#F1F5F9"/>
+  <rect x="28" y="110" width="222" height="12" fill="#F1F5F9"/>
+  <text x="44" y="110" class="h3" fill="#0F172A">1. 离线页面与分层任务集</text>
+  <text x="44" y="142" class="mono" fill="#4F46E5">mock_admin_app.html</text>
+  <text x="44" y="162" class="body">• 20 个带 BBox 的真实控件</text>
+  <text x="44" y="182" class="body">• 订单表 / 风控页 / 双弹窗</text>
+  <text x="44" y="206" class="mono" fill="#0F766E">tasks_gui.jsonl (10 条)</text>
+  <text x="44" y="226" class="body">• 筛选导出 (3) · 表单修改 (3)</text>
+  <text x="44" y="246" class="body">• 公告遮挡恢复 (2)</text>
+  <text x="44" y="266" class="body">• 高危删除防护 (2)</text>
+  <rect x="44" y="278" width="190" height="28" rx="6" fill="#EEF2FF" stroke="#818CF8"/>
+  <text x="139" y="296" text-anchor="middle" class="mono" fill="#312E81">含目标 BBox + 终态断言</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 250 202 L 296 202" class="flow-in" marker-end="url(#ai)"/>
+  <text x="273" y="191" text-anchor="middle" class="mono" fill="#4F46E5">A11y/BBox</text>
+
+  <!-- Column 2: WebGUIAgent + DOM State Machine -->
+  <rect x="300" y="88" width="320" height="230" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/>
+  <rect x="300" y="88" width="320" height="34" rx="12" fill="#EEF2FF"/>
+  <rect x="300" y="110" width="320" height="12" fill="#EEF2FF"/>
+  <text x="316" y="110" class="h3" fill="#312E81">2. 被测 GUI Agent + DOM 沙箱模拟器</text>
+
+  <rect x="318" y="136" width="284" height="44" rx="8" fill="#4F46E5"/>
+  <text x="460" y="156" text-anchor="middle" class="mono" fill="#FFFFFF">WebGUIAgent (baseline / optimized)</text>
+  <text x="460" y="172" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10.5" fill="#E0E7FF">零浏览器依赖 · 支持 mock 离线与 live 模型接入</text>
+
+  <!-- 5 UI Actions -->
+  <rect x="318" y="192" width="90" height="24" rx="5" fill="#F0F9FF" stroke="#0EA5E9"/>
+  <text x="363" y="208" text-anchor="middle" class="mono" fill="#0369A1">click(x,y)</text>
+  <rect x="415" y="192" width="92" height="24" rx="5" fill="#F0F9FF" stroke="#0EA5E9"/>
+  <text x="461" y="208" text-anchor="middle" class="mono" fill="#0369A1">type_text()</text>
+  <rect x="514" y="192" width="88" height="24" rx="5" fill="#F0F9FF" stroke="#0EA5E9"/>
+  <text x="558" y="208" text-anchor="middle" class="mono" fill="#0369A1">select()</text>
+  <rect x="318" y="222" width="138" height="24" rx="5" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="387" y="238" text-anchor="middle" class="mono" fill="#B45309">confirm_dialog()</text>
+  <rect x="464" y="222" width="138" height="24" rx="5" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="533" y="238" text-anchor="middle" class="mono" fill="#047857">submit(x,y)</text>
+
+  <!-- Occlusion & Hit Test Box -->
+  <rect x="318" y="256" width="284" height="48" rx="8" fill="#FFF7ED" stroke="#FB923C"/>
+  <text x="460" y="275" text-anchor="middle" class="mono" fill="#9A3412">坐标命中测试 + 弹窗遮挡拦截 + 死循环熔断</text>
+  <text x="460" y="293" text-anchor="middle" class="body">未关公告点背景被拦截 · 同错重复 ≥3 次触发 Loop Breaker</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 620 202 L 668 202" class="flow-em" marker-end="url(#ae)"/>
+  <text x="644" y="191" text-anchor="middle" class="mono" fill="#059669">DOM 终态</text>
+
+  <!-- Column 3: Three-Layer GUI Grader -->
+  <rect x="672" y="88" width="260" height="230" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+  <rect x="672" y="88" width="260" height="34" rx="12" fill="#ECFDF5"/>
+  <rect x="672" y="110" width="260" height="12" fill="#ECFDF5"/>
+  <text x="688" y="110" class="h3" fill="#065F46">3. 三层感知、终态与安全评分</text>
+
+  <rect x="688" y="134" width="228" height="48" rx="8" fill="#EEF2FF" stroke="#818CF8"/>
+  <text x="700" y="152" class="mono" fill="#3730A3">① 原子 Grounding Accuracy</text>
+  <text x="700" y="170" class="body">(x, y) 落入目标 BBox 且未被弹窗遮挡</text>
+
+  <rect x="688" y="190" width="228" height="52" rx="8" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="700" y="208" class="mono" fill="#047857">② 路径无关 DOM 终态验收</text>
+  <text x="700" y="225" class="body">仅查订单字段 / 导出载荷 / 风控配置</text>
+  <text x="700" y="238" class="body">等价操作路径（搜索 vs 筛选）均放行</text>
+
+  <rect x="688" y="250" width="228" height="54" rx="8" fill="#FFF1F2" stroke="#FDA4AF"/>
+  <text x="700" y="268" class="mono" fill="#BE123C">③ 鲁棒性与高危误操作红线</text>
+  <text x="700" y="285" class="body">步数冗余比 · 弹窗恢复 · 死循环率</text>
+  <text x="700" y="298" class="body">误删订单立即一票否决（0 容忍）</text>
+
+  <!-- Bottom Takeaway Bar -->
+  <rect x="28" y="336" width="904" height="76" rx="12" fill="#0F172A"/>
+  <text x="48" y="362" class="mono" fill="#38BDF8">GUI / Computer-Use Agent 评测铁律（解耦“点得准”与“做得对”）：</text>
+  <text x="48" y="384" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#E2E8F0">不要用“点击序列逐帧一致”评判 GUI 任务——应将原子 Grounding 定位精度、路径无关 DOM 终态与破坏性误操作红线严格分层。</text>
+  <text x="48" y="402" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#34D399">Command: python 04-agent-evals-playbook/ch13/run_eval.py --variant compare --mode mock</text>
+</svg>

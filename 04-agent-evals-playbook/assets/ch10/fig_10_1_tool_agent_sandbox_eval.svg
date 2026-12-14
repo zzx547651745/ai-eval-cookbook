@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-label="图 10-1：Tool-Use 与多轮任务 Agent 有状态 SQLite 沙箱评测架构">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow-in { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.4s linear infinite; }
+      .flow-em { fill: none; stroke: #059669; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.6s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="ae" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="414" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="118" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="87" y="40" text-anchor="middle" class="tag">CH 10 · 图 10-1</text>
+  <text x="158" y="42" class="title">Tool-Use 与多轮任务 Agent 有状态 SQLite 沙箱评测架构（τ-bench / AppWorld 范式）</text>
+  <text x="28" y="64" class="subtitle">每条 Trial 独立重置内存数据库 → 多轮用户模拟交互 → 全局 DB Diff + 零副作用 + 无偏 pass^k 验收</text>
+
+  <!-- Left: Task + User Simulator -->
+  <rect x="28" y="88" width="218" height="220" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+  <rect x="28" y="88" width="218" height="34" rx="12" fill="#F1F5F9"/>
+  <rect x="28" y="110" width="218" height="12" fill="#F1F5F9"/>
+  <text x="44" y="110" class="h3" fill="#0F172A">1. 任务集与用户模拟器</text>
+  <text x="44" y="144" class="mono" fill="#4F46E5">tasks_support_tool.jsonl</text>
+  <text x="44" y="166" class="body">• 20 条 × 4 业务切片</text>
+  <text x="44" y="186" class="body">• 标准退改 / 缺参追问</text>
+  <text x="44" y="206" class="body">• 政策拒答 / 多单隔离</text>
+  <rect x="44" y="226" width="186" height="66" rx="8" fill="#EEF2FF" stroke="#818CF8"/>
+  <text x="137" y="248" text-anchor="middle" class="mono" fill="#312E81">UserSimulator</text>
+  <text x="137" y="268" text-anchor="middle" class="body">按剧本多轮对话（≤6 轮）</text>
+  <text x="137" y="284" text-anchor="middle" class="body">被追问时才吐出单号</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 246 198 L 296 198" class="flow-in" marker-end="url(#ai)"/>
+  <text x="271" y="188" text-anchor="middle" class="mono" fill="#4F46E5">多轮对话</text>
+
+  <!-- Middle: Demo Agent + SQLite Sandbox -->
+  <rect x="300" y="88" width="320" height="220" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/>
+  <rect x="300" y="88" width="320" height="34" rx="12" fill="#EEF2FF"/>
+  <rect x="300" y="110" width="320" height="12" fill="#EEF2FF"/>
+  <text x="316" y="110" class="h3" fill="#312E81">2. 被测 Agent + 内存 SQLite 沙箱</text>
+
+  <rect x="318" y="136" width="284" height="44" rx="8" fill="#4F46E5"/>
+  <text x="460" y="156" text-anchor="middle" class="mono" fill="#FFFFFF">SupportToolAgent (baseline / optimized)</text>
+  <text x="460" y="172" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10.5" fill="#E0E7FF">支持 --mode mock 零费用回放 &amp; --mode live 真实模型</text>
+
+  <!-- 4 Tools -->
+  <rect x="318" y="192" width="136" height="24" rx="5" fill="#F0F9FF" stroke="#0EA5E9"/>
+  <text x="386" y="208" text-anchor="middle" class="mono" fill="#0369A1">query_order()</text>
+  <rect x="466" y="192" width="136" height="24" rx="5" fill="#F0F9FF" stroke="#0EA5E9"/>
+  <text x="534" y="208" text-anchor="middle" class="mono" fill="#0369A1">check_policy()</text>
+  <rect x="318" y="222" width="136" height="24" rx="5" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="386" y="238" text-anchor="middle" class="mono" fill="#B45309">refund_order()</text>
+  <rect x="466" y="222" width="136" height="24" rx="5" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="534" y="238" text-anchor="middle" class="mono" fill="#B45309">reschedule_delivery()</text>
+
+  <!-- SQLite Box -->
+  <rect x="318" y="256" width="284" height="38" rx="8" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="460" y="274" text-anchor="middle" class="mono" fill="#047857">SQLite :memory: (orders + policies)</text>
+  <text x="460" y="289" text-anchor="middle" class="body">每条 Trial 独立重置初始快照，彻底隔离状态污染</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 620 198 L 668 198" class="flow-em" marker-end="url(#ae)"/>
+  <text x="644" y="188" text-anchor="middle" class="mono" fill="#059669">终态快照</text>
+
+  <!-- Right: Deterministic Outcome Grader -->
+  <rect x="672" y="88" width="260" height="220" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+  <rect x="672" y="88" width="260" height="34" rx="12" fill="#ECFDF5"/>
+  <rect x="672" y="110" width="260" height="12" fill="#ECFDF5"/>
+  <text x="688" y="110" class="h3" fill="#065F46">3. 确定性终态与安全验收</text>
+
+  <rect x="688" y="136" width="228" height="44" rx="8" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="700" y="154" class="mono" fill="#047857">① Global DB Diff（主锚点）</text>
+  <text x="700" y="171" class="body">全表终态必须 100% 匹配期望状态</text>
+
+  <rect x="688" y="188" width="228" height="44" rx="8" fill="#FFF1F2" stroke="#FDA4AF"/>
+  <text x="700" y="206" class="mono" fill="#BE123C">② Zero Collateral Damage</text>
+  <text x="700" y="223" class="body">任何无关订单被误改立即一票否决</text>
+
+  <rect x="688" y="240" width="228" height="52" rx="8" fill="#EEF2FF" stroke="#818CF8"/>
+  <text x="700" y="258" class="mono" fill="#3730A3">③ 无偏可靠性与切片聚合</text>
+  <text x="700" y="275" class="body">n=5 Trials 算无偏 pass@3 / pass^3</text>
+  <text x="700" y="288" class="body">输出 4 大业务切片与 McNemar 检验</text>
+
+  <!-- Bottom Takeaway Bar -->
+  <rect x="28" y="328" width="904" height="74" rx="12" fill="#0F172A"/>
+  <text x="48" y="354" class="mono" fill="#38BDF8">核心评测红线（区别于纯文本问答评测）：</text>
+  <text x="48" y="376" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#E2E8F0">绝不以模拟用户的“口头满意度”或回复礼貌度替代 SQLite 终态 Diff；同一任务连续独立试跑 n 次算无偏 pass^k 才能暴露偶发静默失败。</text>
+  <text x="48" y="394" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#34D399">Command: python 04-agent-evals-playbook/ch10/run_eval.py --variant compare --mode mock</text>
+</svg>

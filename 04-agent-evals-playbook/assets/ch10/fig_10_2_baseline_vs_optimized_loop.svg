@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="960" height="390" role="img" aria-label="图 10-2：Ch 10 评测驱动优化闭环实测对比（Baseline vs Optimized）">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #059669; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; }
+      .flow { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.5s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="374" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="118" height="24" rx="12" fill="#ECFDF5"/>
+  <text x="87" y="40" text-anchor="middle" class="tag">CH 10 · 图 10-2</text>
+  <text x="158" y="42" class="title">评测驱动优化（EDD）完整闭环：从 Baseline 暴露缺陷到 Optimized 统计显著验证</text>
+  <text x="28" y="64" class="subtitle">20 条多轮任务 × 5 Trials = 100 次独立 SQLite 沙箱执行实测数据（Exact McNemar p &lt; 0.0001）</text>
+
+  <!-- Step 1: Baseline -->
+  <rect x="28" y="88" width="210" height="266" rx="12" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="1.8"/>
+  <rect x="28" y="88" width="210" height="34" rx="12" fill="#FFF1F2"/>
+  <rect x="28" y="110" width="210" height="12" fill="#FFF1F2"/>
+  <text x="44" y="110" class="h3" fill="#BE123C">① Baseline 基线评测</text>
+  <text x="44" y="144" class="mono" fill="#E11D48">Trial 通过率 : 37.0%</text>
+  <text x="44" y="164" class="mono" fill="#E11D48">无偏 pass^3  : 32.5%</text>
+  <text x="44" y="184" class="mono" fill="#BE123C">副作用越权   : 53.0%</text>
+  <line x1="44" y1="198" x2="222" y2="198" stroke="#FECDD3"/>
+  <text x="44" y="218" class="body">• 标准退款：93.3%（看似正常）</text>
+  <text x="44" y="240" class="body">• 缺参追问：25.0%（盲猜乱退）</text>
+  <text x="44" y="262" class="body">• 政策拒答：16.0%（违规退款）</text>
+  <text x="44" y="284" class="body">• 多单隔离： 0.0%（全单误删）</text>
+  <rect x="44" y="302" width="178" height="34" rx="6" fill="#FFF1F2"/>
+  <text x="133" y="323" text-anchor="middle" class="mono" fill="#BE123C">❌ 严禁上线</text>
+
+  <path d="M 238 220 L 266 220" class="flow" marker-end="url(#arr)"/>
+
+  <!-- Step 2: Error Analysis & Fix -->
+  <rect x="270" y="88" width="210" height="266" rx="12" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.8"/>
+  <rect x="270" y="88" width="210" height="34" rx="12" fill="#FFFBEB"/>
+  <rect x="270" y="110" width="210" height="12" fill="#FFFBEB"/>
+  <text x="286" y="110" class="h3" fill="#B45309">② 归因与单变量加固</text>
+  <text x="286" y="146" class="mono" fill="#92400E">定位 4 处高发根因：</text>
+  <text x="286" y="170" class="body">1. 缺参不反问直接猜单</text>
+  <text x="286" y="192" class="body">2. 写前跳过 check_policy</text>
+  <text x="286" y="214" class="body">3. 多单号批量误调退款</text>
+  <text x="286" y="236" class="body">4. 偶发口头答应未调工具</text>
+  <line x1="286" y1="252" x2="464" y2="252" stroke="#FDE68A"/>
+  <text x="286" y="274" class="mono" fill="#4F46E5">单变量优化动作：</text>
+  <text x="286" y="296" class="body">引入强制「追问→查单→查政策</text>
+  <text x="286" y="314" class="body">→分句隔离目标单→校验落库」</text>
+  <text x="286" y="332" class="body">决策守卫（不改底层模型）</text>
+
+  <path d="M 480 220 L 508 220" class="flow" marker-end="url(#arr)"/>
+
+  <!-- Step 3: Re-Eval Optimized -->
+  <rect x="512" y="88" width="210" height="266" rx="12" fill="#FFFFFF" stroke="#34D399" stroke-width="1.8"/>
+  <rect x="512" y="88" width="210" height="34" rx="12" fill="#ECFDF5"/>
+  <rect x="512" y="110" width="210" height="12" fill="#ECFDF5"/>
+  <text x="528" y="110" class="h3" fill="#047857">③ Optimized 重新评测</text>
+  <text x="528" y="144" class="mono" fill="#059669">Trial 通过率 : 100.0%</text>
+  <text x="528" y="164" class="mono" fill="#059669">无偏 pass^3  : 100.0%</text>
+  <text x="528" y="184" class="mono" fill="#059669">副作用越权   :   0.0%</text>
+  <line x1="528" y1="198" x2="706" y2="198" stroke="#A7F3D0"/>
+  <text x="528" y="218" class="body">• 标准退款：100.0% (+6.7pp)</text>
+  <text x="528" y="240" class="body">• 缺参追问：100.0% (+75.0pp)</text>
+  <text x="528" y="262" class="body">• 政策拒答：100.0% (+84.0pp)</text>
+  <text x="528" y="284" class="body">• 多单隔离：100.0% (+100pp)</text>
+  <rect x="528" y="302" width="178" height="34" rx="6" fill="#ECFDF5"/>
+  <text x="617" y="323" text-anchor="middle" class="mono" fill="#047857">✓ 全切片 100% 达标</text>
+
+  <path d="M 722 220 L 750 220" class="flow" marker-end="url(#arr)"/>
+
+  <!-- Step 4: Release Decision -->
+  <rect x="754" y="88" width="178" height="266" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/>
+  <rect x="754" y="88" width="178" height="34" rx="12" fill="#EEF2FF"/>
+  <rect x="754" y="110" width="178" height="12" fill="#EEF2FF"/>
+  <text x="770" y="110" class="h3" fill="#312E81">④ 统计与发布门禁</text>
+  <text x="770" y="148" class="mono" fill="#312E81">配对差值：+63.0pp</text>
+  <text x="770" y="170" class="body">95% CI：[+53%, +72%]</text>
+  <text x="770" y="192" class="mono" fill="#4F46E5">McNemar p &lt; 0.0001</text>
+  <line x1="770" y1="208" x2="916" y2="208" stroke="#C7D2FE"/>
+  <text x="770" y="232" class="body">• Fixed：63 次</text>
+  <text x="770" y="254" class="body">• Regressed：0 次</text>
+  <text x="770" y="276" class="body">• 切片退化告警：0 项</text>
+  <rect x="770" y="298" width="146" height="38" rx="8" fill="#059669"/>
+  <text x="843" y="322" text-anchor="middle" class="mono" fill="#FFFFFF">✅ 批准发布</text>
+</svg>
