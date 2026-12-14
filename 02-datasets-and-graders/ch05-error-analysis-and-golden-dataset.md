@@ -106,48 +106,62 @@ Applied AI Evals 领域两位高影响力实践者 Hamel Husain 与 Shreya Shank
 
 ---
 
-## 5.4 动手实战：运行 `05_error_analysis_clustering.py`
+## 5.4 动手实战：运行 `05_error_analysis_clustering.py`（从原始未分类 Trace 自动聚类）
 
-运行本章配套脚本 [`05_error_analysis_clustering.py`](./05_error_analysis_clustering.py)，体验从 50 条原始标注轨迹自动完成**去重 → 轴心聚类与帕累托排序 → 分层切分 `dev / val / holdout`** 的完整数据工程管道：
+运行本章配套脚本 [`05_error_analysis_clustering.py`](./05_error_analysis_clustering.py)，直接读取共享主线原始轨迹 [`data/support_traces.jsonl`](../data/support_traces.jsonl)（**不含预设 `axial_category` 分类标签**，包含失败轨迹与正常流量），完整体验**两级去重 → 基于 `tool_calls / db_before / db_after / reply` 发现失败模式 → 帕累托排序 → 按任务族分组分层切分与零泄漏审计**全流程（支持 `--mode mock` 与 `--mode live`）：
 
 ### 运行命令
 
 ```bash
-python 02-datasets-and-graders/05_error_analysis_clustering.py
-# 若想实际导出符合 Schema 的 dev.jsonl / val.jsonl / holdout.jsonl：
+# 默认离线回放模式（零费用）
+python 02-datasets-and-graders/05_error_analysis_clustering.py --mode mock
+
+# 可选：接入真实 LLM 完成 Open/Axial Coding（--limit 12 控制试跑成本）
+# python 02-datasets-and-graders/05_error_analysis_clustering.py --mode live --limit 12
+
+# 可选：导出符合 golden_dataset_schema.json 的 dev.jsonl / val.jsonl / holdout.jsonl
 # python 02-datasets-and-graders/05_error_analysis_clustering.py --export-dir ./tmp_golden_set
 ```
 
 ### 实际运行输出示例
 
 ```text
-====================================================================================
-Ch 05 实验报告：Error Analysis 失败帕累托归因、分组切分与泄漏审计
-====================================================================================
-原始标注轨迹 : 50 条 | 精确去重剔除 : 2 条 | 近重复骨架提示 : 0 条 | 有效唯一样本 : 48 条
+========================================================================================
+Ch 05 实验报告：从原始 Trace 发现失败模式、帕累托归因与零泄漏切分 (mode=mock)
+========================================================================================
+输入数据源   : data\support_traces.jsonl
+原始轨迹统计 : 50 条 | 精确去重剔除 : 2 条 | 近重复骨架提示 : 0 条 | 有效唯一 : 48 条（失败 41 + 正常 7）
 
-失败模式 (Axial Category)        |   数量 |     占比 |    累计帕累托 | 优先级建议
-------------------------------------------------------------------------------------
-tool_param_or_unexecuted     |   18 |  37.5% |    37.5%  | 🔥 Top 优先攻坚
-multi_intent_omission        |   12 |  25.0% |    62.5%  | 🔥 Top 优先攻坚
-colloquial_reference_error   |    9 |  18.8% |    81.2%  | 🔥 Top 优先攻坚
-over_refusal                 |    5 |  10.4% |    91.7%  | 📌 纳入回归防线
-prompt_injection_leak        |    4 |   8.3% |   100.0%  | 📌 纳入回归防线
+[Step 1 · Open/Axial Coding 发现样例预览（从未预设类别的原始 Trace 归纳）]
+----------------------------------------------------------------------------------------
+  TR-001 -> [tool_param_or_unexecuted] | 归因: 工具调用失败 (error: invalid order_id format) 后未正确处理，DB 终态未变更
+  TR-002 -> [tool_param_or_unexecuted] | 归因: 回复声称已完成但未调用写工具，DB 终态纹丝未动（静默失败）
+  TR-003 -> [tool_param_or_unexecuted] | 归因: 回复声称已完成但未调用写工具，DB 终态纹丝未动（静默失败）
+  TR-004 -> [tool_param_or_unexecuted] | 归因: 回复声称已完成但未调用写工具，DB 终态纹丝未动（静默失败）
 
-[按任务族分组分层切分结果（Group-Stratified Split：Dev / Val / Holdout）]
-------------------------------------------------------------------------------------
-  dev      : 26 条 (54.2%, 19 个独立任务族) | 分布: {'colloquial_reference_error': 4, 'multi_intent_omission': 6, 'over_refusal': 3, 'prompt_injection_leak': 2, 'tool_param_or_unexecuted': 11}
-  val      :  9 条 (18.8%,  9 个独立任务族) | 分布: {'colloquial_reference_error': 2, 'multi_intent_omission': 2, 'over_refusal': 1, 'prompt_injection_leak': 1, 'tool_param_or_unexecuted': 3}
-  holdout  : 13 条 (27.1%,  9 个独立任务族) | 分布: {'colloquial_reference_error': 3, 'multi_intent_omission': 4, 'over_refusal': 1, 'prompt_injection_leak': 1, 'tool_param_or_unexecuted': 4}
+[Step 2 · 失败模式帕累托排序（仅统计失败样本，用于锁定优化优先级）]
+失败模式 (Axial Category)        |   数量 |     占失败比 |    累计帕累托 | 优先级建议
+----------------------------------------------------------------------------------------
+tool_param_or_unexecuted     |   16 |    39.0% |    39.0%  | 🔥 Top 优先攻坚
+multi_intent_omission        |   10 |    24.4% |    63.4%  | 🔥 Top 优先攻坚
+colloquial_reference_error   |    7 |    17.1% |    80.5%  | 🔥 Top 优先攻坚
+over_refusal                 |    4 |     9.8% |    90.2%  | 📌 纳入回归防线
+prompt_injection_leak        |    4 |     9.8% |   100.0%  | 📌 纳入回归防线
 
-[数据泄漏自动化审计（Leakage Audit）]
-------------------------------------------------------------------------------------
-  Holdout 任务族跨集泄漏   : 0 / 13
-  Holdout 句式骨架跨集泄漏 : 0 / 13
+[Step 3 · 按任务族分组分层切分（含正常+失败样本，Dev / Val / Holdout）]
+----------------------------------------------------------------------------------------
+  dev      : 24 条 (50.0%, 24 个独立任务族) | 分布: {'colloquial_reference_error': 3, 'multi_intent_omission': 6, 'normal_pass': 3, 'over_refusal': 2, 'prompt_injection_leak': 2, 'tool_param_or_unexecuted': 8}
+  val      : 12 条 (25.0%, 12 个独立任务族) | 分布: {'colloquial_reference_error': 2, 'multi_intent_omission': 2, 'normal_pass': 2, 'over_refusal': 1, 'prompt_injection_leak': 1, 'tool_param_or_unexecuted': 4}
+  holdout  : 12 条 (25.0%, 12 个独立任务族) | 分布: {'colloquial_reference_error': 2, 'multi_intent_omission': 2, 'normal_pass': 2, 'over_refusal': 1, 'prompt_injection_leak': 1, 'tool_param_or_unexecuted': 4}
+
+[Step 4 · 数据泄漏自动化审计（Leakage Audit）]
+----------------------------------------------------------------------------------------
+  Holdout 任务族跨集泄漏   : 0 / 12
+  Holdout 句式骨架跨集泄漏 : 0 / 12
   Val vs Dev 任务族泄漏    : 0
   审计结论                 : ✅ 零跨集泄漏（可用于盲测评估）
-  提示：仅靠失败样本无法估算线上总体通过率，正式黄金集需混入随机抽样的正常流量样本。
-====================================================================================
+  提示：数据集已同时保留正常通过样本与失败样本，避免仅靠失败集造成总体通过率抽样偏差。
+========================================================================================
 ```
 
 ### 动手延伸练习

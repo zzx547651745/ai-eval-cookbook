@@ -60,9 +60,12 @@ ai-eval-cookbook/
 │   ├── 04-safety-guardrails-and-cost/     # 安全对抗、护栏与成本路由（6 篇）
 │   ├── 05-industry-guides-and-standards/  # 工程指南与开放标准（8 篇）
 │   └── 06-frontier-labs-and-ai-leaders/   # 大模型厂商、AI 大佬与大厂实践（8 篇）
-├── common/                                # 统一极简工具库（Mock/Live 客户端 + 统计检验）
+├── common/                                # 统一极简工具库（Mock/Live 客户端 + 统计/切片回归检验）
 │   ├── llm_client.py                      # 零费用 Mock / 任意 OpenAI-Compatible 模型客户端
-│   └── stats.py                           # Wilson 95% CI、配对显著性检验、pass@k / pass^k
+│   └── stats.py                           # Wilson 95% CI、方向性配对与非劣效检验、无偏 pass^k、切片回归
+├── data/                                  # 贯穿主线的共享电商售后离线轨迹与金标集（Ch 02/05/06/07 共用）
+│   ├── support_traces.jsonl               # 50 条未预分类原始生产轨迹（含 2 条重复日志验证去重）
+│   └── golden_support_v1.jsonl            # 60 条带真实轨迹与人工金标的评测/校准样本集
 ├── templates/                             # 开箱即用工程模板与上线清单
 ├── 01-foundations-and-statistics/         # 模块一：第一性原理、全景术语、统计与三层指标（Ch 01–04）
 ├── 02-datasets-and-graders/               # 模块二：Error Analysis、原子 Rubric 与裁判校准（Ch 05–07）
@@ -133,8 +136,9 @@ cp .env.example .env
 采用 **“先夯实核心方法与统计底座 → 纵深打通核心闭环 → 横向补齐全谱系 Agent”** 的交付节奏：
 
 - [x] **v0.1.0**：完成 6 模块 21 章总大纲与逐章细纲、60 篇中文文献译注库（全核实直链）、`common/` 统计与双模式底座、`templates/` 核心模板及 **Ch 01–07 完整教材与可执行实验**。
-- [x] **v0.1.5（当前）**：修复统计学方向检验、无偏 `pass^k`、分组防泄漏切分、YAML Rubric 单一事实源与 Judge CI / Rogan-Gladen 校正，新增切片回归分析、非劣效检验与 `pytest` 护栏测试。
-- [ ] **v0.2.0**：打通 Ch 02/05/06/07 共享电商售后离线轨迹与 `--mode mock / --mode live` 实战流水线；优先交付 **Ch 10 (Tool/SQLite)、Ch 12 (RAG)、Ch 15 (Memory)** 核心三类 Agent 实验。
+- [x] **v0.1.5**：修复统计学方向检验、无偏 `pass^k`、分组防泄漏切分、YAML Rubric 单一事实源与 Judge CI / Rogan-Gladen 校正，新增切片回归分析、非劣效检验与 `pytest` 护栏测试。
+- [x] **v0.2.0-alpha（当前）**：构建共享电商售后主线数据集（`data/support_traces.jsonl` + `data/golden_support_v1.jsonl`），打通 Ch 02 / 05 / 06 / 07 真实端到端数据与裁判校准流水线，并全部接入 `common/llm_client.py` 的 `--mode mock / --mode live` 双模式。
+- [ ] **v0.2.0**：优先交付基于同一电商售后主线的 **Ch 10 (Tool/SQLite)、Ch 12 (RAG)、Ch 15 (Memory)** 核心三类 Agent 实验。
 - [ ] **v0.3.0**：提前交付 **Ch 19 (CI 门禁)、Ch 20 (线上观测) 与 `capstone-closed-loop/` 基础闭环版**，形成可独立运行的端到端课程。
 - [ ] **v1.0.0**：补齐 **模块三（Ch 08–09）**、其余四类 Agent（**Ch 11 Coding / Ch 13 GUI / Ch 14 Voice / Ch 16 Multi-Agent**）、**模块五（Ch 17–18）** 与 **Ch 21（灰度熔断 / FinOps / 回流飞轮）**。
 

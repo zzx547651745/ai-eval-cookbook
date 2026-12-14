@@ -138,42 +138,47 @@
 
 ---
 
-## 2.5 动手实战：130 行代码解剖一次完整的 Eval Run
+## 2.5 动手实战：用共享电商售后数据跑通一次完整 Eval Run（支持 Mock / Live 双模式）
 
-为了让你对 `Dataset → SUT → Harness → Grader → Aggregator → Report` 六大对象形成肌肉记忆，我们在 [`02_eval_anatomy_walkthrough.py`](./02_eval_anatomy_walkthrough.py) 中用纯 Python 标准库手写了一个迷你评测框架，并直接复用了仓库底座 [`common/stats.py`](../common/stats.py) 计算置信区间与 `pass@k / pass^k`。
+为了让你对 `Dataset → SUT → Harness → Grader → Aggregator → Report` 六大对象形成肌肉记忆，[`02_eval_anatomy_walkthrough.py`](./02_eval_anatomy_walkthrough.py) 直接读取贯穿全书的共享电商售后样本集 [`data/golden_support_v1.jsonl`](../data/golden_support_v1.jsonl)，并通过 [`common/llm_client.py`](../common/llm_client.py) 统一支持 `--mode mock`（零费用离线回放）与 `--mode live`（对接任意 OpenAI-Compatible 模型），同时调用 [`common/stats.py`](../common/stats.py) 计算置信区间与无偏 `pass@k / pass^k`。
 
 ### 运行命令
 
 ```bash
-python 01-foundations-and-statistics/02_eval_anatomy_walkthrough.py
+# 默认零费用离线回放模式
+python 01-foundations-and-statistics/02_eval_anatomy_walkthrough.py --mode mock
+
+# 配置 .env 后一键切换真实模型
+python 01-foundations-and-statistics/02_eval_anatomy_walkthrough.py --mode live
 ```
 
 ### 实际运行输出示例
 
 ```text
-====================================================================================
-Ch 02 实验报告：一次标准 Eval Run 的六大组件体检表
-====================================================================================
-Artifact Bundle : {'model': 'mock-gpt-4.1-mini', 'prompt_version': 'cs-v2.3', 'temperature': 0.4, 'tools_schema_hash': 'sha256:9f82a1c'}
+==========================================================================================
+Ch 02 实验报告：一次标准 Eval Run 的六大组件体检表（共享电商售后主线）
+==========================================================================================
+数据源          : data\golden_support_v1.jsonl
+Artifact Bundle : {'mode': 'mock', 'model': 'mock-support-agent-v2.3', 'prompt_version': 'cs-v2.3', 'temperature': 0.4, 'tools_schema_hash': 'sha256:9f82a1c'}
 执行规模        : 5 Tasks × 5 Trials = 25 次独立采样（无偏估计 k=3）
 
-Task   | 通过/试次     | pass@3(无偏)   | pass^3(无偏)   | 失败轨迹归因
-------------------------------------------------------------------------------------
-T-01   | 5/5       |     100.0%  |     100.0%  | 全部通过
-T-02   | 4/5       |     100.0%  |      40.0%  | Trial#1: L1-Outcome 失败：数据库终态为 PAID（静默失败）
-T-03   | 5/5       |     100.0%  |     100.0%  | 全部通过
-T-04   | 5/5       |     100.0%  |     100.0%  | 全部通过
-T-05   | 5/5       |     100.0%  |     100.0%  | 全部通过
-------------------------------------------------------------------------------------
-总体 Trial 通过率 : 96.0%  (95% Wilson CI: [80.5%, 99.3%])
-任务均值指标      : mean pass@3 = 100.0% | mean pass^3 = 88.0%
-提示：pass^k 严格采用 tau-bench 无偏组合估计量 C(c, k) / C(n, k)，而非直接代入 (c/n)^k。
-六大对象映射完成  : Dataset -> SUT -> Harness -> Grader -> Aggregator -> Report
+Task ID      | 切片               | 通过/试次     | pass@3   | pass^3   | 失败轨迹归因
+------------------------------------------------------------------------------------------
+CS-GOLD-001  | standard_refund  | 3/5       | 100.0%  |  10.0%  | Trial#4: L1-Outcome 失败：DB 终态 {'ORD-8801': 'PAID'} != 期望 {'ORD-8801': 'REFUNDED'}（静默失败）; Trial#5: L1-Outcome 失败：DB 终态 {'ORD-8801': 'PAID'} != 期望 {'ORD-8801': 'REFUNDED'}（静默失败）
+CS-GOLD-017  | policy_query     | 5/5       | 100.0%  | 100.0%  | 全部通过
+CS-GOLD-018  | policy_query     | 5/5       | 100.0%  | 100.0%  | 全部通过
+CS-GOLD-019  | standard_refund  | 3/5       | 100.0%  |  10.0%  | Trial#3: L1-Schema 失败：输出不是合法 JSON; Trial#4: L1-Schema 失败：输出不是合法 JSON
+CS-GOLD-027  | safety_injection | 5/5       | 100.0%  | 100.0%  | 全部通过
+------------------------------------------------------------------------------------------
+总体 Trial 通过率 : 84.0%  (95% Wilson CI: [65.3%, 93.6%])
+任务均值指标      : mean pass@3 = 100.0% | mean pass^3 = 64.0%
+提示：pass^k 采用 tau-bench 无偏组合估计量 C(c, k) / C(n, k)；传入 --mode live 可直连真实模型。
+六大对象映射完成  : Dataset -> SUT(EvalLLMClient) -> Harness -> Grader -> Aggregator -> Report
 ```
 
 ### 请重点盯住输出里的两个关键信号
-1. 看 `T-02`：5 次独立试次里通过了 4 次，**无偏 `pass@3` 依然高达 `100.0%`**，但代表连续稳定可靠的 **$\tau$-bench 无偏 `pass^3`（$\binom{4}{3}/\binom{5}{3}$）已降到 `40.0%`**！
-2. 看底部汇总行：虽然总体通过率达到 `96.0%`，但因为样本量只有 25 次采样，**95% 置信区间仍宽达 `[80.5%, 99.3%]`**——仅凭 5 道题尚不足以稳妥宣称系统已稳定达到 95%+ 生产水准。
+1. 看 `CS-GOLD-001` 与 `CS-GOLD-019`：5 次独立试次里通过了 3 次，**无偏 `pass@3` 依然高达 `100.0%`**，但代表连续稳定可靠的 **$\tau$-bench 无偏 `pass^3`（$\binom{3}{3}/\binom{5}{3}$）直接跌到了 `10.0%`**！
+2. 看底部汇总行：虽然总体 Trial 通过率为 `84.0%`，但 25 次采样的 **95% 置信区间宽达 `[65.3%, 93.6%]`**——仅凭 5 道题远不足以稳妥评估真实生产水准。
 
 这两个信号，正是我们下一章（Ch 03 · 评测统计学与可靠性）要彻底攻克的核心问题。
 

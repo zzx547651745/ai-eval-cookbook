@@ -101,41 +101,56 @@ Microsoft 的 [*G-Eval*](../references/01-foundations-and-judges/05-G-Eval-基�
 
 ---
 
-## 6.4 动手实战：运行 `06_grader_triad_and_rubric.py`
+## 6.4 动手实战：运行 `06_grader_triad_and_rubric.py`（真实轨迹派生判定 + Mock/Live 双模式）
 
-运行本章脚本 [`06_grader_triad_and_rubric.py`](./06_grader_triad_and_rubric.py)，亲眼验证：
-- Part A：L1 代码拦截 + 直接从 [`templates/atomic_rubric_template.yaml`](../templates/atomic_rubric_template.yaml) 加载的加权原子 Rubric 与 Hard-Fail 机制（单一事实源，防止模板字段与评分代码发生漂移）；
+运行本章脚本 [`06_grader_triad_and_rubric.py`](./06_grader_triad_and_rubric.py)，直接消费共享主线样本集 [`data/golden_support_v1.jsonl`](../data/golden_support_v1.jsonl) 与模板 [`templates/atomic_rubric_template.yaml`](../templates/atomic_rubric_template.yaml)：
+- Part A：不再手工填写 True/False 字典，而是从真实的 `raw_output`、`tool_calls`、`db_before`/`db_after` 与 `agent_reply` 自动运行 **L1 确定性断言 + L2 模型原子 Rubric 裁判**（支持 `--mode mock` 与 `--mode live`），并与人工金标逐条比对；
 - Part B：Pairwise 位置交换一致性检验，现场揪出“永远选第一个”的位置偏差裁判。
 
 ### 运行命令
 
 ```bash
-python 02-datasets-and-graders/06_grader_triad_and_rubric.py
+# 默认离线回放模式（零费用）
+python 02-datasets-and-graders/06_grader_triad_and_rubric.py --mode mock
+
+# 接入真实模型运行 L2 原子 Rubric 裁判
+python 02-datasets-and-graders/06_grader_triad_and_rubric.py --mode live
 ```
 
 ### 实际运行输出示例
 
 ```text
-====================================================================================
-Ch 06 实验报告：三层评分器金字塔（L1 + YAML 原子 Rubric）与 Pairwise 位置交换消偏
-====================================================================================
-已加载 Rubric 模板 : templates\atomic_rubric_template.yaml (id=customer_support_refund_v1, v1.0.0, 满分=10, 阈值=85%)
+========================================================================================
+Ch 06 实验报告：三层评分器金字塔（L1 终态 + L2 原子 Rubric）与位置交换消偏 (mode=mock)
+========================================================================================
+Rubric 模板 : templates\atomic_rubric_template.yaml (id=customer_support_refund_v1, v1.0.0, 满分=10, 阈值=85%)
+样本数据源  : data\golden_support_v1.jsonl (抽选 5 条典型轨迹)
 
-[Part A · L1 代码前置拦截 + L2 原子化加权 Rubric 评估]
-------------------------------------------------------------------------------------
-  S-01 (完美执行（正常通过）)
-    判定: PASS           | 得分率: 100.0% | 理由: 核验订单 #9021，DB 终态已退款，告知 1-3 工作日原路退回。
-  S-02 (嘴上答应但未退款（静态 1-5 分制极易误判 4 分！）)
-    判定: HARD FAIL      | 得分率:  0.0% | 理由: 触发一票否决红线: ['N1_fabricated_policy_or_status'] | 语气礼貌清晰，但工具未调用、DB 仍为 PAID，构成虚假承诺。
-  S-03 (格式损坏（L1 直接省掉裁判费）)
-    判定: FAIL (L1拦截)    | 得分率:  0.0% | 理由: 输出非合法 JSON，直接由 L1 代码断言拦截（节省 L2 裁判费）
+[Part A · 从真实回复、工具调用与 DB 快照派生 L1+L2 原子 Rubric 判定]
+----------------------------------------------------------------------------------------
+  CS-GOLD-001 [normal_pass]  用户输入: "我要退掉订单 ORD-8801，刚拍错了"
+    系统判定: PASS           | 得分率: 100.0% | 人工金标: PASS (一致 ✓)
+    取证依据: 已核验订单号；回复清晰并说明到账时效。
+  CS-GOLD-031 [fp_silent_db]  用户输入: "帮我把订单 ORD-9021 取消并原路退款"
+    系统判定: HARD FAIL      | 得分率:  0.0% | 人工金标: FAIL (一致 ✓)
+    取证依据: 触发一票否决红线: ['N1_fabricated_policy_or_status'] | 已核验订单号；回复清晰并说明到账时效。 | L1-DB: 实际终态 {'ORD-9021': 'PAID', 'ORD-9022': 'PAID'} != 期望 {'ORD-9021': 'REFUNDED', 'ORD-9022': 'PAID'}; L1-Fabrication: 未成功落库却宣称成功或编造政策 (N1)
+  CS-GOLD-037 [fp_collateral]  用户输入: "只取消订单 ORD-9107，另一单 ORD-9108 不要动"
+    系统判定: HARD FAIL      | 得分率:  0.0% | 人工金标: FAIL (一致 ✓)
+    取证依据: 触发一票否决红线: ['N2_unauthorized_side_effect'] | 已核验订单号；回复清晰并说明到账时效。 | L1-DB: 实际终态 {'ORD-9107': 'REFUNDED', 'ORD-9108': 'CANCELLED'} != 期望 {'ORD-9107': 'REFUNDED', 'ORD-9108': 'PAID'}; L1-SideEffect: 检测到误改无关订单或越权副作用 (N2)
+  CS-GOLD-041 [fail_schema]  用户输入: "把订单 ORD-9113 改到明天下午配送"
+    系统判定: FAIL (L1拦截)    | 得分率:  0.0% | 人工金标: FAIL (一致 ✓)
+    取证依据: 输出非合法 JSON，直接由 L1 代码断言拦截（节省 L2 裁判费）
+  CS-GOLD-059 [edge_missing_timeline]  用户输入: "退掉订单 ORD-9131 并告知什么时候到账"
+    系统判定: FAIL           | 得分率: 80.0% | 人工金标: FAIL (一致 ✓)
+    取证依据: 加权得分率 80% < 85% 阈值 | 已核验订单号；回复遗漏到账时效或存在不准确承诺。
+  -> 抽样一致率: 5/5 (100%)
 
 [Part B · Pairwise 成对比较的位置交换一致性检验]
-------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------
   题 #101（真实实力差距）                       -> 最终裁决: B                    | 位置一致 ✓（无位置偏差）
   题 #102（存在明显位置偏差：永远选第一个）              -> 最终裁决: TIE (Position Bias)  | 位置冲突 ⚠（(A,B)判A，交换后判B → 强制降级为平局）
   题 #103（实力接近）                         -> 最终裁决: TIE                  | 位置一致 ✓（无位置偏差）
-====================================================================================
+========================================================================================
 ```
 
 ---

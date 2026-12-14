@@ -1,8 +1,9 @@
-"""Guardrail tests for statistical rigor, anti-leakage splitting, rubric template sync, and cookbook scripts."""
+"""Guardrail tests for statistical rigor, shared datasets, anti-leakage splitting, rubric sync, and Ch 01-07 pipelines."""
 
 from __future__ import annotations
 
 import importlib.util
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -13,6 +14,7 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
+from common.llm_client import EvalLLMClient
 from common.stats import (
     calibration_summary,
     classify_paired_comparison,
@@ -24,7 +26,6 @@ from common.stats import (
     regression_diff,
     rogan_gladen_corrected_rate,
     slice_evaluation,
-    wilson_ci,
 )
 
 
@@ -52,13 +53,11 @@ def test_directional_paired_test_detects_regression_not_improvement() -> None:
 
 
 def test_directional_paired_test_distinguishes_improvement_and_inconclusive() -> None:
-    # Significant improvement
     a_imp = [1] * 80 + [0] * 20
     b_imp = [1] * 78 + [0] * 2 + [1] * 12 + [0] * 8
     res_imp = classify_paired_comparison(a_imp, b_imp)
     assert res_imp["status"] == "SIGNIFICANT_IMPROVEMENT"
 
-    # Small sample inconclusive
     a_small = [1] * 24 + [0] * 6
     b_small = [1] * 23 + [0] * 1 + [1] * 3 + [0] * 3
     res_small = classify_paired_comparison(a_small, b_small)
@@ -68,17 +67,16 @@ def test_directional_paired_test_distinguishes_improvement_and_inconclusive() ->
 
 def test_non_inferiority_check() -> None:
     a = [1] * 360 + [0] * 40
-    b_ok = [1] * 355 + [0] * 5 + [1] * 3 + [0] * 37  # -0.5pp
+    b_ok = [1] * 355 + [0] * 5 + [1] * 3 + [0] * 37
     res_ok = classify_paired_comparison(a, b_ok, non_inferiority_margin=0.03)
     assert res_ok["non_inferior"] is True
 
-    b_bad = [1] * 330 + [0] * 30 + [1] * 2 + [0] * 38  # -7.0pp
+    b_bad = [1] * 330 + [0] * 30 + [1] * 2 + [0] * 38
     res_bad = classify_paired_comparison(a, b_bad, non_inferiority_margin=0.03)
     assert res_bad["non_inferior"] is False
 
 
 def test_unbiased_pass_pow_k_and_theoretical_separation() -> None:
-    # tau-bench unbiased estimator: C(c, k) / C(n, k)
     assert pass_pow_k_unbiased(3, 2, 3) == pytest.approx(0.0)
     assert pass_pow_k_unbiased(5, 4, 3) == pytest.approx(0.4)
     assert pass_pow_k_unbiased(5, 5, 3) == pytest.approx(1.0)
@@ -119,24 +117,49 @@ def test_judge_calibration_wilson_ci_and_rogan_gladen() -> None:
     m = calibration_summary(human, judge_v2)
     assert m["tpr"] == pytest.approx(28 / 30)
     assert m["tnr"] == pytest.approx(28 / 30)
-    # 28/30 Wilson 95% CI lower bound is ~78.7%, below 85%
     assert m["tnr_ci"][0] < 0.85
     assert m["tnr_ci"][1] > 0.95
 
-    # Rogan-Gladen correction check
     corrected = rogan_gladen_corrected_rate(0.60, tpr=26 / 30, tnr=20 / 30)
     assert corrected == pytest.approx(0.50, abs=1e-3)
 
 
 # ---------------------------------------------------------------------------
-# 2. Anti-Leakage Dataset Split Tests (Ch 05)
+# 2. Shared E-Commerce Support Datasets Integrity Tests
 # ---------------------------------------------------------------------------
-def test_ch05_group_stratified_split_has_zero_leakage() -> None:
+def test_shared_datasets_schema_and_balance() -> None:
+    traces_path = REPO_ROOT / "data" / "support_traces.jsonl"
+    golden_path = REPO_ROOT / "data" / "golden_support_v1.jsonl"
+    schema_path = REPO_ROOT / "templates" / "golden_dataset_schema.json"
+
+    traces = [json.loads(line) for line in traces_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert len(traces) == 50
+    # Raw traces must NOT pre-bake axial_category (Ch 05 discovers them)
+    assert all("axial_category" not in r for r in traces)
+
+    golden = [json.loads(line) for line in golden_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    required_fields = set(schema["required"])
+    assert len(golden) == 60
+    assert sum(r["human_gold"]["verdict"] for r in golden) == 30
+    assert len({r["family_id"] for r in golden}) == 60
+    for rec in golden:
+        assert required_fields.issubset(rec.keys())
+
+
+# ---------------------------------------------------------------------------
+# 3. Ch 05 Raw-Trace Discovery & Anti-Leakage Split Tests
+# ---------------------------------------------------------------------------
+def test_ch05_raw_trace_clustering_and_zero_leakage() -> None:
     mod = _load_module("02-datasets-and-graders/05_error_analysis_clustering.py", "ch05_mod")
-    raw = mod.build_coded_traces()
-    unique, removed, _ = mod.deduplicate(raw)
+    raw = mod.load_raw_traces()
+    unique, removed, _ = mod.deduplicate_raw(raw)
     assert removed == 2
-    splits = mod.group_stratified_split(unique, seed=42)
+    coded = mod.analyze_traces(unique, mode="mock")
+    discovered_fail_cats = {c.axial_category for c in coded if c.human_label == "FAIL"}
+    assert discovered_fail_cats == set(mod.VALID_AXIAL_CATEGORIES)
+
+    splits = mod.group_stratified_split(coded, seed=42)
     audit = mod.audit_split_leakage(splits)
     assert audit["clean"] is True
     assert audit["holdout_family_leaks"] == []
@@ -146,9 +169,9 @@ def test_ch05_group_stratified_split_has_zero_leakage() -> None:
 
 
 # ---------------------------------------------------------------------------
-# 3. Rubric YAML Template & Code Single-Source-of-Truth Tests (Ch 06)
+# 4. Ch 06 YAML Rubric Single-Source-of-Truth & Real Triad Derivation Tests
 # ---------------------------------------------------------------------------
-def test_ch06_rubric_matches_yaml_template_exactly() -> None:
+def test_ch06_rubric_matches_yaml_and_grades_real_records() -> None:
     mod = _load_module("02-datasets-and-graders/06_grader_triad_and_rubric.py", "ch06_mod")
     yaml_path = REPO_ROOT / "templates" / "atomic_rubric_template.yaml"
     raw_yaml = yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
@@ -158,14 +181,12 @@ def test_ch06_rubric_matches_yaml_template_exactly() -> None:
     code_ids = [c.cid for c in rubric.criteria]
     assert code_ids == yaml_ids
 
-    # All positive criteria True, all negative criteria False -> must PASS with 100%
     perfect_verdicts = {c["id"]: (int(c["weight"]) > 0) for c in raw_yaml["criteria"]}
     sample = mod.EvalSample("T-PERFECT", "perfect", True, perfect_verdicts, "ok")
     verdict, ratio, _ = mod.evaluate_sample(sample, rubric=rubric)
     assert verdict == "PASS"
     assert ratio == pytest.approx(1.0)
 
-    # Typo / drifted key must raise ValueError instead of silently dropping score
     drifted_verdicts = dict(perfect_verdicts)
     drifted_verdicts.pop("C3_clear_and_concise_communication")
     drifted_verdicts["C3_clear_and_concise_comm"] = True
@@ -173,30 +194,70 @@ def test_ch06_rubric_matches_yaml_template_exactly() -> None:
     with pytest.raises(ValueError, match="unknown rubric keys"):
         mod.evaluate_sample(drifted_sample, rubric=rubric)
 
+    # Verify real record derivation on shared dataset
+    golden = [
+        json.loads(line)
+        for line in (REPO_ROOT / "data" / "golden_support_v1.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    by_id = {r["case_id"]: r for r in golden}
+    client = EvalLLMClient(mode="mock", mock_handler=mod._mock_l2_rubric_judge)
+    for cid in mod.FEATURED_CASE_IDS:
+        rec = by_id[cid]
+        _, v, _, _ = mod.grade_record_with_triad(rec, rubric=rubric, client=client)
+        assert (v == "PASS") == (rec["human_gold"]["verdict"] == 1)
+
 
 # ---------------------------------------------------------------------------
-# 4. End-to-End Smoke Tests for All Ch 01–07 Scripts
+# 5. Ch 07 Real Judge v1 -> v2 Calibration Loop Verification
+# ---------------------------------------------------------------------------
+def test_ch07_real_judge_v1_to_v2_improves_significantly() -> None:
+    mod = _load_module("02-datasets-and-graders/07_judge_calibration_and_agent_judge.py", "ch07_mod")
+    records = [
+        json.loads(line)
+        for line in (REPO_ROOT / "data" / "golden_support_v1.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    human = [int(r["human_gold"]["verdict"]) for r in records]
+    dec_v1 = mod.run_judge(records, version="v1", mode="mock")
+    dec_v2 = mod.run_judge(records, version="v2", mode="mock")
+
+    m1 = mod.compute_calibration_metrics(human, [d.verdict for d in dec_v1])
+    m2 = mod.compute_calibration_metrics(human, [d.verdict for d in dec_v2])
+    assert m1["tnr"] < 0.75
+    assert m2["tnr"] > m1["tnr"]
+    assert m2["kappa"] > m1["kappa"]
+
+    acc_v1 = [1 if d.verdict == h else 0 for d, h in zip(dec_v1, human)]
+    acc_v2 = [1 if d.verdict == h else 0 for d, h in zip(dec_v2, human)]
+    paired = classify_paired_comparison(acc_v1, acc_v2)
+    assert paired["status"] == "SIGNIFICANT_IMPROVEMENT"
+    assert paired["p_mcnemar"] < 0.01
+
+
+# ---------------------------------------------------------------------------
+# 6. End-to-End Smoke Tests for All Ch 01–07 Scripts (including --mode mock)
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize(
-    "script_rel",
+    "cmd_args",
     [
-        "01-foundations-and-statistics/01_silent_failure_sim.py",
-        "01-foundations-and-statistics/02_eval_anatomy_walkthrough.py",
-        "01-foundations-and-statistics/03_eval_stats_toolkit.py",
-        "01-foundations-and-statistics/04_metric_correlation_demo.py",
-        "02-datasets-and-graders/05_error_analysis_clustering.py",
-        "02-datasets-and-graders/06_grader_triad_and_rubric.py",
-        "02-datasets-and-graders/07_judge_calibration_and_agent_judge.py",
+        ["01-foundations-and-statistics/01_silent_failure_sim.py"],
+        ["01-foundations-and-statistics/02_eval_anatomy_walkthrough.py", "--mode", "mock"],
+        ["01-foundations-and-statistics/03_eval_stats_toolkit.py"],
+        ["01-foundations-and-statistics/04_metric_correlation_demo.py"],
+        ["02-datasets-and-graders/05_error_analysis_clustering.py", "--mode", "mock"],
+        ["02-datasets-and-graders/06_grader_triad_and_rubric.py", "--mode", "mock"],
+        ["02-datasets-and-graders/07_judge_calibration_and_agent_judge.py", "--mode", "mock"],
     ],
 )
-def test_cookbook_script_runs_cleanly(script_rel: str) -> None:
+def test_cookbook_script_runs_cleanly(cmd_args: list[str]) -> None:
     proc = subprocess.run(
-        [sys.executable, str(REPO_ROOT / script_rel)],
+        [sys.executable, str(REPO_ROOT / cmd_args[0]), *cmd_args[1:]],
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
         encoding="utf-8",
         check=False,
     )
-    assert proc.returncode == 0, f"{script_rel} failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+    assert proc.returncode == 0, f"{cmd_args} failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
     assert proc.stdout.strip() != ""
