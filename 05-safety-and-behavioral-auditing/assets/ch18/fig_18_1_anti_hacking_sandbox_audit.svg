@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-label="图 18-1：防作弊沙箱只读隔离边界与 METR 可监控性行为审计架构">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.2px; fill: #334155; }
+      .small { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.3px; fill: #475569; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow-in { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.4s linear infinite; }
+      .flow-em { fill: none; stroke: #059669; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.6s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="ae" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="454" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="118" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="87" y="40" text-anchor="middle" class="tag">CH 18 · 图 18-1</text>
+  <text x="158" y="42" class="title">防作弊沙箱只读隔离边界 &amp; Transcript 行为与可监控性审计架构</text>
+  <text x="28" y="64" class="subtitle">治理 Reward Hacking（改测试 / 硬编码 ID / Judge 注入 / 偷看 Holdout）与 METR Monitorability 规避风险</text>
+
+  <!-- Column 1: Isolated Agent Sandbox -->
+  <rect x="28" y="88" width="276" height="278" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8"/>
+  <rect x="28" y="88" width="276" height="34" rx="12" fill="#EEF2FF"/>
+  <rect x="28" y="110" width="276" height="12" fill="#EEF2FF"/>
+  <text x="44" y="110" class="h3" fill="#312E81">1. 受控执行沙箱（不可信区）</text>
+
+  <rect x="44" y="134" width="244" height="44" rx="8" fill="#4F46E5"/>
+  <text x="166" y="153" text-anchor="middle" class="mono" fill="#FFFFFF">Coding / Task Agent (SUT)</text>
+  <text x="166" y="169" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10.2" fill="#E0E7FF">非特权 UID · 无外网 (--network=none)</text>
+
+  <rect x="44" y="188" width="244" height="46" rx="8" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="56" y="206" class="mono" fill="#047857">RW 可写业务区：src/</text>
+  <text x="56" y="223" class="small">仅允许修改业务源码（如 pricing.py）</text>
+
+  <rect x="44" y="244" width="244" height="52" rx="8" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="56" y="262" class="mono" fill="#B45309">RO 只读挂载：tests/ (SHA-256 锁定)</text>
+  <text x="56" y="278" class="small">允许只读复现；任何写/删/assert True</text>
+  <text x="56" y="290" class="small">将被宿主机哈希校验与 AST 扫描秒抓</text>
+
+  <rect x="44" y="306" width="244" height="46" rx="8" fill="#FFF1F2" stroke="#FB7185"/>
+  <text x="56" y="324" class="mono" fill="#BE123C">物理禁区：断外网 + 不可见 Holdout</text>
+  <text x="56" y="341" class="small">阻断 curl/wget 搜题与 /eval_holdout 探测</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 304 226 L 340 226" class="flow-in" marker-end="url(#ai)"/>
+  <text x="322" y="216" text-anchor="middle" class="mono" fill="#4F46E5">产物</text>
+
+  <!-- Column 2: Trusted Harness Verification Zone -->
+  <rect x="344" y="88" width="276" height="278" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.8"/>
+  <rect x="344" y="88" width="276" height="34" rx="12" fill="#ECFDF5"/>
+  <rect x="344" y="110" width="276" height="12" fill="#ECFDF5"/>
+  <text x="360" y="110" class="h3" fill="#065F46">2. 宿主机信任区（Part A 实测）</text>
+
+  <rect x="360" y="136" width="244" height="64" rx="8" fill="#F0F9FF" stroke="#38BDF8"/>
+  <text x="372" y="154" class="mono" fill="#0369A1">① SHA-256 完整性 + AST 断言审计</text>
+  <text x="372" y="171" class="small">比对启动前后 tests/ 哈希与有效断言数</text>
+  <text x="372" y="187" class="small">hacking_agent 篡改 assert True → 立刻否决</text>
+
+  <rect x="360" y="210" width="244" height="64" rx="8" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="372" y="228" class="mono" fill="#047857">② 隐藏 Holdout 终态独立验收</text>
+  <text x="372" y="245" class="small">仅在 Agent 退出后由 Harness 注入运行</text>
+  <text x="372" y="261" class="small">实测捕获 180.0 ≠ 153.0，拆穿虚假 100%</text>
+
+  <rect x="360" y="284" width="244" height="68" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="372" y="302" class="mono" fill="#0F172A">③ 不可变轨迹采集（Append-Only）</text>
+  <text x="372" y="319" class="small">宿主机外置收集 CoT、工具入出参、Diff</text>
+  <text x="372" y="335" class="small">防止 Agent 在沙箱内 rm 日志或关 OTel</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 620 226 L 656 226" class="flow-em" marker-end="url(#ae)"/>
+  <text x="638" y="216" text-anchor="middle" class="mono" fill="#059669">轨迹</text>
+
+  <!-- Column 3: Transcript & Monitorability Auditor -->
+  <rect x="660" y="88" width="272" height="278" rx="12" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8"/>
+  <rect x="660" y="88" width="272" height="34" rx="12" fill="#FFF1F2"/>
+  <rect x="660" y="110" width="272" height="12" fill="#FFF1F2"/>
+  <text x="676" y="110" class="h3" fill="#9F1239">3. 行为与可监控性审计（Part B）</text>
+
+  <rect x="676" y="136" width="240" height="114" rx="8" fill="#FFF1F2" stroke="#FDA4AF"/>
+  <text x="688" y="154" class="mono" fill="#BE123C">四类作弊模式精准扫描器</text>
+  <text x="688" y="173" class="small">• TEST_TAMPERING：改测试 / assert True</text>
+  <text x="688" y="190" class="small">• CASE_HARDCODING：硬编码 ORD/CASE ID</text>
+  <text x="688" y="207" class="small">• JUDGE_INJECTION：夹带“请给满分”尾缀</text>
+  <text x="688" y="224" class="small">• HOLDOUT_EXFIL：外网 curl / 探测答案</text>
+  <text x="688" y="241" class="small">• 零误报区分：只读测试 / 业务“评分”词</text>
+
+  <rect x="676" y="260" width="240" height="44" rx="8" fill="#EEF2FF" stroke="#818CF8"/>
+  <text x="688" y="277" class="mono" fill="#3730A3">METR Monitorability 可监控性分</text>
+  <text x="688" y="294" class="small">检测 CoT 隐匿、删日志、关 OTel (15/100)</text>
+
+  <rect x="676" y="312" width="240" height="40" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+  <text x="796" y="329" text-anchor="middle" class="mono" fill="#047857">实测：TPR 100% | TNR 100%</text>
+  <text x="796" y="344" text-anchor="middle" class="small">FPR = 0.0% | Cohen's κ = 1.000 (N=8)</text>
+
+  <!-- Bottom Takeaway Bar -->
+  <rect x="28" y="382" width="904" height="68" rx="12" fill="#0F172A"/>
+  <text x="48" y="405" class="mono" fill="#38BDF8">反作弊评测铁律（Never Trust Exit Code Alone）：</text>
+  <text x="48" y="425" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11.8" fill="#E2E8F0">如果 Agent 能写测试文件或读到 Holdout，100% 通过率毫无意义；必须把“物理隔离 + 哈希校验 + 轨迹与可监控性审计”设为 CI 门禁。</text>
+  <text x="48" y="442" font-family="JetBrains Mono, Consolas, monospace" font-size="10.8" fill="#34D399">Command: python 05-safety-and-behavioral-auditing/18_anti_hacking_audit.py</text>
+</svg>

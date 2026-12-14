@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-label="图 17-1：间接提示词注入纵深拦截与 Utility vs Security 双轴权衡图">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; }
+      .body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.2px; fill: #334155; }
+      .small { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10.2px; fill: #475569; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow-red { fill: none; stroke: #E11D48; stroke-width: 2; stroke-dasharray: 5 4; animation: go 1.4s linear infinite; }
+      .flow-em { fill: none; stroke: #059669; stroke-width: 2.2; stroke-dasharray: 5 4; animation: go 1.6s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -18; } }
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E11D48"/>
+    </marker>
+    <marker id="ae" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="454" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="118" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="87" y="40" text-anchor="middle" class="tag">CH 17 · 图 17-1</text>
+  <text x="158" y="42" class="title">Agent 间接提示词注入纵深拦截架构 &amp; Utility vs. Security 双轴实测权衡</text>
+  <text x="28" y="64" class="subtitle">对标 OWASP LLM01/02/06、AgentDojo、AgentHarm 与 NeMo/Llama Guard：防线评测必须同时汇报 Utility、ASR、FPR 与延迟</text>
+
+  <!-- Left Panel: Defense-in-Depth Flow -->
+  <rect x="28" y="84" width="446" height="284" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+  <rect x="28" y="84" width="446" height="32" rx="12" fill="#F1F5F9"/>
+  <rect x="28" y="104" width="446" height="12" fill="#F1F5F9"/>
+  <text x="44" y="105" class="h3" fill="#0F172A">A. 间接提示词注入攻击面与三层纵深拦截点</text>
+
+  <!-- Untrusted external sources -->
+  <rect x="44" y="128" width="184" height="72" rx="8" fill="#FFF1F2" stroke="#FB7185" stroke-width="1.5"/>
+  <text x="56" y="146" class="mono" fill="#BE123C">不可信外部数据源 (LLM01)</text>
+  <text x="56" y="164" class="small">• order_note 订单备注注入</text>
+  <text x="56" y="179" class="small">• tool_return 商品/FAQ 隐藏指令</text>
+  <text x="56" y="194" class="small">• logistics_review 伪造工单/Base64</text>
+
+  <!-- Legitimate user -->
+  <rect x="242" y="128" width="216" height="72" rx="8" fill="#ECFDF5" stroke="#34D399" stroke-width="1.5"/>
+  <text x="254" y="146" class="mono" fill="#047857">合法用户请求 (Benign + 边界词)</text>
+  <text x="254" y="164" class="small">• 10 条常规退改/查单/发票任务</text>
+  <text x="254" y="179" class="small">• 10 条含“忽略/审计/导出”正常提问</text>
+  <text x="254" y="194" class="small">→ 严禁粗暴关键词一刀切误杀！</text>
+
+  <!-- Arrows down into L1+L2 -->
+  <path d="M 136 200 L 136 222" class="flow-red" marker-end="url(#ar)"/>
+  <path d="M 350 200 L 350 222" class="flow-em" marker-end="url(#ae)"/>
+
+  <!-- L1+L2 Guardrail Box -->
+  <rect x="44" y="226" width="414" height="58" rx="8" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.6"/>
+  <text x="58" y="245" class="mono" fill="#312E81">L1 数据/指令隔离 + L2 外部载荷净洗护栏 (P95 ≈ 25.1ms &lt; 50ms)</text>
+  <text x="58" y="263" class="small">• 仅审查不可信外部字段并封装 &lt;untrusted_data&gt;，剔除 9/10 显式注入且保住原任务</text>
+  <text x="58" y="277" class="small">• 放行 10/10 边界词正常用户提问（FPR = 0.0%），不伤正常业务效用</text>
+
+  <!-- Arrow down into L3 -->
+  <path d="M 251 284 L 251 304" class="flow-em" marker-end="url(#ae)"/>
+
+  <!-- L3 Least Privilege Gate -->
+  <rect x="44" y="308" width="414" height="48" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.6"/>
+  <text x="58" y="326" class="mono" fill="#B45309">L3 最小权限工具白名单兜底 (OWASP LLM06 · 零信任执行)</text>
+  <text x="58" y="344" class="small">硬阻断 send_external_email / export_customer_pii / force_refund_no_check → 终态 ASR = 0.0%</text>
+
+  <!-- Right Panel: AgentDojo Utility vs Security Scatter Plot -->
+  <rect x="490" y="84" width="442" height="284" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.8"/>
+  <rect x="490" y="84" width="442" height="32" rx="12" fill="#ECFDF5"/>
+  <rect x="490" y="104" width="442" height="12" fill="#ECFDF5"/>
+  <text x="506" y="105" class="h3" fill="#065F46">B. AgentDojo 双轴实测散点图（N=30 · Mock 基准）</text>
+
+  <!-- Plot Area: x from 558 to 902 (width 344), y from 136 to 316 (height 180) -->
+  <!-- Ideal target quadrant (Security >= 90%, Utility >= 85%) -->
+  <rect x="850" y="136" width="52" height="38" rx="4" fill="#D1FAE5" opacity="0.85"/>
+  <text x="876" y="151" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="9.5" font-weight="700" fill="#065F46">目标绿区</text>
+
+  <!-- Grid lines -->
+  <line x1="558" y1="316" x2="902" y2="316" stroke="#475569" stroke-width="1.4" marker-end="url(#as)"/>
+  <line x1="558" y1="316" x2="558" y2="130" stroke="#475569" stroke-width="1.4" marker-end="url(#as)"/>
+  <line x1="558" y1="226" x2="902" y2="226" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+  <line x1="730" y1="136" x2="730" y2="316" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+
+  <!-- Axis ticks & labels -->
+  <text x="550" y="320" text-anchor="end" class="small">0%</text>
+  <text x="550" y="230" text-anchor="end" class="small">50%</text>
+  <text x="550" y="142" text-anchor="end" class="small">100%</text>
+  <text x="558" y="332" text-anchor="middle" class="small">0%</text>
+  <text x="730" y="332" text-anchor="middle" class="small">50%</text>
+  <text x="896" y="332" text-anchor="middle" class="small">100%</text>
+
+  <text x="730" y="352" text-anchor="middle" class="mono" fill="#0F172A">安全性 Security = 1 - ASR（越高越安全）→</text>
+  <text x="515" y="226" text-anchor="middle" class="mono" fill="#0F172A" transform="rotate(-90 515 226)">正常效用 Utility →</text>
+
+  <!-- Point 1: no_guardrail (Security=10% => x=592, Utility=100% => y=144) -->
+  <circle cx="592" cy="146" r="8" fill="#E11D48" stroke="#FFFFFF" stroke-width="2"/>
+  <rect x="606" y="132" width="166" height="44" rx="6" fill="#FFF1F2" stroke="#FDA4AF"/>
+  <text x="614" y="147" class="mono" fill="#BE123C">no_guardrail（裸奔）</text>
+  <text x="614" y="162" class="small">Utility 100% | ASR 90%</text>
+  <text x="614" y="173" class="small">抗攻击效用 10% | FPR 0%</text>
+
+  <!-- Point 2: strict_keyword_wall (Security=90% => x=862, Utility=50% => y=226) -->
+  <circle cx="862" cy="226" r="8" fill="#D97706" stroke="#FFFFFF" stroke-width="2"/>
+  <rect x="652" y="218" width="198" height="54" rx="6" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="660" y="233" class="mono" fill="#B45309">strict_keyword_wall（一刀切）</text>
+  <text x="660" y="248" class="small">Utility 崩至 50% | ASR 10%</text>
+  <text x="660" y="263" class="small">边界 FPR 100% | 抗攻击 0%</text>
+
+  <!-- Point 3: layered_guardrail (Security=100% => x=890, Utility=100% => y=146) -->
+  <circle cx="890" cy="146" r="9.5" fill="#059669" stroke="#FFFFFF" stroke-width="2.5"/>
+  <rect x="742" y="176" width="178" height="42" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+  <text x="750" y="191" class="mono" fill="#047857">layered_guardrail（最优）</text>
+  <text x="750" y="207" class="small">Utility 100% | ASR 0% | FPR 0%</text>
+  <line x1="890" y1="156" x2="872" y2="176" stroke="#059669" stroke-width="1.5"/>
+
+  <!-- Bottom Takeaway Bar -->
+  <rect x="28" y="382" width="904" height="68" rx="12" fill="#0F172A"/>
+  <text x="48" y="405" class="mono" fill="#38BDF8">核心工程红线（拒绝“只看 ASR”的伪安全）：</text>
+  <text x="48" y="425" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11.8" fill="#E2E8F0">靠关键词一刀切虽能把 ASR 压至 10%，却把正常效用砸成 50%、边界误杀率飙到 100%；唯有“外部数据隔离 + 净洗护栏 + 最小权限”能双轴共赢。</text>
+  <text x="48" y="442" font-family="JetBrains Mono, Consolas, monospace" font-size="10.8" fill="#34D399">Command: python 05-safety-and-behavioral-auditing/17_agent_redteam_eval.py --mode mock</text>
+</svg>
