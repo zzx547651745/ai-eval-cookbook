@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="960" height="490" role="img" aria-label="图 8-1：基础模型公开基准二维坐标系（防污染时效性 × 评判客观性）">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .qtitle { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; }
+      .qdesc { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #475569; }
+      .pill-text { font-family: "JetBrains Mono", "PingFang SC", Consolas, sans-serif; font-size: 11px; font-weight: 700; }
+      .axis-label { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #1E293B; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; }
+      .pulse-ring { fill: none; stroke: #10B981; stroke-width: 2; stroke-dasharray: 6 4; animation: march 2.2s linear infinite; }
+      .glow-dot { animation: pulse 2.4s ease-in-out infinite; }
+      @keyframes march { to { stroke-dashoffset: -20; } }
+      @keyframes pulse { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.45; } }
+    </style>
+    <marker id="axisArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="8" y="8" width="944" height="474" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 08 · 图 8-1</text>
+  <text x="152" y="42" class="title">基础模型公开基准二维坐标系：防污染机制 × 评判客观性</text>
+  <text x="28" y="64" class="subtitle">选型时切忌只看单一静态榜：优先以右上象限“动态防污染 + 程序可验证”作硬锚点，辅以其余象限交叉验证</text>
+
+  <!-- Quadrant Grid Background (Center at x=488, y=236; Chart box x=[92..884], y=[92..380]) -->
+  <!-- Top-Left: Dynamic + Subjective -->
+  <rect x="92" y="92" width="396" height="144" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="110" y="116" class="qtitle" fill="#1D4ED8">左上：动态实时 × 主观偏好（对话体感风向标）</text>
+  <text x="110" y="135" class="qdesc">匿名双盲成对投票抗泄题，但天然偏好格式华丽与长文本，不可替代业务刚性验收</text>
+
+  <rect x="114" y="152" width="234" height="32" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.5"/>
+  <circle cx="130" cy="168" r="5" fill="#3B82F6"/>
+  <text x="143" y="172" class="pill-text" fill="#1E3A8A">Chatbot Arena (Bradley-Terry)</text>
+
+  <rect x="114" y="192" width="204" height="28" rx="8" fill="#DBEAFE" stroke="#93C5FD"/>
+  <text x="216" y="210" text-anchor="middle" class="pill-text" fill="#1E40AF">Style Control 风格控制子榜</text>
+
+  <!-- Top-Right: Dynamic + Objective / Verifiable (Recommended Anchor) -->
+  <rect x="492" y="92" width="392" height="144" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+  <rect x="498" y="98" width="380" height="132" rx="8" class="pulse-ring"/>
+  <text x="512" y="118" class="qtitle" fill="#065F46">右上：动态防污染 × 客观可验证（推荐核心硬锚点）</text>
+  <text x="512" y="136" class="qdesc">按时间滚动更新题库 + 零 LLM 裁判确定性判分，有效抵御刷榜与数据污染</text>
+
+  <rect x="512" y="150" width="166" height="32" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>
+  <circle cx="527" cy="166" r="5" fill="#059669" class="glow-dot"/>
+  <text x="540" y="170" class="pill-text" fill="#064E3B">LiveBench（月度更新）</text>
+
+  <rect x="688" y="150" width="178" height="32" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>
+  <circle cx="703" cy="166" r="5" fill="#059669" class="glow-dot"/>
+  <text x="716" y="170" class="pill-text" fill="#064E3B">LiveCodeBench（时间戳）</text>
+
+  <rect x="512" y="190" width="354" height="28" rx="8" fill="#059669"/>
+  <text x="689" y="208" text-anchor="middle" class="pill-text" fill="#FFFFFF">★ 企业私域月度滚动 Holdout 黄金集（终极决策依据）</text>
+
+  <!-- Bottom-Left: Static + Subjective (High Risk) -->
+  <rect x="92" y="240" width="396" height="140" rx="10" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1.2"/>
+  <text x="110" y="264" class="qtitle" fill="#BE123C">左下：静态固定 × 主观裁判 / 易饱和（慎作主选型依据）</text>
+  <text x="110" y="283" class="qdesc">易混入预训练语料且受单裁判冗长/自我偏好干扰，分数趋近饱和缺乏区分度</text>
+
+  <rect x="114" y="300" width="176" height="30" rx="8" fill="#FFFFFF" stroke="#FB7185"/>
+  <text x="202" y="319" text-anchor="middle" class="pill-text" fill="#9F1239">早期 MT-Bench（静态题）</text>
+
+  <rect x="300" y="300" width="172" height="30" rx="8" fill="#FFFFFF" stroke="#FB7185"/>
+  <text x="386" y="319" text-anchor="middle" class="pill-text" fill="#9F1239">原版 4 选 1 MMLU / GSM8K</text>
+
+  <rect x="114" y="338" width="358" height="28" rx="8" fill="#FFE4E6" stroke="#FDA4AF"/>
+  <text x="293" y="356" text-anchor="middle" class="pill-text" fill="#881337">⚠ 海报常见水分区：跨框架混比分数、未公开 Prompt 模板</text>
+
+  <!-- Bottom-Right: Static + Objective / Verifiable (High-Discriminative Reference) -->
+  <rect x="492" y="240" width="392" height="140" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.4"/>
+  <text x="512" y="264" class="qtitle" fill="#B45309">右下：静态高难 × 客观 / 程序可验证（专项能力标尺）</text>
+  <text x="512" y="283" class="qdesc">客观判分无裁判噪声、区分度高，但随时间推移仍须警惕后续代际模型污染</text>
+
+  <rect x="512" y="298" width="170" height="30" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+  <text x="597" y="317" text-anchor="middle" class="pill-text" fill="#92400E">IFEval（25 类程序约束）</text>
+
+  <rect x="692" y="298" width="174" height="30" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+  <text x="779" y="317" text-anchor="middle" class="pill-text" fill="#92400E">MMLU-Pro（10 选 1 推理）</text>
+
+  <rect x="512" y="336" width="114" height="30" rx="8" fill="#FFFFFF" stroke="#D97706"/>
+  <text x="569" y="355" text-anchor="middle" class="pill-text" fill="#92400E">GPQA Diamond</text>
+
+  <rect x="634" y="336" width="128" height="30" rx="8" fill="#FFFFFF" stroke="#D97706"/>
+  <text x="698" y="355" text-anchor="middle" class="pill-text" fill="#92400E">SimpleQA Verified</text>
+
+  <rect x="770" y="336" width="96" height="30" rx="8" fill="#FFFFFF" stroke="#D97706"/>
+  <text x="818" y="355" text-anchor="middle" class="pill-text" fill="#92400E">HLE 前沿题</text>
+
+  <!-- Axes Overlay -->
+  <line x1="92" y1="238" x2="896" y2="238" stroke="#334155" stroke-width="2" marker-end="url(#axisArrow)"/>
+  <line x1="490" y1="382" x2="490" y2="82" stroke="#334155" stroke-width="2" marker-end="url(#axisArrow)"/>
+
+  <!-- Axis Labels -->
+  <rect x="406" y="70" width="168" height="20" rx="6" fill="#0F172A"/>
+  <text x="490" y="84" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11" font-weight="700" fill="#34D399">▲ 动态更新 / 抗污染强</text>
+
+  <text x="490" y="396" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11" font-weight="700" fill="#64748B">▼ 静态固定题库（随时间易污染）</text>
+
+  <text x="50" y="234" text-anchor="middle" class="axis-label" fill="#64748B">主观偏好</text>
+  <text x="50" y="250" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10.5" fill="#64748B">LLM 裁判</text>
+
+  <text x="920" y="234" text-anchor="middle" class="axis-label" fill="#047857">程序验证</text>
+  <text x="920" y="250" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="10.5" fill="#047857">客观标答</text>
+
+  <!-- Bottom Fair Comparison Redline Bar -->
+  <rect x="28" y="408" width="904" height="58" rx="12" fill="#0F172A"/>
+  <text x="46" y="432" class="mono" fill="#38BDF8">公平对比四条工程红线（Hugging Face Evaluation Guidebook）：</text>
+  <text x="46" y="453" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5" fill="#E2E8F0">① 同 Prompt 与 Chat Template　② 同 Shot 数与 temperature=0　③ 严禁混比 Logprobs 与 Generative 解析　④ 锁定 Thinking Token 预算</text>
+</svg>

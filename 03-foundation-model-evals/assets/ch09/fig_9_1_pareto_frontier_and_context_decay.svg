@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-label="图 9-1：Quality–Cost–Latency 帕累托选型前沿与长上下文有效长度衰减曲线">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .panel { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.4; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .h3 { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; fill: #0F172A; }
+      .ax { font-family: "JetBrains Mono", "PingFang SC", sans-serif; font-size: 10px; fill: #64748B; }
+      .lbl { font-family: "JetBrains Mono", "PingFang SC", sans-serif; font-size: 10.5px; font-weight: 700; }
+      .lbl-sm { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #475569; }
+      .grid { stroke: #E2E8F0; stroke-width: 1; stroke-dasharray: 3 3; }
+      .frontier { fill: none; stroke: #059669; stroke-width: 2.6; stroke-dasharray: 7 5; animation: dash 1.8s linear infinite; }
+      .star-pulse { animation: glow 2.2s ease-in-out infinite; }
+      @keyframes dash { to { stroke-dashoffset: -24; } }
+      @keyframes glow { 0%, 100% { stroke-width: 2.5; opacity: 1; } 50% { stroke-width: 5.5; opacity: 0.6; } }
+    </style>
+    <marker id="domArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E11D48"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="8" y="8" width="944" height="484" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="112" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="84" y="40" text-anchor="middle" class="tag">CH 09 · 图 9-1</text>
+  <text x="152" y="42" class="title">Quality–Cost–Latency 帕累托选型前沿与长上下文有效长度衰减</text>
+  <text x="28" y="64" class="subtitle">左图以“每千次成功任务真实成本（含重试与失败损耗）”淘汰被支配模型；右图揭示单针检索掩盖的多跳推理衰减</text>
+
+  <!-- ==================== LEFT PANEL: PARETO FRONTIER ==================== -->
+  <rect x="28" y="82" width="446" height="330" rx="12" class="panel"/>
+  <text x="44" y="106" class="h3">A. 质量–真实成本–延迟 帕累托前沿（模拟数据）</text>
+  <text x="44" y="123" class="lbl-sm">★ 绿点 = 帕累托最优前沿　｜　✗ 红点 = 被支配模型（应直接淘汰）</text>
+
+  <!-- Chart Plot Area: x=[82..452] (cost 0..$15/1K -> 24.67 px per $), y=[144..364] (quality 50%..100% -> 4.4 px per %) -->
+  <!-- Horizontal Gridlines -->
+  <line x1="82" y1="144" x2="452" y2="144" class="grid"/>
+  <line x1="82" y1="188" x2="452" y2="188" class="grid"/>
+  <line x1="82" y1="232" x2="452" y2="232" class="grid"/>
+  <line x1="82" y1="276" x2="452" y2="276" class="grid"/>
+  <line x1="82" y1="320" x2="452" y2="320" class="grid"/>
+  <line x1="82" y1="364" x2="452" y2="364" stroke="#64748B" stroke-width="1.4"/>
+  <line x1="82" y1="140" x2="82" y2="364" stroke="#64748B" stroke-width="1.4"/>
+
+  <!-- Y Axis Ticks (Quality %) -->
+  <text x="76" y="148" text-anchor="end" class="ax">100%</text>
+  <text x="76" y="192" text-anchor="end" class="ax">90%</text>
+  <text x="76" y="236" text-anchor="end" class="ax">80%</text>
+  <text x="76" y="280" text-anchor="end" class="ax">70%</text>
+  <text x="76" y="324" text-anchor="end" class="ax">60%</text>
+  <text x="76" y="368" text-anchor="end" class="ax">50%</text>
+
+  <!-- X Axis Ticks (Cost / 1K Successful Tasks USD) -->
+  <text x="82" y="380" text-anchor="middle" class="ax">$0</text>
+  <text x="156" y="380" text-anchor="middle" class="ax">$3</text>
+  <text x="230" y="380" text-anchor="middle" class="ax">$6</text>
+  <text x="304" y="380" text-anchor="middle" class="ax">$9</text>
+  <text x="378" y="380" text-anchor="middle" class="ax">$12</text>
+  <text x="452" y="380" text-anchor="middle" class="ax">$15</text>
+  <text x="267" y="400" text-anchor="middle" class="lbl-sm">每千次成功任务真实成本（USD，含重试与失败损耗）→</text>
+
+  <!-- Dominated Shaded Polygon -->
+  <polygon points="98,206 161,179 411,175 452,175 452,364 98,364" fill="#FFF1F2" opacity="0.65"/>
+  <text x="255" y="346" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="11" font-weight="700" fill="#E11D48" opacity="0.85">被支配区域（Dominated Zone）</text>
+
+  <!-- Pareto Frontier Curve: Fast-Mini (98, 206) -> Balanced-Pro (161, 179) -> Flagship-Max (411, 175) -->
+  <polyline points="98,206 161,179 411,175" class="frontier"/>
+
+  <!-- Dominance Arrows -->
+  <line x1="101" y1="214" x2="111" y2="328" stroke="#E11D48" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#domArr)"/>
+  <line x1="170" y1="181" x2="391" y2="188" stroke="#E11D48" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#domArr)"/>
+  <line x1="168" y1="184" x2="360" y2="212" stroke="#E11D48" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#domArr)"/>
+
+  <!-- Pareto Points -->
+  <!-- Fast-Mini: $0.66 -> x=98, 86% -> y=206 -->
+  <circle cx="98" cy="206" r="7" fill="#10B981" stroke="#065F46" stroke-width="1.8"/>
+  <text x="108" y="220" class="lbl" fill="#065F46">Fast-Mini</text>
+  <text x="108" y="233" class="ax">$0.66 | 920ms</text>
+
+  <!-- Balanced-Pro: $3.22 -> x=161, 92% -> y=179 (Highlighted) -->
+  <circle cx="161" cy="179" r="11" fill="none" stroke="#10B981" class="star-pulse"/>
+  <circle cx="161" cy="179" r="7.5" fill="#059669" stroke="#FFFFFF" stroke-width="2"/>
+  <rect x="148" y="138" width="136" height="32" rx="6" fill="#ECFDF5" stroke="#059669"/>
+  <text x="216" y="152" text-anchor="middle" class="lbl" fill="#065F46">★ Balanced-Pro (推荐)</text>
+  <text x="216" y="165" text-anchor="middle" class="ax">92.0% | $3.22 | 1950ms</text>
+
+  <!-- Flagship-Max: $13.33 -> x=411, 93% -> y=175 -->
+  <circle cx="411" cy="175" r="7" fill="#10B981" stroke="#065F46" stroke-width="1.8"/>
+  <text x="411" y="153" text-anchor="middle" class="lbl" fill="#065F46">Flagship-Max</text>
+  <text x="411" y="165" text-anchor="middle" class="ax">93% | $13.33 | 5.2s</text>
+
+  <!-- Dominated Points -->
+  <!-- UltraCheap-Nano: $1.22 -> x=112, 56% -> y=338 -->
+  <circle cx="112" cy="338" r="6.5" fill="#E11D48" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="123" y="334" class="lbl" fill="#BE123C">UltraCheap-Nano (单价幻觉!)</text>
+  <text x="123" y="347" class="ax">56% | $1.22 (1.85×Mini) | 重试42%</text>
+
+  <!-- Legacy-Heavy: $11.57 -> x=367, 84% -> y=214 -->
+  <circle cx="367" cy="214" r="6.5" fill="#E11D48" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="367" y="233" text-anchor="middle" class="lbl" fill="#BE123C">Legacy-Heavy</text>
+  <text x="367" y="245" text-anchor="middle" class="ax">84% | $11.57 | 4.3s</text>
+
+  <!-- Overthink-Reasoner: $12.83 -> x=398, 90% -> y=188 -->
+  <circle cx="398" cy="188" r="6.5" fill="#E11D48" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="396" y="266" text-anchor="middle" class="lbl" fill="#BE123C">Overthink-Reasoner</text>
+  <text x="396" y="278" text-anchor="middle" class="ax">90% | $12.83 | 8.9s</text>
+  <line x1="398" y1="196" x2="398" y2="254" stroke="#FB7185" stroke-width="1" stroke-dasharray="2 2"/>
+
+  <!-- ==================== RIGHT PANEL: LONG CONTEXT DECAY ==================== -->
+  <rect x="486" y="82" width="446" height="330" rx="12" class="panel"/>
+  <text x="502" y="106" class="h3">B. 长上下文有效长度衰减（4K → 128K）</text>
+  <text x="502" y="123" class="lbl-sm">虚线 = 单针大海捞针（易造虚假安全感）　｜　实线 = 多文档多跳冲突推理</text>
+
+  <!-- Plot Area: x=[542..902] (4K=542, 16K=632, 32K=722, 64K=812, 128K=902), y=[144..364] (30%..100% -> 3.143 px per %) -->
+  <line x1="542" y1="144" x2="902" y2="144" class="grid"/>
+  <line x1="542" y1="175" x2="902" y2="175" class="grid"/>
+  <line x1="542" y1="207" x2="902" y2="207" class="grid"/>
+  <line x1="542" y1="238" x2="902" y2="238" class="grid"/>
+  <line x1="542" y1="270" x2="902" y2="270" class="grid"/>
+  <line x1="542" y1="301" x2="902" y2="301" class="grid"/>
+  <line x1="542" y1="333" x2="902" y2="333" class="grid"/>
+  <line x1="542" y1="364" x2="902" y2="364" stroke="#64748B" stroke-width="1.4"/>
+  <line x1="542" y1="140" x2="542" y2="364" stroke="#64748B" stroke-width="1.4"/>
+
+  <!-- Y Axis Ticks (30%..100%) -->
+  <text x="536" y="148" text-anchor="end" class="ax">100%</text>
+  <text x="536" y="179" text-anchor="end" class="ax">90%</text>
+  <text x="536" y="211" text-anchor="end" class="ax">80%</text>
+  <text x="536" y="242" text-anchor="end" class="ax">70%</text>
+  <text x="536" y="274" text-anchor="end" class="ax">60%</text>
+  <text x="536" y="305" text-anchor="end" class="ax">50%</text>
+  <text x="536" y="337" text-anchor="end" class="ax">40%</text>
+  <text x="536" y="368" text-anchor="end" class="ax">30%</text>
+
+  <!-- X Axis Ticks -->
+  <text x="542" y="380" text-anchor="middle" class="ax">4K</text>
+  <text x="632" y="380" text-anchor="middle" class="ax">16K</text>
+  <text x="722" y="380" text-anchor="middle" class="ax">32K</text>
+  <text x="812" y="380" text-anchor="middle" class="ax">64K</text>
+  <text x="902" y="380" text-anchor="middle" class="ax">128K</text>
+  <text x="722" y="400" text-anchor="middle" class="lbl-sm">输入上下文长度（Tokens）→</text>
+
+  <!-- 85% Effective Context Threshold Line (y = 144 + 15*3.143 = 191) -->
+  <line x1="542" y1="191" x2="902" y2="191" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <rect x="760" y="176" width="138" height="17" rx="4" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="829" y="188" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="9.5" font-weight="700" fill="#B45309">85% 有效长度红线</text>
+
+  <!-- NIAH Reference Band (Flagship 99,99,98,98,96 -> y=147,147,150,150,157) -->
+  <polyline points="542,147 632,147 722,150 812,150 902,157" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="748" y="143" class="ax" fill="#475569">单针 NIAH（95%–99% 几乎不掉）</text>
+
+  <!-- Flagship-Max Multi-Hop: 93, 92, 90, 87, 81 -> y=166, 169, 175, 185, 204 -->
+  <polyline points="542,166 632,169 722,175 812,185 902,204" fill="none" stroke="#4F46E5" stroke-width="2.6"/>
+  <circle cx="542" cy="166" r="4" fill="#4F46E5"/>
+  <circle cx="632" cy="169" r="4" fill="#4F46E5"/>
+  <circle cx="722" cy="175" r="4" fill="#4F46E5"/>
+  <circle cx="812" cy="185" r="5" fill="#4F46E5" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="902" cy="204" r="4" fill="#4F46E5"/>
+  <text x="896" y="218" text-anchor="end" class="lbl" fill="#4F46E5">Flagship (有效 64K)</text>
+
+  <!-- Balanced-Pro Multi-Hop: 92, 90, 87, 79, 64 -> y=169, 175, 185, 210, 257 -->
+  <polyline points="542,169 632,175 722,185 812,210 902,257" fill="none" stroke="#059669" stroke-width="2.6"/>
+  <circle cx="542" cy="169" r="4" fill="#059669"/>
+  <circle cx="632" cy="175" r="4" fill="#059669"/>
+  <circle cx="722" cy="185" r="5" fill="#059669" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="812" cy="210" r="4" fill="#059669"/>
+  <circle cx="902" cy="257" r="4" fill="#059669"/>
+  <text x="896" y="273" text-anchor="end" class="lbl" fill="#059669">Balanced-Pro (有效 32K)</text>
+
+  <!-- Fast-Mini Multi-Hop: 86, 82, 74, 58, 39 -> y=188, 201, 226, 276, 336 -->
+  <polyline points="542,188 632,201 722,226 812,276 902,336" fill="none" stroke="#EA580C" stroke-width="2.6"/>
+  <circle cx="542" cy="188" r="5" fill="#EA580C" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="632" cy="201" r="4" fill="#EA580C"/>
+  <circle cx="722" cy="226" r="4" fill="#EA580C"/>
+  <circle cx="812" cy="276" r="4" fill="#EA580C"/>
+  <circle cx="902" cy="336" r="4" fill="#EA580C"/>
+  <text x="896" y="352" text-anchor="end" class="lbl" fill="#C2410C">Fast-Mini (有效 4K，128K 骤降至 39%)</text>
+
+  <!-- Bottom Takeaway Bar -->
+  <rect x="28" y="424" width="904" height="54" rx="12" fill="#0F172A"/>
+  <text x="46" y="446" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#38BDF8">真实成本公式与降本铁律：</text>
+  <text x="230" y="446" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#34D399">Cost/Success = [AttemptCost × (1 + RetryRate)] / PassRate</text>
+  <text x="46" y="466" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5" fill="#E2E8F0">换便宜模型必须过配对非劣效检验（95% CI 下界 ≥ -Δ）：Balanced-Pro 通过（降本 75.8%），Fast-Mini 未通过全量直切→改用分级路由。</text>
+</svg>

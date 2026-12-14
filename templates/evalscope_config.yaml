@@ -1,0 +1,101 @@
+# ==============================================================================
+# EvalScope 标准化基础模型公平对比配置模板（Fair Comparison Config）
+# 配套章节：03-foundation-model-evals/ch08-foundation-model-benchmarks.md
+#          03-foundation-model-evals/ch09-multimodal-long-context-and-pareto-selection.md
+# 使用示例：
+#   pip install evalscope
+#   evalscope eval --config templates/evalscope_config.yaml
+# ==============================================================================
+
+# 1. 实验元信息（纳入 Git 归档，保障不同日期/不同模型的横向可复现性）
+experiment_meta:
+  experiment_id: "foundation-model-bench-2026q1"
+  owner: "@eval-team"
+  purpose: "候选基础模型横评（通用推理 + 程序可验证指令遵循 + 抗污染代码 + 事实性）"
+  fairness_locks:
+    enforce_same_chat_template: true
+    enforce_same_parser: true
+    forbid_mixing_logprob_and_generative: true
+
+# 2. 被测模型与 OpenAI-Compatible 端点配置
+# 横评多个模型时，只替换 model / api_url / api_key，严格保持下方 generation_config 与 datasets 不变
+model: "${LLM_MODEL:-qwen2.5-72b-instruct}"
+eval_type: "openai_api"
+api_url: "${LLM_BASE_URL:-http://127.0.0.1:8000/v1}"
+api_key: "${LLM_API_KEY:-EMPTY}"
+eval_batch_size: 8
+timeout: 120
+
+# 3. 公平对比采样红线（禁止不同模型混用不同 temperature / max_tokens / thinking 预算）
+generation_config:
+  temperature: 0.0
+  top_p: 1.0
+  n: 1
+  max_tokens: 2048
+  seed: 42
+  # 若评测推理模型（如 o3 / DeepSeek-R1 / Qwen-Thinking），请显式统一思考预算与输出上限，
+  # 防止因思考耗尽 max_tokens 导致最终答案被截断误判为 0 分：
+  extra_body:
+    thinking_budget_tokens: 1024
+
+# 4. 评测基准套件（兼顾抗污染动态集 + 客观程序可验证集 + 事实性 + 私有业务集）
+datasets:
+  - ifeval            # 程序可验证指令遵循（同时看 Strict / Loose Prompt-level 与 Instruction-level）
+  - mmlu_pro          # 10 选 1 通用知识与多步推理（区分度远高于原版 4 选 1 MMLU）
+  - gpqa_diamond      # 研究生级防搜索高难推理（198 题高信噪比子集）
+  - live_code_bench   # 按发布时间戳切分的抗污染代码基准（建议配置截止日期过滤）
+  - simpleqa_verified # 高保真参数化事实性与诚实拒答校准
+
+dataset_args:
+  ifeval:
+    few_shot_num: 0
+    # 开启 Strict & Loose 双指标对比，定位“套 Markdown 围栏/客套前缀”导致的格式失分
+    metric_list:
+      - prompt_level_strict_acc
+      - prompt_level_loose_acc
+      - inst_level_strict_acc
+  mmlu_pro:
+    few_shot_num: 5
+    prompt_template: "unified_cot_10choice_v1"
+  gpqa_diamond:
+    few_shot_num: 0
+    prompt_template: "unified_cot_zero_shot_v1"
+  live_code_bench:
+    few_shot_num: 0
+    # 关键防污染参数：仅评估晚于所有候选模型最晚知识截止日期的新题
+    subset_list: ["release_v5"]
+    start_date: "2024-08-01"
+  simpleqa_verified:
+    few_shot_num: 0
+    # 三分类评分：Correct / Incorrect / Not Attempted（计算 Attempted Accuracy 防盲猜）
+    judge_model: "${JUDGE_MODEL:-gpt-4.1}"
+
+# 5. 私有业务黄金集挂载（公开榜只做初筛，最终选型必须跑私域 Holdout 集）
+private_benchmarks:
+  enabled: true
+  dataset_path: "data/golden_support_v1.jsonl"
+  grader_type: "programmatic_ifeval_and_rubric"
+  reference_script: "03-foundation-model-evals/08_model_bench_runner.py"
+
+# 6. 推理性能与尾延迟压测配置（供 Ch 09 帕累托选型与托管商稳定性核查）
+# 等效命令参考：evalscope perf --url $LLM_BASE_URL/chat/completions --model $LLM_MODEL --parallel 10 --number 100
+perf_benchmark:
+  enabled: true
+  stream: true
+  concurrency_levels: [1, 8, 32]
+  requests_per_level: 100
+  prompt_length_tokens: 1800
+  max_output_tokens: 450
+  collect_metrics:
+    - ttft_p50_ms
+    - ttft_p95_ms
+    - tpot_p50_ms
+    - e2e_p95_ms
+    - e2e_p99_ms
+    - throughput_tok_per_s
+    - http_429_and_timeout_rate
+
+# 7. 结果审计与持久化输出
+work_dir: "./outputs/evalscope_runs"
+use_cache: true
+limit: null  # 调试探针可暂设 50，正式横向对比务必设为 null 跑全量并附带 95% 置信区间
