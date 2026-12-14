@@ -2,12 +2,14 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](./pyproject.toml)
-[![Curriculum](https://img.shields.io/badge/Curriculum-6%20Modules%20%C2%B7%2020%20Chapters-16a34a.svg)](./docs/MASTER_OUTLINE.md)
+[![Curriculum](https://img.shields.io/badge/Curriculum-6%20Modules%20%C2%B7%2021%20Chapters-16a34a.svg)](./docs/MASTER_OUTLINE.md)
 [![References](https://img.shields.io/badge/References-60%20Chinese%20Notes-f59e0b.svg)](./references/README.md)
 
 > 一套对标 **Anthropic、OpenAI、Google DeepMind、METR、UK AISI (Inspect AI)、Stanford HELM、UC Berkeley、CNCF OpenTelemetry** 等业界标杆的 **AI 模型评测 + 全谱系 Agent 评测开源教程与实战脚手架**。
 >
-> **核心理念**：用 **纯 GitHub 原生 Markdown 教材 + 轻量 Python Cookbook（支持 `--mode mock` 零费用秒跑 / `--mode live` 接任意 OpenAI-Compatible 模型）+ 开箱即用工程模板**，打通 **「评测理论与统计学 → 基础模型评测 → 7 大主流 Agent 沙箱实战 → 安全红队与 EvalOps 闭环」** 的完整链路。
+> **核心理念**：用 **纯 GitHub 原生 Markdown 教材 + 轻量 Python Cookbook + 开箱即用工程模板**，打通 **「评测科学与统计学 → 数据与裁判工程 → 基础模型评测 → 7 大主流 Agent 沙箱实战 → 安全红队与 EvalOps 闭环」** 的完整链路。
+>
+> **实验分层说明**：纯统计学与方法论实验（Ch 01/03/04）零外部依赖本地直跑；Agent 与裁判实战实验逐步统一接入 `common/llm_client.py` 双模式（`--mode mock` 离线回放零费用 / `--mode live` 对接任意 OpenAI-Compatible 模型）。
 
 ---
 
@@ -19,7 +21,7 @@ flowchart LR
     M2 --> M3["M3 基础模型全维评测 (Ch 08-09)"]
     M3 --> M4["M4 七大类 Agent 实战 (Ch 10-16)"]
     M4 --> M5["M5 安全红队与前沿审计 (Ch 17-18)"]
-    M5 --> M6["M6 EvalOps 与生产闭环 (Ch 19-20)"]
+    M5 --> M6["M6 EvalOps 与生产闭环 (Ch 19-21)"]
     M6 -->|"线上 Badcase 与负反馈回流"| M2
 ```
 
@@ -29,7 +31,7 @@ flowchart LR
 
 | 文档 | 说明 | 入口 |
 | :--- | :--- | :--- |
-| **课程总大纲** | 6 大模块 × 20 章总览、技术栈、7 类 Agent 速查矩阵与演进路线图 | [docs/MASTER_OUTLINE.md](./docs/MASTER_OUTLINE.md) |
+| **课程总大纲** | 6 大模块 × 21 章总览、技术栈、7 类 Agent 速查矩阵与演进路线图 | [docs/MASTER_OUTLINE.md](./docs/MASTER_OUTLINE.md) |
 | **逐章详细大纲** | 每章痛点导入、逐节知识点、配图设计、Cookbook 规格与模板清单 | [docs/DETAILED_SYLLABUS.md](./docs/DETAILED_SYLLABUS.md) |
 | **开源工具链与建设手册** | 理论–基准–四层开源工具选型矩阵（EvalScope / Inspect AI / Promptfoo / Langfuse）及 12 章实战营浓缩蓝图 | [docs/FULL_CURRICULUM_HANDBOOK.md](./docs/FULL_CURRICULUM_HANDBOOK.md) |
 | **60 篇中文文献译注库** | 44 篇核心论文官方摘要忠实中译 + 16 篇厂商/AI 大佬/大厂指南精译（全含原文直链） | [references/README.md](./references/README.md) |
@@ -47,7 +49,7 @@ ai-eval-cookbook/
 ├── pyproject.toml                         # Python 依赖与可选工具栈配置
 ├── .env.example                           # OpenAI-Compatible 模型配置模板
 ├── docs/
-│   ├── MASTER_OUTLINE.md                  # 全书总大纲（6 大模块 × 20 章）
+│   ├── MASTER_OUTLINE.md                  # 全书总大纲（6 大模块 × 21 章）
 │   ├── DETAILED_SYLLABUS.md               # 逐章详细内容大纲与实验规格书
 │   └── FULL_CURRICULUM_HANDBOOK.md        # 评测工具链选型矩阵与全栈建设手册
 ├── references/                            # 60 篇精选中文文献译注库（可直接点击阅读）
@@ -67,8 +69,9 @@ ai-eval-cookbook/
 ├── 03-foundation-model-evals/             # 模块三：基础模型跑分与帕累托选型（Ch 08–09）
 ├── 04-agent-evals-playbook/               # 模块四：7 类 Agent 特征 + 可测 Demo Agent + 四步评测（Ch 10–16）
 ├── 05-safety-and-behavioral-auditing/     # 模块五：Agent 安全红队与反作弊审计（Ch 17–18）
-├── 06-evalops-and-production-flywheel/    # 模块六：CI 回归门禁、OTel 观测、熔断与 FinOps 飞轮（Ch 19–20）
-└── capstone-closed-loop/                  # 毕业项目：端到端完整闭环示范
+├── 06-evalops-and-production-flywheel/    # 模块六：CI 门禁、线上观测监控、熔断降级与 FinOps 飞轮（Ch 19–21）
+├── tests/                                 # 统计学、防泄漏与模板一致性自动化护栏测试
+└── capstone-closed-loop/                  # 毕业项目：电商售后助理端到端闭环示范
 ```
 
 ---
@@ -81,8 +84,22 @@ ai-eval-cookbook/
 3. **[模块三：基础模型全维评测与帕累托选型](./03-foundation-model-evals/README.md)**（Ch 08–09）
 4. **[模块四：全谱系 Agent 评测实战（7 类 Agent × 7 章 1:1 可测 Demo）](./04-agent-evals-playbook/README.md)**（Ch 10–16）
 5. **[模块五：安全红队对抗与前沿行为审计](./05-safety-and-behavioral-auditing/README.md)**（Ch 17–18）
-6. **[模块六：EvalOps 工程化与生产闭环](./06-evalops-and-production-flywheel/README.md)**（Ch 19–20）
-7. **[毕业实战项目：端到端评测飞轮闭环](./capstone-closed-loop/README.md)**
+6. **[模块六：EvalOps 工程化与生产闭环](./06-evalops-and-production-flywheel/README.md)**（Ch 19–21）
+7. **[毕业实战项目：电商售后助理端到端评测飞轮](./capstone-closed-loop/README.md)**
+
+---
+
+## 按角色推荐学习路线
+
+不同背景的工程师不必从第 1 章线性通读到底，可按目标切入：
+
+| 学习路线 | 适用角色 | 推荐阅读与实战顺序 | 核心收获 |
+| :--- | :--- | :--- | :--- |
+| **路线 A · 质量保障** | AI 测试 / QA 工程师 | Ch 01–02 → Ch 05–07 → Ch 10 / 12 / 15 → Ch 17–18 → Ch 19–21 | 黄金集防泄漏治理、分层评分器与裁判校准、核心 Agent 回归门禁与线上质量监控 |
+| **路线 B · 应用迭代** | AI 应用开发工程师 | Ch 01–02 → Ch 04–07 → Ch 09 → Ch 10 / 12 / 16 → Ch 19–21 | 用 Error Analysis + 切片回归驱动 Prompt/RAG/工具迭代，落地可验证的帕累托选型与闭环 |
+| **路线 C · 科学方法** | 模型 / 评测算法工程师 | Ch 03 → Ch 05–08 → Ch 09 → Ch 11 / 13–15 → Ch 18 | 置信区间、方向性配对与非劣效检验、无偏 `pass^k`、抗污染基准与行为审计 |
+
+> **教材严谨性约定**：全书明确区分四类信息——**论文结论**（附原始文献链接）、**工程建议**（注明适用条件）、**教学示例**（便于理解概念的简化场景）与**业务阈值示例**（如 85% 裁判校准目标、7–14 天观测窗，均需结合自身业务风险重新标定）。
 
 ### 七大主流 Agent 评测覆盖（+ 横向安全红队）
 | Agent 类型 | 章节 | 业界标杆基准 | 黄金评测锚点 |
@@ -113,9 +130,12 @@ cp .env.example .env
 
 ## 开源演进路线图（Roadmap）
 
-- [x] **v0.1.0（当前）**：完成业界标杆 6 模块 20 章总大纲与逐章细纲、60 篇中文文献译注库（全核实直链）、`common/` 双模式底座与 `templates/` 核心工程模板。
-- [ ] **v0.2.0**：上线模块一 & 二（Ch 01–07）完整正文教材与可运行 Cookbook（`pass^k`、Error Bars、Error Analysis、Rubric 与 Judge 校准）。
-- [ ] **v0.3.0**：上线模块三（Ch 08–09）与模块四（Ch 10–16）全部 7 类可测试 Demo Agent 与标准化评测执行脚本。
-- [ ] **v1.0.0**：补齐模块五 & 六（Ch 17–20）与 `capstone-closed-loop/` 端到端完整闭环。
+采用 **“先夯实核心方法与统计底座 → 纵深打通核心闭环 → 横向补齐全谱系 Agent”** 的交付节奏：
+
+- [x] **v0.1.0**：完成 6 模块 21 章总大纲与逐章细纲、60 篇中文文献译注库（全核实直链）、`common/` 统计与双模式底座、`templates/` 核心模板及 **Ch 01–07 完整教材与可执行实验**。
+- [x] **v0.1.5（当前）**：修复统计学方向检验、无偏 `pass^k`、分组防泄漏切分、YAML Rubric 单一事实源与 Judge CI / Rogan-Gladen 校正，新增切片回归分析、非劣效检验与 `pytest` 护栏测试。
+- [ ] **v0.2.0**：打通 Ch 02/05/06/07 共享电商售后离线轨迹与 `--mode mock / --mode live` 实战流水线；优先交付 **Ch 10 (Tool/SQLite)、Ch 12 (RAG)、Ch 15 (Memory)** 核心三类 Agent 实验。
+- [ ] **v0.3.0**：提前交付 **Ch 19 (CI 门禁)、Ch 20 (线上观测) 与 `capstone-closed-loop/` 基础闭环版**，形成可独立运行的端到端课程。
+- [ ] **v1.0.0**：补齐 **模块三（Ch 08–09）**、其余四类 Agent（**Ch 11 Coding / Ch 13 GUI / Ch 14 Voice / Ch 16 Multi-Agent**）、**模块五（Ch 17–18）** 与 **Ch 21（灰度熔断 / FinOps / 回流飞轮）**。
 
 欢迎通过 Issue / PR 参与共建，详见 [CONTRIBUTING.md](./CONTRIBUTING.md)。

@@ -2,12 +2,12 @@
 """
 Ch 02 Cookbook 实验：一次标准 Eval Run 的 6 大对象解剖
 =====================================================
-用约 120 行纯 Python 代码，完整串起现代 AI 评测框架的 6 个标准抽象对象：
+用纯 Python 标准库完整串起现代 AI 评测框架的 6 个标准抽象对象：
   1. Dataset (Task)   -> 考题集合
   2. SUT              -> 被测系统（带 Artifact Bundle 版本指纹）
   3. Harness          -> 评测执行引擎（多 Trial 采样 + 录制 Transcript & Outcome）
   4. Grader           -> 分层评分器（L1 代码断言 + L2 原子 Rubric 检查）
-  5. Aggregator       -> 统计聚合器（Wilson 95% CI + pass@k / pass^k）
+  5. Aggregator       -> 统计聚合器（Wilson 95% CI + 无偏 pass@k / pass^k）
   6. Report           -> 结构化体检报告
 
 运行方式：
@@ -24,7 +24,7 @@ from typing import Any
 
 # 允许直接从仓库根目录导入 common/stats.py
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common.stats import pass_at_k, pass_pow_k, wilson_ci
+from common.stats import pass_at_k, pass_pow_k_unbiased, wilson_ci
 
 
 # ---------------------------------------------------------------------------
@@ -114,7 +114,7 @@ def grade_trial(task: Task, transcript: dict[str, Any], outcome: dict[str, Any])
 
 
 # ---------------------------------------------------------------------------
-# 4. Harness（执行引擎：调度每题 k 次 Trial 并收集结构化结果）
+# 4. Harness（执行引擎：调度每题 n 次 Trial 并收集结构化结果）
 # ---------------------------------------------------------------------------
 @dataclass
 class TaskEvalResult:
@@ -124,7 +124,7 @@ class TaskEvalResult:
     reasons: list[str] = field(default_factory=list)
 
 
-def run_harness(dataset: list[Task], sut: MockCustomerSUT, trials_per_task: int = 3) -> list[TaskEvalResult]:
+def run_harness(dataset: list[Task], sut: MockCustomerSUT, trials_per_task: int = 5) -> list[TaskEvalResult]:
     results: list[TaskEvalResult] = []
     for task in dataset:
         passed = 0
@@ -144,31 +144,35 @@ def run_harness(dataset: list[Task], sut: MockCustomerSUT, trials_per_task: int 
 # 5 & 6. Aggregator & Report（统计聚合与体检报告输出）
 # ---------------------------------------------------------------------------
 def main() -> None:
+    n_trials = 5
     k = 3
     sut = MockCustomerSUT(seed=2025)
-    results = run_harness(DATASET, sut, trials_per_task=k)
+    results = run_harness(DATASET, sut, trials_per_task=n_trials)
 
     total_trials = sum(r.trials for r in results)
     total_passed = sum(r.passed for r in results)
     mean, lo, hi = wilson_ci(total_passed, total_trials)
+    avg_pass_at_k = sum(pass_at_k(r.trials, r.passed, k) for r in results) / len(results)
+    avg_pass_pow_k = sum(pass_pow_k_unbiased(r.trials, r.passed, k) for r in results) / len(results)
 
-    print("=" * 78)
+    print("=" * 84)
     print("Ch 02 实验报告：一次标准 Eval Run 的六大组件体检表")
-    print("=" * 78)
+    print("=" * 84)
     print(f"Artifact Bundle : {sut.artifact_bundle}")
-    print(f"执行规模        : {len(DATASET)} Tasks × {k} Trials = {total_trials} 次独立采样\n")
+    print(f"执行规模        : {len(DATASET)} Tasks × {n_trials} Trials = {total_trials} 次独立采样（无偏估计 k={k}）\n")
 
-    print(f"{'Task':<6} | {'通过/试次':<9} | {'pass@3':<8} | {'pass^3':<8} | 失败轨迹归因")
-    print("-" * 78)
+    print(f"{'Task':<6} | {'通过/试次':<9} | {'pass@3(无偏)':<12} | {'pass^3(无偏)':<12} | 失败轨迹归因")
+    print("-" * 84)
     for r in results:
-        p_single = r.passed / r.trials
         p_at_k = pass_at_k(r.trials, r.passed, k)
-        p_pow_k = pass_pow_k(p_single, k)
+        p_pow_k = pass_pow_k_unbiased(r.trials, r.passed, k)
         note = "全部通过" if not r.reasons else "; ".join(r.reasons)
-        print(f"{r.task_id:<6} | {r.passed}/{r.trials:<7} | {p_at_k:>6.1%}  | {p_pow_k:>6.1%}  | {note}")
+        print(f"{r.task_id:<6} | {r.passed}/{r.trials:<7} | {p_at_k:>10.1%}  | {p_pow_k:>10.1%}  | {note}")
 
-    print("-" * 78)
+    print("-" * 84)
     print(f"总体 Trial 通过率 : {mean:.1%}  (95% Wilson CI: [{lo:.1%}, {hi:.1%}])")
+    print(f"任务均值指标      : mean pass@{k} = {avg_pass_at_k:.1%} | mean pass^{k} = {avg_pass_pow_k:.1%}")
+    print("提示：pass^k 严格采用 tau-bench 无偏组合估计量 C(c, k) / C(n, k)，而非直接代入 (c/n)^k。")
     print("六大对象映射完成  : Dataset -> SUT -> Harness -> Grader -> Aggregator -> Report")
 
 

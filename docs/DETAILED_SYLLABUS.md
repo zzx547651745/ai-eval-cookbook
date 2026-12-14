@@ -1,6 +1,6 @@
 # 《AI 模型与 Agent 评测全栈实战指南》逐章详细内容大纲（v2 精修版）
 
-> 本文件是对 [总大纲](./MASTER_OUTLINE.md) 的逐章展开版，覆盖 **6 大模块、20 章 + 1 个端到端毕业闭环项目**。
+> 本文件是对 [总大纲](./MASTER_OUTLINE.md) 的逐章展开版，覆盖 **6 大模块、21 章 + 1 个贯穿主线的端到端毕业闭环项目**。
 > - **全局认知先行**：在 Ch 01 破冰之后新增 **Ch 02（AI 评测全景地图：核心术语词典与评测体系组成）**，在进入统计学与细分技术前先建立完整心智模型。
 > - **模块四标准化实战**：覆盖 **7 大主流 Agent 类型 × 7 章 1:1 对应（Ch 10–Ch 16）**，每章均严格按 **「1. Agent 特征与故障模式 → 2. 可被测试的 Demo Agent（Mock/Live） → 3. 基准怎么定 → 4. 指标怎么定 → 5. 数据集与环境怎么定 → 6. 标准执行与归因闭环」** 组织，确保学完即会评、拿来就能跑。
 
@@ -154,8 +154,8 @@
 1. **这类 Agent 的核心特征与典型故障**：
    - **特征**：通过 Function Calling / MCP 与外部业务 API 和有状态数据库交互，常需多轮追问补齐槽位、严格遵守业务政策（Policy），并直接产生真实写操作副作用。
    - **特有故障**：选错工具、幻觉编造未提供的参数、缺参时不反问硬调用、**嘴上答应退款但没调 API**、误改其他无关记录（Collateral Damage）。
-2. **配套可被测试的 Demo Agent（`ch10/demo_airline_agent.py`）**：
-   - 一个完整的迷你“航司退改签客服 Agent”，挂载 4 个真实操作内存 SQLite 的工具（`query_order`、`check_policy`、`change_flight`、`refund_order`），支持 `--variant baseline|strict_policy` 对比测试。
+2. **配套可被测试的 Demo Agent（`ch10/demo_support_agent.py`）**：
+   - 承接 Ch 01–07 的电商售后语境，打造可贯穿后续 RAG/记忆/安全/CI 章节的迷你“电商售后订单助理”，挂载 4 个真实操作内存 SQLite 的工具（`query_order`、`check_policy`、`reschedule_delivery`、`refund_order`），支持 `--variant baseline|optimized` 对比评测，完成一次完整的“Baseline → Error Analysis → 单变量优化 → Re-Eval（含切片回归）”闭环。
 3. **基准怎么定（Benchmark & Baseline）**：
    - 对标 **BFCL**（AST/可执行/拒答）、**AppWorld**（目标+无副作用单测）、**$\tau$-bench / $\tau^2$-bench**（用户模拟 + Dec-POMDP 双控 + DB 终态 + `pass^k`）；
    - 业务门禁基线示例：参数 Schema 合规率 ≥ 99%、零越权副作用（0 Collateral Damage）、核心任务 DB 终态 `pass^3` ≥ 85%。
@@ -330,25 +330,36 @@
 
 ---
 
-### Ch 20｜生产全链路观测、发布保护与 FinOps 成本治理闭环
-- **痛点导入**：过了 CI 门禁上线，真实世界仍有未知分布、上游 429、静默漂移与 Agent 死循环烧预算——如何让系统越跑越稳、越跑越省、越跑越聪明？
+### Ch 20｜生产全链路观测与线上质量监控
+- **痛点导入**：过了 CI 门禁上线，真实世界仍有未知分布与静默漂移——如何在不拖慢响应、不泄露用户隐私的前提下，看清线上 AI 的真实运行质量？
 - **逐节内容**：
-  1. **开放观测数据面（CNCF OpenTelemetry GenAI）**：`gen_ai.*` 与 Agentic/MCP Span 树；Collector 边缘 PII 脱敏 + **尾部采样（Tail-based Sampling）**；Langfuse / Phoenix 接入范式。
-  2. **渐进发布、AI 专属熔断与秒级回滚**：Shadow 暗流量 → Canary 粘性灰度 → 语义/结构/TTFT/预算熔断 → Fallback 降级链（备模/异构厂商 → 语义缓存 → 静态兜底）→ 不可变配置秒级回滚（MTTR `< 5 min`）。
-  3. **FinOps for AI 成本治理**：按租户/功能归因、**Routing vs. Cascading**（**FrugalGPT / RouteLLM**）、Prompt Caching 前缀缓存、Semantic Caching、Batch API 与 `max_steps` 上限。
-  4. **终极闭环（Eval Flywheel）**：线上低分/异常/点踩 Trace → 脱敏聚类 → 人工审核 → 回流 Golden Dataset → 固化进下一版 CI 门禁。
-- **建议配图**：OTel GenAI Span 树与尾部采样图；AI 熔断降级链与“线上 Trace → 黄金集 → CI”终极飞轮图。
-- **Cookbook 实验（`20_otel_trace_and_flywheel.py`）**：输出脱敏后的 OTel `gen_ai.*` Trace，模拟解析失败触发熔断切流，并将异常 Trace 自动回流导出为 `candidate_golden_cases.jsonl`。
-- **模板与文献**：`templates/production_readiness_p0_checklist.md`、`templates/monitoring_metrics_matrix.md`、`templates/finops_cost_estimator.py` ｜ OpenTelemetry GenAI SemConv、Langfuse、Phoenix、FrugalGPT (`2305.05176`)、RouteLLM (`2406.18665`)、AWS GenAI Lens。
+  1. **开放观测数据面（CNCF OpenTelemetry GenAI）**：`gen_ai.*` 与 Agentic/MCP Span 树设计规范。
+  2. **边缘隐私保护与采样策略**：Collector 边缘 PII 脱敏、头部采样 vs **尾部采样（Tail-based Sampling）**（优先保留报错、重试、低分与高延迟 Trace）。
+  3. **线上质量巡检与漂移告警**：Langfuse / Phoenix 接入、线上抽样裁判巡检（结合 Ch 07 Rogan-Gladen 校正）、线上与离线评测一致性追踪。
+- **建议配图**：OTel GenAI Span 树与尾部采样架构图；线上质量监控 5 维仪表盘示意图。
+- **Cookbook 实验（`20_otel_trace_and_monitoring.py`）**：输出脱敏后的 OTel `gen_ai.*` Trace，演示异常尾部采样与线上 5 维质量监控汇总。
+- **模板与文献**：`templates/production_readiness_p0_checklist.md`、`templates/monitoring_metrics_matrix.md` ｜ OpenTelemetry GenAI SemConv、Langfuse、Phoenix。
 
 ---
 
-## 毕业闭环项目：`capstone-closed-loop/`（1 个项目串起全书 20 章）
+### Ch 21｜灰度发布保护、FinOps 成本治理与 Badcase 回流飞轮
+- **痛点导入**：上游模型突发性 429 限流、Agent 死循环烧干预算、线上反复出现新 Badcase——如何让系统具备自动止损、控本与越跑越稳的飞轮能力？
+- **逐节内容**：
+  1. **渐进发布与 AI 专属熔断降级**：Shadow 暗流量 → Canary 粘性灰度 → 语义/协议解析/TTFT/预算熔断 → Fallback 降级链（备模/异构厂商 → 语义缓存 → 静态兜底）→ 不可变 Artifact Bundle 秒级回滚（示例目标 MTTR `< 5 min`）。
+  2. **FinOps for AI 成本治理**：按租户/功能成本归因、**Routing vs. Cascading**（**FrugalGPT / RouteLLM**）、Prompt Caching 前缀缓存、Semantic Caching、Batch API 与 `max_steps` 预算硬上限。
+  3. **终极闭环（Eval Flywheel）**：线上低分/异常/点踩 Trace → 脱敏与任务族聚类 → 人工抽检审核 → 增量回流至 `Dev / Val / Holdout` 黄金集 → 固化进下一版 CI 回归门禁。
+- **建议配图**：AI 熔断降级链与“线上 Trace → 黄金集 → CI”终极飞轮图。
+- **Cookbook 实验（`21_circuit_breaker_and_flywheel.py`）**：模拟解析失败与预算超限触发熔断切流，并将异常 Trace 经脱敏与防泄漏检查后自动回流导出为 `candidate_golden_cases.jsonl`。
+- **模板与文献**：`templates/finops_cost_estimator.py` ｜ FrugalGPT (`2305.05176`)、RouteLLM (`2406.18665`)、AWS GenAI Lens。
 
-- **项目标的**：一个轻量但完整的 **“多工具 + RAG + 记忆”混合型助理 Agent**（内置模拟知识库、SQLite 业务表、记忆库与 3 个模拟外部工具，支持 `--mode mock` 离线秒跑与 `--mode live` 接任意模型）。
+---
+
+## 毕业闭环项目：`capstone-closed-loop/`（贯穿主线项目：电商售后订单助理）
+
+- **项目标的**：承接 Ch 01–07 业务语境、在 Ch 10 / 12 / 15 持续演进的 **“SQLite 工具 + 售后政策 RAG + 用户长期记忆”电商售后订单助理 Agent**（支持 `--mode mock` 离线秒跑与 `--mode live` 接任意模型）。
 - **5 步闭环通关任务**：
-  1. **Analyze（Ch 05）**：对 40 条初始故障轨迹做 Open/Axial Coding，产出 `golden_dataset_v1.jsonl`；
-  2. **Measure（Ch 03, 06, 07, 10, 12, 15, 16）**：搭建混合评分器（DB 终态 + RAG 忠实度 + 记忆冲突更新 + 校准原子 Rubric Judge），计算 `pass^3` 与 95% CI；
-  3. **Select & Harden（Ch 09, 17）**：对比 3 个模型配置输出帕累托选型报告，并跑通间接注入红队测试；
-  4. **Gate（Ch 19）**：故意破坏一处 System Prompt 约束，验证 CI 回归门禁自动阻断 PR；
-  5. **Observe & Flywheel（Ch 20）**：捕获模拟线上异常 OTel Trace，脱敏回流生成 `golden_dataset_v2.jsonl`，完成完整评测飞轮！
+  1. **Analyze（Ch 05）**：对 **50 条**初始故障轨迹做 Open/Axial Coding 与按任务族分组防泄漏切分，产出 `golden_dataset_v1.jsonl`；
+  2. **Measure & Optimize（Ch 03, 06, 07, 10, 12, 15）**：搭建混合评分器（DB 终态 + RAG 忠实度 + 记忆冲突更新 + 经 Wilson CI 校准的原子 Rubric Judge），计算无偏 `pass^3`、切片回归矩阵，并完成一次可验证的单变量优化；
+  3. **Select & Harden（Ch 09, 17）**：对比 3 个模型配置输出帕累托选型与非劣效报告，并跑通间接注入红队测试；
+  4. **Gate（Ch 19）**：故意破坏一处 System Prompt 约束，验证 CI 回归门禁（全局 + 切片告警）自动阻断 PR；
+  5. **Observe & Flywheel（Ch 20–21）**：捕获模拟线上异常 OTel Trace，验证熔断保护并将异常样本脱敏回流生成 `golden_dataset_v2.jsonl`，完成完整评测飞轮。

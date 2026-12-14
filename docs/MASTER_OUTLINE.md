@@ -1,7 +1,7 @@
 # 开源项目总大纲：AI 模型与 Agent 评测全栈实战指南（Markdown + Python Cookbook）
 
 > **定位**：一个面向开发、测试与算法工程师的**业界标杆级 AI 评测开源教程与实战脚手架**（形态对标 `llm-course` + `openai-cookbook` + `awesome`）。
-> **核心理念**：不堆砌干瘪链接，每一章都遵循 **「标杆理论 → 直观图解 → 零费用 Mock / 一键切真模型的轻量 Python 脚本 → 开箱即用工程模板」**，打通 **基础模型评测 → 8 大类 Agent 评测 → CI 门禁与线上数据飞轮** 的完整闭环。
+> **核心理念**：不堆砌干瘪链接，每一章都遵循 **「标杆理论 → 直观图解 → 轻量 Python 脚本（纯统计直跑 / `--mode mock` 离线回放与 `--mode live` 真实模型双模式） → 开箱即用工程模板」**，打通 **基础模型评测 → 7 大主流 Agent 评测 → CI 门禁与线上数据飞轮** 的完整闭环。
 
 ---
 
@@ -25,15 +25,16 @@ ai-eval-cookbook/
 ├── 03-foundation-model-evals/             # 模块三：基础模型全维评测与帕累托选型（Ch 08-09）
 ├── 04-agent-evals-playbook/               # 模块四：7 大主流 Agent（特征+可测Demo+四步评测闭环）（Ch 10-16）
 ├── 05-safety-and-behavioral-auditing/     # 模块五：Agent 安全、红队与反作弊审计（Ch 17-18）
-├── 06-evalops-and-production-flywheel/    # 模块六：CI 门禁、全链路观测、熔断与成本闭环（Ch 19-20）
-├── capstone-closed-loop/                  # 毕业项目：端到端完整闭环示范（数据集→沙箱→CI→OTel→回流）
+├── 06-evalops-and-production-flywheel/    # 模块六：CI 门禁、线上观测监控、熔断降级与 FinOps 飞轮（Ch 19-21）
+├── capstone-closed-loop/                  # 毕业项目：电商售后助理端到端闭环示范（数据集→沙箱→CI→OTel→回流）
 ├── templates/                             # 开箱即用模板库（Rubric/GoldenSet/CI YAML/上线P0清单/监控大盘）
-└── awesome-eval-resources.md              # 按模块分类的权威论文、基准榜单与开源工具持续维护索引
+├── tests/                                 # 统计学、数据防泄漏与模板一致性自动化护栏测试
+└── references/                            # 60 篇按模块分类的权威论文与工程实践中文译注库
 ```
 
 ---
 
-## 二、全书 6 大模块 × 20 章细粒度大纲
+## 二、全书 6 大模块 × 21 章细粒度大纲
 
 ```mermaid
 flowchart LR
@@ -41,7 +42,7 @@ flowchart LR
     M2 --> M3["M3 基础模型全维评测 (Ch 8-9)"]
     M3 --> M4["M4 七大类 Agent 实战 (Ch 10-16)"]
     M4 --> M5["M5 安全红队与前沿审计 (Ch 17-18)"]
-    M5 --> M6["M6 EvalOps 与生产闭环 (Ch 19-20)"]
+    M5 --> M6["M6 EvalOps 与生产闭环 (Ch 19-21)"]
     M6 -->|"线上异常与负反馈 Trace 回流"| M2
 ```
 
@@ -83,7 +84,7 @@ flowchart LR
 
 | 章节 | 覆盖 Agent 类型 | 配套可测 Demo Agent | 规范化评测闭环（基准 / 指标 / 数据集 / 执行） |
 | :--- | :--- | :--- | :--- |
-| **Ch 10 · 工具调用与多轮交互任务 Agent** | ① Tool-Use & 多轮任务 Agent | `demo_airline_agent.py`（SQLite 航班退改签 Agent） | 对标 **BFCL / AppWorld / $\tau$-bench / $\tau^2$-bench**；定 DB 终态 + 零副作用 + `pass^3` 指标；20 条含 DB 快照与用户剧本集；`run_eval.py` 沙箱多试次跑完输出归因 |
+| **Ch 10 · 工具调用与多轮交互任务 Agent** | ① Tool-Use & 多轮任务 Agent | `demo_support_agent.py`（贯穿主线：SQLite 电商售后订单助理） | 对标 **BFCL / AppWorld / $\tau$-bench / $\tau^2$-bench**；定 DB 终态 + 零副作用 + 无偏 `pass^3` + 切片回归对比；20 条含 DB 快照与用户剧本集；`run_eval.py` 沙箱多试次跑完输出归因与优化前后对比 |
 | **Ch 11 · 代码与终端运维 Agent** | ② Coding / SWE & CLI Agent | `demo_swe_cli_agent.py`（ReAct 代码/Shell 修复 Agent） | 对标 **SWE-bench / Terminal-Bench / METR**；定 `FAIL_TO_PASS` + `PASS_TO_PASS` + 防篡改；5 个内置微型代码缺陷任务包；**Inspect AI** Docker / 轻量目录隔离执行 |
 | **Ch 12 · RAG 与深度研究 Agent** | ③ RAG / Deep Research Agent | `demo_research_rag_agent.py`（检索+改写+引用合成 Agent） | 对标 **RAGAS / GAIA / BrowseComp**；定检索 Recall/Precision + 生成 Faithfulness + 引用核验 + 拒答；20 条单跳/多跳/无答案题集；执行并输出四象限归因报告 |
 | **Ch 13 · GUI、浏览器与移动端 Agent** | ④ Computer-Use / Web / OS Agent | `demo_web_gui_agent.py`（本地 Mock 网页 DOM 操控 Agent） | 对标 **OSWorld / WebArena / AndroidWorld**；定 Grounding 命中 + 路径无关 DOM 终态 + 步数效率；本地静态后台页面 + 10 任务集；沙箱执行输出死循环与热区诊断 |
@@ -107,7 +108,8 @@ flowchart LR
 | 章节 | 核心理论与标杆参考 | 轻量 Python Cookbook 实验（Mock / Live） | 可带走工程模板 |
 | :--- | :--- | :--- | :--- |
 | **Ch 19 · 规模化沙箱、原子化发版与 CI 门禁** | 四层开源评测栈协同（`EvalScope` + `Inspect AI` + `Promptfoo` / `DeepEval` + `Langfuse`）；**Artifact Bundle 不可变发布单元**（Prompt + Model + Schema + Retriever）；PR 分钟级门禁 vs 发版全量集 | `19_ci_regression_gate.py` + `promptfooconfig.yaml`：演示 GitHub Actions / GitLab CI 跑回归集并在低于统计阈值时自动阻断 PR | 《GitHub Actions / GitLab CI 评测门禁模板》 |
-| **Ch 20 · 全链路观测、熔断降级与 FinOps 飞轮** | **CNCF OpenTelemetry GenAI (`gen_ai.*` & MCP)**；边缘 PII 脱敏与**尾部采样**；Shadow / Canary / 语义熔断（解析失败/TTFT/护栏/预算）与 Fallback 降级链；**FinOps**（**FrugalGPT / RouteLLM** 路由与 Prompt Caching）；**线上 Badcase 自动回流黄金集飞轮** | `20_otel_trace_and_flywheel.py`：用标准 OTel 格式记录完整 Agent Trace，模拟解析失败触发熔断降级，并把低分 Trace 自动导出回流至 Golden Dataset | 《AI 上线 P0 验收清单》《5 维监控指标矩阵》《FinOps 成本估算表》 |
+| **Ch 20 · 生产全链路观测与线上质量监控** | **CNCF OpenTelemetry GenAI (`gen_ai.*` & MCP)**；Collector 边缘 PII 脱敏与**尾部采样（Tail-based Sampling）**；Langfuse / Phoenix 线上抽检巡检与线上/离线指标漂移监控 | `20_otel_trace_and_monitoring.py`：用标准 OTel 格式记录完整 Agent Trace，完成边缘脱敏、异常尾部采样与线上质量大盘聚合 | 《AI 上线 P0 验收清单》《5 维监控指标矩阵》 |
+| **Ch 21 · 灰度发布保护、FinOps 成本治理与 Badcase 回流飞轮** | Shadow / Canary 粘性灰度；语义/协议/TTFT/预算熔断与 Fallback 降级链；**FinOps**（**FrugalGPT / RouteLLM** 路由与 Prompt Caching）；**线上 Badcase 自动回流黄金集飞轮** | `21_circuit_breaker_and_flywheel.py`：模拟解析失败触发熔断降级，并把低分异常 Trace 自动脱敏导出回流至 `golden_dataset_v2.jsonl` | 《FinOps 成本估算表》《回流审核 SOP》 |
 
 ---
 
@@ -115,7 +117,7 @@ flowchart LR
 
 | # | Agent 类型 | 对应章节 | 配套可测 Demo Agent | 业界标杆基准 | 黄金评测锚点（决定评测成败的关键） |
 | :-: | :--- | :---: | :--- | :--- | :--- |
-| 1 | **Tool-Use & 多轮任务 Agent** | Ch 10 | `demo_airline_agent.py` | BFCL、AppWorld、$\tau$-bench、$\tau^2$-bench | 参数 AST/可执行校验 + **DB 确定性终态断言** + 零副作用 + `pass^k` |
+| 1 | **Tool-Use & 多轮任务 Agent** | Ch 10 | `demo_support_agent.py` | BFCL、AppWorld、$\tau$-bench、$\tau^2$-bench | 参数 AST/可执行校验 + **DB 确定性终态断言** + 零副作用 + 无偏 `pass^k` |
 | 2 | **Coding / SWE / CLI Agent** | Ch 11 | `demo_swe_cli_agent.py` | SWE-bench、Terminal-Bench、METR | Docker 沙箱 `FAIL_TO_PASS` 单元测试 + **任务自主时间视界** |
 | 3 | **RAG & Deep Research Agent** | Ch 12 | `demo_research_rag_agent.py` | RAGAS、GAIA、BrowseComp、FACTS | **检索召回与生成忠实度解耦** + 多跳事实与引用可溯源 |
 | 4 | **GUI / Web / Mobile Agent** | Ch 13 | `demo_web_gui_agent.py` | OSWorld、WebArena、AndroidWorld | 真实 VM/DOM/OS **环境终态验证**（而非死板比对点击坐标） |
@@ -127,17 +129,18 @@ flowchart LR
 
 ---
 
-## 四、毕业闭环项目（`capstone-closed-loop/`）与开源演进路线
+## 四、贯穿主线毕业项目（`capstone-closed-loop/`）与开源演进路线
 
-### 1. 端到端毕业实战（1 个项目串起全书 20 章）
-提供一个迷你但完整的 **多工具 + 检索 + 记忆型“旅行/工单助理 Agent”**：
-1. 跑通 50 条样本的 Error Analysis → 生成 `golden_dataset_v1.jsonl`；
-2. 编写 DB 状态断言 + 校准二分类 Rubric Judge（输出 TPR/TNR 报告与 95% CI）；
-3. 跑通 3 个模型的帕累托对比与间接注入红队测试；
-4. 用 `Promptfoo` / CI 脚本卡住一次“故意改坏 Prompt 导致解析率下降”的 PR；
-5. 运行 OTel 观测脚本捕获线上异常 Trace，一键清洗脱敏并回流到 `golden_dataset_v2.jsonl`，完成完整闭环。
+### 1. 端到端贯穿实战（同一“电商售后订单助理”串起核心闭环）
+承接 Ch 01–07 的电商订单退款场景，在 Ch 10（SQLite 工具）→ Ch 12（售后政策 RAG）→ Ch 15（用户长期记忆）→ Ch 17（间接注入安全）→ Ch 19–21（CI 门禁 / 观测 / 回流）中持续演进同一核心 Agent（Coding / GUI / Voice / Multi-Agent 则保留各自贴合领域的独立沙箱）：
+1. 跑通 **50 条**初始样本的 Error Analysis（含分组防泄漏审计）→ 生成 `golden_dataset_v1.jsonl`；
+2. 编写 DB 状态断言 + 校准原子 Rubric Judge（输出 TPR/TNR + 95% Wilson CI + Rogan-Gladen 校正报告）；
+3. 完成一次完整的 **Baseline → Error Analysis → 单变量优化 → Re-Eval（含切片回归检验）** 迭代与 3 模型帕累托选型 + 安全红队测试；
+4. 用 `Promptfoo` / CI 脚本卡住一次“故意改坏 Prompt 导致核心切片退化”的 PR；
+5. 运行 OTel 观测与熔断脚本捕获线上异常 Trace，一键清洗脱敏并回流到 `golden_dataset_v2.jsonl`，完成完整闭环。
 
-### 2. 建议的开源发布节奏（Roadmap）
-- **v0.1（MVP 首发引流版）**：发布完整中英文 `README.md`、`common/` 双模式客户端、`templates/` 全部工程模板 + **模块一 & 二（Ch 01–07）** 完整图文与可运行脚本（直击开发/测试最痛的“全景体系 + 误差棒 + `pass^k` + Judge 校准”）。
-- **v0.2（模型与核心 Agent 实战版）**：补齐 **模块三（Ch 08–09）** + 高频业务 Agent（**Ch 10 Tool/Task、Ch 11 Coding/Inspect AI、Ch 12 RAG、Ch 15 Memory、Ch 16 Multi-Agent**，均含可测 Demo Agent 与四步规范评测流）。
-- **v0.3（全谱系与安全闭环完整版）**：补齐 **Ch 13 GUI、Ch 14 Voice、模块五安全红队（Ch 17–18）、模块六 EvalOps（Ch 19–20）** 与 **Capstone 毕业项目**，开放社区 PR 贡献更多垂直领域 Rubric 与沙箱 Case。
+### 2. 开源发布节奏（与 README 统一）
+- **v0.1.0–v0.1.5（已完成）**：6 模块 21 章大纲、60 篇中文文献译注库、`common/` 统计与双模式底座、`templates/` 核心工程模板、Ch 01–07 完整图文与可执行脚本，以及统计学/防泄漏/模板一致性 `pytest` 护栏。
+- **v0.2.0（核心主线打通）**：升级 Ch 02/05/06/07 为共享离线轨迹的 `--mode mock / --mode live` 实战流水线；优先交付 **Ch 10 Tool/SQLite、Ch 12 RAG、Ch 15 Memory** 三类高频业务 Agent 实验。
+- **v0.3.0（最小端到端闭环）**：提前交付 **Ch 19 CI 门禁、Ch 20 线上观测监控与 Capstone 基础版**，形成可独立落地交付的端到端实战课程。
+- **v1.0.0（全谱系完整版）**：补齐 **模块三（Ch 08–09）**、其余四类独立沙箱 Agent（**Ch 11 Coding、Ch 13 GUI、Ch 14 Voice、Ch 16 Multi-Agent**）、**模块五（Ch 17–18）** 与 **Ch 21（灰度熔断 / FinOps / 回流飞轮）**。
