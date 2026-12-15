@@ -86,7 +86,7 @@
   2. **受控合成数据扩增**：用“用户画像 × 意图 × 难度 × 噪声”维度矩阵扩充边界与长尾样例，防分布塌缩。
   3. **防过拟合三层切分与版本治理**：Dev（调优集）/ Val（Judge 校准集）/ Holdout（发版盲测集）与 JSONL Schema 规范。
 - **建议配图**：真实日志 → Open/Axial Coding → 失败帕累托图 → Golden Dataset 切分流程图。
-- **Cookbook 实验（`05_error_analysis_clustering.py`）**：对 50 条失败轨迹聚合统计失败模式、去重校验并分层切分 `dev/val/holdout.jsonl`。
+- **Cookbook 实验（`05_error_analysis_clustering.py`）**：对 50 条原始轨迹（43 条失败样本 + 7 条正常对照样本，以故障排查为主，不可直接估算线上总体通过率）去重校验、聚合失败模式并全局按任务族切分 `dev/val/holdout.jsonl`。
 - **模板与文献**：`templates/golden_dataset_schema.json` ｜ Hamel Husain *Your AI Product Needs Evals*、Shankar et al. (`2404.12272`)。
 
 ---
@@ -358,7 +358,7 @@
 
 - **项目标的**：承接 Ch 01–07 业务语境、在 Ch 10 / 12 / 15 持续演进的 **“SQLite 工具 + 售后政策 RAG + 用户长期记忆”电商售后订单助理 Agent**（支持 `--mode mock` 离线秒跑与 `--mode live` 接任意模型）。
 - **5 步闭环通关任务**：
-  1. **Analyze（Ch 05）**：对 **50 条**初始故障轨迹做 Open/Axial Coding 与按任务族分组防泄漏切分，产出 `golden_dataset_v1.jsonl`；
+  1. **Analyze（Ch 05）**：对 **50 条**初始轨迹（43 FAIL + 7 PASS）做 Open/Axial Coding 与全局按任务族分组防泄漏切分，产出可评分的 `dev/val/holdout.jsonl`；
   2. **Measure & Optimize（Ch 03, 06, 07, 10, 12, 15）**：搭建混合评分器（DB 终态 + RAG 忠实度 + 记忆冲突更新 + 经 Wilson CI 校准的原子 Rubric Judge），计算无偏 `pass^3`、切片回归矩阵，并完成一次可验证的单变量优化；
   3. **Select & Harden（Ch 09, 17）**：对比 3 个模型配置输出帕累托选型与非劣效报告，并跑通间接注入红队测试；
   4. **Gate（Ch 19）**：故意破坏一处 System Prompt 约束，验证 CI 回归门禁（全局 + 切片告警）自动阻断 PR；

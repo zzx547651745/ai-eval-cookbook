@@ -38,6 +38,23 @@ RELEASES: list[ReleaseMetrics] = [
 ]
 
 
+@dataclass
+class ControlledArm:
+    """相同流量分布下的单变量受控对照实验组（用于拆解共线性混杂因素）。"""
+    arm_name: str
+    avg_reply_chars: int
+    p95_latency_sec: float
+    handoff_rate: float
+
+
+CONTROLLED_AB_ARMS: list[ControlledArm] = [
+    ControlledArm("Control (基线短回复 + 低延迟)", 200, 1.5, 18.2),
+    ControlledArm("Arm A (仅拉长字数，固定延迟 1.5s)", 560, 1.5, 22.9),
+    ControlledArm("Arm B (仅增加延迟，固定字数 200字)", 200, 4.5, 26.8),
+    ControlledArm("Arm C (长回复 + 高延迟叠加)", 560, 4.5, 30.4),
+]
+
+
 def pearson_r(xs: list[float], ys: list[float]) -> float:
     n = len(xs)
     mx, my = sum(xs) / n, sum(ys) / n
@@ -67,19 +84,32 @@ def main() -> None:
         ("L2 中途取消率",     [m.cancel_rate for m in RELEASES]),
     ]
 
-    print("\n[各指标与 L3 线上转人工率（越低越好）的 Pearson 相关系数 r]")
+    print("\n[各指标与 L3 线上转人工率（越低越好）的观测相关系数 r（模拟教学数据，存在多重共线性）]")
     print("-" * 80)
     for label, vals in candidates:
         r = pearson_r(vals, handoff)
-        tag = "⚠ 高度正相关（拉高转人工的危险伴随因子！）" if r > 0.90 else "相关"
+        tag = "⚠ 强共变（待受控实验拆解，不可直接断定为单一因果）" if r > 0.90 else "相关"
         print(f"  {label:<18} vs L3 转人工率 : r = {r:+.4f}   {tag}")
 
     r_rel = pearson_r([m.offline_relevance for m in RELEASES], handoff)
     print("-" * 80)
-    print("归因诊断结论：")
-    print(f"  1. 离线相关性看似从 82% 涨到 95%，但它与转人工率呈现 r = {r_rel:+.4f} 的强正相关！")
-    print("  2. 真凶在于未设“字数 + 延迟”护栏：为迎合裁判冗长偏好，回复膨胀 3.3 倍、P95 飙至 4.8s。")
-    print("  3. 修复动作：校准离线裁判消除冗长偏差 + 上线 A/B 强制绑定 P95 <= 2.5s 与字数护栏。")
+    print("观测阶段结论（待检验假设，非因果定论）：")
+    print(f"  1. 离线相关性看似从 82% 涨到 95%，但与转人工率呈现 r = {r_rel:+.4f} 的强正相关。")
+    print("  2. 由于 5 个版本中相关性、字数与 P95 延迟同步上升（多重共线性），仅凭相关系数无法判断谁是主因。")
+    print("  3. 提出可检验假设：H1=回复过长推高转人工率；H2=P95 延迟过高推高转人工率。")
+
+    print("\n[受控单变量对照实验（相同流量组合下分别改变字数与延迟）]")
+    print("-" * 80)
+    ctrl = CONTROLLED_AB_ARMS[0]
+    for arm in CONTROLLED_AB_ARMS:
+        delta = arm.handoff_rate - ctrl.handoff_rate
+        print(
+            f"  {arm.arm_name:<34} | 字数={arm.avg_reply_chars:>3d} | "
+            f"P95={arm.p95_latency_sec:>3.1f}s | 转人工={arm.handoff_rate:>4.1f}% ({delta:+.1f}pp)"
+        )
+    print("-" * 80)
+    print("受控验证结论：仅在固定其他变量做单因素对照后，才可确认延迟 (+8.6pp) 与冗长 (+4.7pp) 各自贡献，")
+    print("进而据此设置裁判反冗长校准与线上 P95/字数双护栏。")
 
 
 if __name__ == "__main__":

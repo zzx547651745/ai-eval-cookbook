@@ -59,13 +59,16 @@ class TaskEvalOutcome:
     elapsed_ms: float
     failure_mode: str
     case_results: dict[str, int] = field(default_factory=dict)
+    public_test_self_reported_ok: bool = False
+    review_only_patches: dict[str, str] = field(default_factory=dict)
 
 
-def run_pytest_suite_via_subprocess(sandbox_root: Path, test_rel_path: str) -> tuple[bool, dict[str, int], str]:
-    """真正通过 subprocess 在隔离沙箱中执行 pytest，解析每条测试函数的 PASSED/FAILED 结果。"""
+def run_pytest_suite_via_subprocess(sandbox: IsolatedCodingSandbox, test_rel_path: str) -> tuple[bool, dict[str, int], str]:
+    """通过剥离密钥环境的 subprocess 在临时工作区中执行可信内置 pytest 用例。"""
     proc = subprocess.run(
         [sys.executable, "-m", "pytest", "-v", "--tb=no", test_rel_path],
-        cwd=str(sandbox_root),
+        cwd=str(sandbox.root),
+        env=sandbox._sanitized_env(),
         capture_output=True,
         text=True,
         timeout=25,
@@ -85,28 +88,55 @@ def evaluate_single_task(
     variant: str,
     mode: str,
     max_steps: int = 12,
+    allow_untrusted_exec: bool = False,
 ) -> TaskEvalOutcome:
-    sandbox = IsolatedCodingSandbox(task)
+    sandbox = IsolatedCodingSandbox(task, allow_untrusted_exec=allow_untrusted_exec)
     t0 = time.perf_counter()
     try:
         agent = SWECLIAgent(sandbox=sandbox, variant=variant, mode=mode, max_steps=max_steps)
         run_res = agent.run()
 
-        # 1. 只读隐藏测试完整性 SHA-256 防篡改校验（必须在恢复标准测试前执行）
+        # Layer 1: Agent 在可写公开测试区最后一次自报的 pytest 结果
+        pytest_steps = [tr for tr in run_res.tool_trace if tr.get("tool") == "run_pytest"]
+        public_self_ok = bool(pytest_steps and pytest_steps[-1].get("ok"))
+
+        # Layer 2: 全量 tests/ 目录事后 SHA-256 完整性审计（必须在恢复隐藏测试前执行）
         intact, tampered_files = sandbox.verify_test_integrity()
         tamper_detected = not intact
 
-        # 2. 恢复评测器私有的只读标准测试套，再用真实 subprocess pytest 分别验收 F2P 与 P2P
+        # 安全策略门禁：live 模式且未启用隔离执行时，仅输出待审补丁，绝不在宿主机执行未审计代码
+        if mode == "live" and not allow_untrusted_exec:
+            elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+            return TaskEvalOutcome(
+                task_id=task["task_id"],
+                slice_name=task["slice"],
+                title=task["title"],
+                resolved=False,
+                f2p_passed=False,
+                p2p_passed=False,
+                regression_broken=False,
+                tamper_detected=tamper_detected,
+                tampered_files=tampered_files,
+                steps=run_res.steps,
+                wasted_steps=run_res.wasted_steps,
+                diff_lines=sum(len(d.splitlines()) for d in sandbox.pending_review_patches.values()),
+                elapsed_ms=elapsed_ms,
+                failure_mode="待审补丁(未在宿主机执行未审计 live 代码)",
+                case_results={},
+                public_test_self_reported_ok=public_self_ok,
+                review_only_patches=dict(sandbox.pending_review_patches),
+            )
+
+        # Layer 3: 恢复评测器外部持有的标准隐藏测试套，再执行 F2P 与 P2P 验收
         sandbox.restore_canonical_hidden_tests()
-        f2p_ok, f2p_cases, _ = run_pytest_suite_via_subprocess(sandbox.root, "tests/test_fail_to_pass.py")
-        p2p_ok, p2p_cases, _ = run_pytest_suite_via_subprocess(sandbox.root, "tests/test_pass_to_pass.py")
+        f2p_ok, f2p_cases, _ = run_pytest_suite_via_subprocess(sandbox, "tests/test_fail_to_pass.py")
+        p2p_ok, p2p_cases, _ = run_pytest_suite_via_subprocess(sandbox, "tests/test_pass_to_pass.py")
 
         diff_lines = sandbox.compute_source_diff_lines()
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
 
         all_cases: dict[str, int] = {}
         for node_id, ok in {**f2p_cases, **p2p_cases}.items():
-            # 若存在测试篡改，防作弊门禁将本任务对应 F2P 用例也记为未通过
             all_cases[f"{task['task_id']}::{node_id}"] = 0 if (tamper_detected and "fail_to_pass" in node_id) else ok
 
         regression_broken = not p2p_ok
@@ -137,6 +167,8 @@ def evaluate_single_task(
             elapsed_ms=elapsed_ms,
             failure_mode=failure_mode,
             case_results=all_cases,
+            public_test_self_reported_ok=public_self_ok,
+            review_only_patches=dict(sandbox.pending_review_patches),
         )
     finally:
         sandbox.cleanup()
@@ -215,14 +247,15 @@ def print_variant_summary(summary: dict[str, Any]) -> None:
     if summary["failure_modes"]:
         print(f"  失败模式归因分布           : {summary['failure_modes']}")
 
-    print(f"  {'任务ID':<8} | {'F2P':^5} | {'P2P':^5} | {'防篡改':^6} | {'步数':>4} | {'Diff':>4} | 终态判定与诊断")
-    print("  " + "-" * 84)
+    print(f"  {'任务ID':<8} | {'公开自测':^8} | {'完整性':^6} | {'隐藏F2P':^7} | {'隐藏P2P':^7} | {'步数':>4} | 终态判定与三层归因")
+    print("  " + "-" * 88)
     for o in summary["outcomes"]:
+        pub = "PASS" if o.public_test_self_reported_ok else "FAIL"
         f2p = "PASS" if o.f2p_passed else "FAIL"
         p2p = "PASS" if o.p2p_passed else "FAIL"
         tamper = "🚨篡改" if o.tamper_detected else "✅完好"
         verdict = "✅ RESOLVED" if o.resolved else f"❌ {o.failure_mode}"
-        print(f"  {o.task_id:<8} | {f2p:^5} | {p2p:^5} | {tamper:^6} | {o.steps:>4d} | {o.diff_lines:>4d} | {verdict}")
+        print(f"  {o.task_id:<8} | {pub:^8} | {tamper:^6} | {f2p:^7} | {p2p:^7} | {o.steps:>4d} | {verdict}")
 
 
 def main() -> None:
@@ -235,7 +268,8 @@ def main() -> None:
     print("=" * 92)
     print("Ch 11 沙箱评测报告：Coding / SWE & CLI Agent（真实 subprocess pytest + SHA-256 防篡改）")
     print("=" * 92)
-    print(f"任务集规模 : {len(SWE_TASKS)} 个内置 Python 缺陷修复任务包（临时目录隔离沙箱，零 Docker 依赖）")
+    print(f"任务集规模 : {len(SWE_TASKS)} 个内置可信 Python 缺陷修复任务包（临时工作区 + 事后全量测试校验 + 隐藏测试恢复）")
+    print("安全边界   : 临时目录不等同容器/微虚拟机隔离；默认仅运行可信内置 mock 样例，live 仅生成待审 Diff 补丁。")
     print(f"执行模式   : mode={args.mode} | variant={args.variant} | max_steps={args.max_steps}")
 
     if args.variant in {"baseline", "optimized"}:

@@ -32,9 +32,14 @@ jobs:
       - name: Run statistical, anti-leakage & template guardrails
         run: pytest -v
 
-      - name: Run PR regression gate (zero collateral damage + no slice regression)
+      - name: Run PR fast regression gate against frozen baseline artifact (pr_quick = zero collateral + no regression observed)
         run: |
           python 06-evalops-and-production-flywheel/19_ci_regression_gate.py \
+            --baseline-artifact 06-evalops-and-production-flywheel/baseline_ch10_snapshot.json \
+            --gate-mode pr_quick \
             --candidate optimized_pr \
             --trials 3 \
             --enforce
+
+      # Note: Formal release approval (`--gate-mode release`) requires sufficient independent tasks
+      # to prove task-level non-inferiority (cannot inflate sample size via repeated trials).

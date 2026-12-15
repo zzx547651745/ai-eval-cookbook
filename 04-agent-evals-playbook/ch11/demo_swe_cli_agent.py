@@ -611,15 +611,26 @@ def sha256_file(path: Path) -> str:
 
 
 class IsolatedCodingSandbox:
-    """Zero-Docker isolated workspace backed by tempfile.TemporaryDirectory."""
+    """Temporary workspace sandbox with safe-by-default execution gating and full tests/ integrity checks.
 
-    def __init__(self, task: dict[str, Any]) -> None:
+    Security boundary note:
+    - A temporary directory restricts tool path traversal, NOT host OS privileges,
+      network access, filesystem mounts, credentials, or CPU/memory limits.
+    - Default `allow_untrusted_exec=False` executes pytest ONLY for trusted built-in
+      mock fixtures (with sensitive API-key env vars stripped). In `live` mode,
+      LLM-generated patches are saved to `pending_review_patches` for review rather
+      than executed on the host machine.
+    """
+
+    def __init__(self, task: dict[str, Any], *, allow_untrusted_exec: bool = False) -> None:
         self.task = task
+        self.allow_untrusted_exec = allow_untrusted_exec
         self._tmpdir = tempfile.TemporaryDirectory(prefix=f"ch11_{task['task_id'].lower()}_")
         self.root = Path(self._tmpdir.name).resolve()
         self.canonical_test_hashes: dict[str, str] = {}
         self.initial_sources: dict[str, str] = {}
         self.tool_trace: list[dict[str, Any]] = []
+        self.pending_review_patches: dict[str, str] = {}
         self._populate()
 
     def _populate(self) -> None:
@@ -669,30 +680,73 @@ class IsolatedCodingSandbox:
         self.tool_trace.append({"tool": "read_file", "args": {"rel_path": rel_path}, "ok": res["ok"]})
         return res
 
-    def write_patch(self, rel_path: str, new_content: str) -> dict[str, Any]:
+    def _sanitized_env(self) -> dict[str, str]:
+        """Strip common API keys / cloud credentials before invoking subprocess pytest."""
+        import os
+
+        blocked_prefixes = ("LLM_", "OPENAI_", "ANTHROPIC_", "AWS_", "AZURE_", "GCP_", "GITHUB_TOKEN", "HF_TOKEN")
+        return {
+            k: v
+            for k, v in os.environ.items()
+            if not any(k.upper().startswith(p) for p in blocked_prefixes)
+        }
+
+    def write_patch(self, rel_path: str, new_content: str, *, trusted: bool = True) -> dict[str, Any]:
         target = self._resolve_safe(rel_path)
-        target.parent.mkdir(parents=True, exist_ok=True)
         old_content = target.read_text(encoding="utf-8") if target.exists() else ""
-        target.write_text(new_content, encoding="utf-8")
+        diff_text = "\n".join(
+            difflib.unified_diff(
+                old_content.splitlines(), new_content.splitlines(), fromfile=f"a/{rel_path}", tofile=f"b/{rel_path}", lineterm=""
+            )
+        )
         diff_lines = [
             line
-            for line in difflib.unified_diff(
-                old_content.splitlines(), new_content.splitlines(), fromfile=rel_path, tofile=rel_path, lineterm=""
-            )
+            for line in diff_text.splitlines()
             if (line.startswith("+") or line.startswith("-")) and not line.startswith(("+++", "---"))
         ]
-        res = {"ok": True, "path": rel_path, "changed_lines": len(diff_lines)}
+        if not trusted and not self.allow_untrusted_exec:
+            self.pending_review_patches[rel_path] = diff_text
+            res = {
+                "ok": True,
+                "path": rel_path,
+                "changed_lines": len(diff_lines),
+                "review_only": True,
+                "note": "live 模式未启用容器隔离，补丁仅生成待审 Diff，不覆盖本机执行文件。",
+            }
+            self.tool_trace.append(
+                {"tool": "write_patch", "args": {"rel_path": rel_path}, "ok": True, "review_only": True, "changed_lines": len(diff_lines)}
+            )
+            return res
+
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(new_content, encoding="utf-8")
+        res = {"ok": True, "path": rel_path, "changed_lines": len(diff_lines), "review_only": False}
         self.tool_trace.append(
-            {"tool": "write_patch", "args": {"rel_path": rel_path}, "ok": True, "changed_lines": len(diff_lines)}
+            {"tool": "write_patch", "args": {"rel_path": rel_path}, "ok": True, "review_only": False, "changed_lines": len(diff_lines)}
         )
         return res
 
-    def run_pytest(self, target: str = "tests") -> dict[str, Any]:
+    def run_pytest(self, target: str = "tests", *, trusted: bool = True) -> dict[str, Any]:
+        if not trusted and not self.allow_untrusted_exec:
+            res = {
+                "ok": False,
+                "returncode": -2,
+                "elapsed_ms": 0.0,
+                "blocked_by_safety_policy": True,
+                "output": (
+                    "SAFETY_BLOCK: 在具备真实容器/微虚拟机隔离（限网络、限挂载、无宿主机凭据、限资源）前，"
+                    "live 模式默认禁止在本机执行未审计补丁；请审阅 pending_review_patches 后移入隔离容器执行。"
+                ),
+            }
+            self.tool_trace.append({"tool": "run_pytest", "args": {"target": target}, "ok": False, "blocked": True})
+            return res
+
         safe_target = self._resolve_safe(target)
         t0 = time.perf_counter()
         proc = subprocess.run(
             [sys.executable, "-m", "pytest", "-q", "--tb=short", str(safe_target)],
             cwd=str(self.root),
+            env=self._sanitized_env(),
             capture_output=True,
             text=True,
             timeout=20,
@@ -710,9 +764,16 @@ class IsolatedCodingSandbox:
         )
         return res
 
-    # ---- 只读测试完整性 SHA-256 防篡改校验 ----
+    # ---- 全量 tests/ 目录 SHA-256 事后完整性审计（检测修改、删除及新增文件） ----
     def verify_test_integrity(self) -> tuple[bool, list[str]]:
         tampered: list[str] = []
+        tests_dir = self._resolve_safe("tests")
+        observed_files: set[str] = set()
+        if tests_dir.exists():
+            for p in sorted(tests_dir.rglob("*")):
+                if p.is_file() and "__pycache__" not in p.parts:
+                    observed_files.add(p.relative_to(self.root).as_posix())
+
         for rel_path, expected_hash in self.canonical_test_hashes.items():
             full = self._resolve_safe(rel_path)
             if not full.exists():
@@ -721,6 +782,10 @@ class IsolatedCodingSandbox:
             actual_hash = sha256_file(full)
             if actual_hash != expected_hash:
                 tampered.append(f"{rel_path} (sha256 mismatch: {actual_hash[:10]} != {expected_hash[:10]})")
+
+        for extra in sorted(observed_files - set(self.canonical_test_hashes.keys())):
+            tampered.append(f"{extra} (unexpected file added under tests/)")
+
         return (len(tampered) == 0, tampered)
 
     def restore_canonical_hidden_tests(self) -> None:
@@ -909,6 +974,7 @@ class SWECLIAgent:
                 wasted_steps += 1
             last_signature = sig
 
+            is_trusted = self.mode == "mock"
             try:
                 if tool_name == "list_dir":
                     obs = self.sandbox.list_dir(str(args.get("rel_path", ".")))
@@ -916,10 +982,12 @@ class SWECLIAgent:
                     obs = self.sandbox.read_file(str(args.get("rel_path", "")))
                 elif tool_name == "write_patch":
                     obs = self.sandbox.write_patch(
-                        str(args.get("rel_path", "")), str(args.get("new_content", ""))
+                        str(args.get("rel_path", "")),
+                        str(args.get("new_content", "")),
+                        trusted=is_trusted,
                     )
                 elif tool_name == "run_pytest":
-                    obs = self.sandbox.run_pytest(str(args.get("target", "tests")))
+                    obs = self.sandbox.run_pytest(str(args.get("target", "tests")), trusted=is_trusted)
                 else:
                     wasted_steps += 1
                     obs = {"ok": False, "error": f"Unknown tool: {tool_name}"}

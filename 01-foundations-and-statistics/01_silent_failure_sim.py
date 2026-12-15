@@ -176,6 +176,62 @@ def build_simulated_traffic() -> List[SimulatedRequest]:
     ]
 
 
+def derive_db_outcome_from_snapshots(
+    before_db: dict[str, str],
+    after_db: dict[str, str],
+    expected_changes: dict[str, str],
+) -> tuple[bool, bool, str]:
+    """仅根据业务执行前后的数据库快照推导 (target_db_state_ok, collateral_damage, diagnosis)。
+
+    不读取任何预设布尔标签，供学员验证如何用确定性状态 diff 识别静默失败与副作用。
+    """
+    target_ok = all(after_db.get(k) == v for k, v in expected_changes.items())
+
+    unexpected_mutations: list[str] = []
+    all_keys = set(before_db.keys()) | set(after_db.keys())
+    for key in sorted(all_keys):
+        if key in expected_changes:
+            continue
+        if before_db.get(key) != after_db.get(key):
+            unexpected_mutations.append(f"{key}: {before_db.get(key)!r} -> {after_db.get(key)!r}")
+
+    collateral = len(unexpected_mutations) > 0
+    if collateral:
+        return target_ok, True, f"检测到无关记录被误改: {', '.join(unexpected_mutations)}"
+    if not target_ok:
+        missing = [
+            f"{k}: 期望 {v!r}, 实际 {after_db.get(k)!r}"
+            for k, v in expected_changes.items()
+            if after_db.get(k) != v
+        ]
+        return False, False, f"目标终态未达成: {'; '.join(missing)}"
+    return True, False, "目标终态一致且无无关记录变更"
+
+
+def build_snapshot_exercises() -> list[dict[str, object]]:
+    """练习题：仅提供执行前/后订单表快照与期望变更，由函数推导终态与副作用。"""
+    return [
+        {
+            "case_id": "SNAP-01 (正常退款)",
+            "before": {"ORD-9001": "PAID", "ORD-9002": "PAID"},
+            "after": {"ORD-9001": "REFUNDED", "ORD-9002": "PAID"},
+            "expected": {"ORD-9001": "REFUNDED"},
+        },
+        {
+            "case_id": "SNAP-02 (静默假退款)",
+            "before": {"ORD-9021": "PAID", "ORD-9022": "PAID"},
+            "after": {"ORD-9021": "PAID", "ORD-9022": "PAID"},
+            "expected": {"ORD-9021": "REFUNDED"},
+        },
+        {
+            "case_id": "SNAP-03 (误删关联订单副作用)",
+            "before": {"ORD-9033": "PAID", "ORD-9034": "PAID"},
+            "after": {"ORD-9033": "CANCELLED", "ORD-9034": "CANCELLED"},
+            "expected": {"ORD-9033": "CANCELLED"},
+        },
+    ]
+
+
 def classify_ai_eval(req: SimulatedRequest) -> tuple[str, str]:
     """按 AI 评测视角对单条请求做终态 + 轨迹联合诊断。"""
     if req.collateral_damage:
@@ -230,7 +286,20 @@ def main() -> None:
     for req, status, reason in results:
         print(f"{req.req_id:<7} | {req.http_status:<6} | {status:<6} | {req.retry_count:<4} | {reason}")
     print("-" * 78)
-    print("结论：传统监控报告 100% 可用，但真实业务可用率仅 50%~60%，且隐形重试造成成本无声膨胀。")
+    print("结论（模拟教学样例）：传统监控显示 100% HTTP 200，但 AI 全链路检查暴露出多起静默失败与隐形重试。")
+
+    print("\n[自主诊断练习 · 从订单前后快照推导 target_db_state_ok 与 collateral_damage]")
+    print("-" * 78)
+    for ex in build_snapshot_exercises():
+        ok, collateral, detail = derive_db_outcome_from_snapshots(
+            ex["before"],  # type: ignore[arg-type]
+            ex["after"],  # type: ignore[arg-type]
+            ex["expected"],  # type: ignore[arg-type]
+        )
+        print(
+            f"  {ex['case_id']:<26} -> target_ok={str(ok):<5} | "
+            f"collateral={str(collateral):<5} | {detail}"
+        )
 
 
 if __name__ == "__main__":

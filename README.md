@@ -60,9 +60,10 @@ ai-eval-cookbook/
 │   ├── 04-safety-guardrails-and-cost/     # 安全对抗、护栏与成本路由（6 篇）
 │   ├── 05-industry-guides-and-standards/  # 工程指南与开放标准（8 篇）
 │   └── 06-frontier-labs-and-ai-leaders/   # 大模型厂商、AI 大佬与大厂实践（8 篇）
-├── common/                                # 统一极简工具库（Mock/Live 客户端 + 统计/切片回归检验）
-│   ├── llm_client.py                      # 零费用 Mock / 任意 OpenAI-Compatible 模型客户端
-│   └── stats.py                           # Wilson 95% CI、方向性配对与非劣效检验、无偏 pass^k、切片回归
+├── common/                                # 统一极简工具库（Mock/Live 客户端 + 统计 + 统一 PII 脱敏审计）
+│   ├── llm_client.py                      # 零费用 Mock / OpenAI-Compatible 客户端（自动加载 .env，分离 mock 上下文）
+│   ├── pii.py                             # 统一 PII 识别、递归脱敏与残余复检（手机/邮箱/身份证/银行卡/密钥）
+│   └── stats.py                           # Wilson 95% CI、方向性配对/聚类/非劣效检验、无偏 pass^k、切片回归
 ├── data/                                  # 贯穿主线的共享电商售后离线轨迹与金标集（Ch 02/05/06/07 共用）
 │   ├── support_traces.jsonl               # 50 条未预分类原始生产轨迹（含 2 条重复日志验证去重）
 │   └── golden_support_v1.jsonl            # 60 条带真实轨迹与人工金标的评测/校准样本集
@@ -118,27 +119,39 @@ ai-eval-cookbook/
 
 ---
 
-## 快速体验（零 API 费用运行统计与双模式底座）
+## 快速体验（安装、环境自检与零费用离线首跑）
+
+> **版本口径说明**：课程内容版本为 **v1.1.0（质量与可信度修订版）**；本地 Python 工具包（`pyproject.toml`）版本为 **v0.1.0**（两者分别追踪教材演进与代码包版本）。
 
 ```bash
-# 1. 克隆仓库并安装基础依赖（或直接使用标准库体验 stats 模块）
-python -m common.stats
+# 1. 克隆仓库并安装依赖（包含测试工具 pytest / pyyaml / python-dotenv / openai）
+pip install -e ".[dev]"
 
-# 2. 如需接入真实模型（OpenAI / DeepSeek / Qwen / Claude / Gemini / Ollama）
+# 2. 离线环境自检（运行全量统计学、防泄漏、反例、故障注入与跨章集成护栏测试）
+pytest -q
+
+# 3. 零 API 费用离线首跑（纯标准库统计 + Ch 05→06→07 串联 + 毕业闭环）
+python -m common.stats
+python 02-datasets-and-graders/05_error_analysis_clustering.py --mode mock
+python capstone-closed-loop/run_capstone_flywheel.py --enforce
+
+# 4. 可选：接入真实模型（OpenAI / DeepSeek / Qwen / Claude / Gemini / Ollama）
 cp .env.example .env
-# 填写 LLM_BASE_URL、LLM_API_KEY、LLM_MODEL 后运行各章节脚本的 --mode live
+# 在仓库根目录 .env 中填写 LLM_BASE_URL、LLM_API_KEY、LLM_MODEL；
+# common/llm_client.py 会自动加载 .env，无需手工 export，随后可运行各章节脚本的 --mode live
 ```
 
 ---
 
 ## 开源演进路线图（Roadmap）
 
-采用 **“夯实统计与数据底座 → 纵深打通电商售后闭环 → 横向补齐全谱系 Agent 与生产治理”** 的交付节奏：
+采用 **“夯实统计与数据底座 → 纵深打通电商售后闭环 → 横向补齐全谱系 Agent 与生产治理 → 全面可信度审核修订”** 的交付节奏：
 
 - [x] **v0.1.0**：完成 6 模块 21 章总大纲与逐章细纲、60 篇中文文献译注库（全核实直链）、`common/` 统计与双模式底座、`templates/` 核心模板及 **Ch 01–07 完整教材与可执行实验**。
 - [x] **v0.1.5**：修复统计学方向检验、无偏 `pass^k`、分组防泄漏切分、YAML Rubric 单一事实源与 Judge CI / Rogan-Gladen 校正，新增切片回归分析、非劣效检验与 `pytest` 护栏测试。
 - [x] **v0.2.0**：构建共享电商售后主线数据集（`data/support_traces.jsonl` + `data/golden_support_v1.jsonl`），打通 Ch 02 / 05 / 06 / 07 真实端到端数据与裁判校准流水线，并交付主线三核心 Agent（**Ch 10 Tool/SQLite、Ch 12 RAG、Ch 15 Memory**）。
 - [x] **v0.3.0**：交付 **Ch 19 (CI 门禁)、Ch 20 (OTel 线上观测)、Ch 21 (语义熔断 / FinOps / 回流飞轮) 与 `capstone-closed-loop/` 一键通关端到端闭环**。
-- [x] **v1.0.0（当前）**：全书 **6 大模块、21 章完整教材 + 全部 7 类独立可测 Agent 沙箱（含 Ch 11 Coding / Ch 13 GUI / Ch 14 Voice / Ch 16 Multi-Agent）+ 模块三基座帕累托选型（Ch 08–09）+ 模块五安全红队与反作弊审计（Ch 17–18）+ 16 份工程模板 + 全量 `pytest` 护栏测试** 全部交付完毕！
+- [x] **v1.0.0**：全书 **6 大模块、21 章完整教材 + 全部 7 类独立可测 Agent 沙箱 + 模块三基座帕累托选型（Ch 08–09）+ 模块五安全红队与反作弊审计（Ch 17–18）+ 16 份工程模板** 交付完毕。
+- [x] **v1.1.0（当前 · 质量与可信度修订版）**：依据 [《全课程审核报告》](./docs/COURSE_AUDIT_2026-12-15.md) 全面修复 P0/P1 工程与统计缺陷——统一 `common/pii.py` 全字段脱敏复检、自动 `.env` 加载与 SDK 参数隔离、Ch 05→06→07 三阶段真实打通、Ch 07 严格分集隔离校准、Ch 09/Capstone 结论门控、Ch 10 任务级聚类推断、Ch 11 未审计代码执行门禁、Ch 16 零金标泄漏重写、Ch 19 冻结基线+按 ID 对齐门禁，以及反例/防泄漏/故障注入自动化测试套件。
 
 欢迎通过 Issue / PR 参与共建，详见 [CONTRIBUTING.md](./CONTRIBUTING.md)。

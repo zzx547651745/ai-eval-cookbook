@@ -32,6 +32,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
+from common.llm_client import load_repo_dotenv
 from common.stats import classify_paired_comparison
 
 
@@ -224,21 +225,21 @@ def compute_effective_context_length(
 # 4. 换更便宜模型时的配对非劣效检验（N=200，调用 common/stats.py）
 # ---------------------------------------------------------------------------
 def build_paired_eval_vectors() -> tuple[list[int], list[int], list[int]]:
-    """Construct N=200 paired binary outcomes matching Flagship(93.0%), Balanced(92.0%), Fast-Mini(86.0%)."""
-    # 高相关性配对结果（同一批 200 条电商售后题）：
-    # - 170 题三者全对
-    # - 14 题 Flagship & Balanced 对、Fast-Mini 错（复杂政策多单边界）
-    # - 2 题仅 Flagship 对（极难长尾规则）
-    # - 2 题仅 Fast-Mini 对（简短格式偶发波动）
-    # - 12 题三者全错
+    """Construct N=300 paired binary outcomes matching Flagship(93.0%), Balanced(92.0%), Fast-Mini(86.0%)."""
+    # 高相关性配对结果（同一批 300 条电商售后题）：
+    # - 255 题三者全对
+    # - 21 题 Flagship & Balanced 对、Fast-Mini 错（复杂政策多单边界）
+    # - 3 题仅 Flagship 对（极难长尾规则）
+    # - 3 题仅 Fast-Mini 对（简短格式偶发波动）
+    # - 18 题三者全错
     # 校验总数与通过率：
-    #   Flagship-Max : 170 + 14 + 2 = 186 / 200 (93.0%)
-    #   Balanced-Pro : 170 + 14     = 184 / 200 (92.0%)
-    #   Fast-Mini    : 170 + 2      = 172 / 200 (86.0%)
-    flagship = [1] * 170 + [1] * 14 + [1] * 2 + [0] * 2 + [0] * 12
-    balanced = [1] * 170 + [1] * 14 + [0] * 2 + [0] * 2 + [0] * 12
-    fast_mini = [1] * 170 + [0] * 14 + [0] * 2 + [1] * 2 + [0] * 12
-    assert len(flagship) == len(balanced) == len(fast_mini) == 200
+    #   Flagship-Max : 255 + 21 + 3 = 279 / 300 (93.0%)
+    #   Balanced-Pro : 255 + 21     = 276 / 300 (92.0%)
+    #   Fast-Mini    : 255 + 3      = 258 / 300 (86.0%)
+    flagship = [1] * 255 + [1] * 21 + [1] * 3 + [0] * 3 + [0] * 18
+    balanced = [1] * 255 + [1] * 21 + [0] * 3 + [0] * 3 + [0] * 18
+    fast_mini = [1] * 255 + [0] * 21 + [0] * 3 + [1] * 3 + [0] * 18
+    assert len(flagship) == len(balanced) == len(fast_mini) == 300
     return flagship, balanced, fast_mini
 
 
@@ -255,6 +256,7 @@ def _percentile(values: list[float], pct: float) -> float:
 
 def probe_live_latency(runs: int = 3) -> dict[str, float | str]:
     """Stream real requests to configured OpenAI-Compatible endpoint to measure TTFT, TPOT, and E2E P95."""
+    load_repo_dotenv()
     api_key = os.getenv("LLM_API_KEY", "")
     base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1")
     model = os.getenv("LLM_MODEL", "")
@@ -273,11 +275,13 @@ def probe_live_latency(runs: int = 3) -> dict[str, float | str]:
     e2es: list[float] = []
     tpots: list[float] = []
     out_tokens_list: list[int] = []
+    token_source = "estimated_chars_div2"
 
     for _ in range(max(1, runs)):
         t0 = time.perf_counter()
         first_token_t: float | None = None
         chunks: list[str] = []
+        actual_completion_tokens: int | None = None
         stream = client.chat.completions.create(
             model=model,
             messages=[{"role": "user", "content": prompt}],
@@ -286,6 +290,8 @@ def probe_live_latency(runs: int = 3) -> dict[str, float | str]:
             stream=True,
         )
         for chunk in stream:
+            if getattr(chunk, "usage", None) and getattr(chunk.usage, "completion_tokens", None):
+                actual_completion_tokens = int(chunk.usage.completion_tokens)
             delta = chunk.choices[0].delta.content if chunk.choices else None
             if delta:
                 if first_token_t is None:
@@ -294,7 +300,11 @@ def probe_live_latency(runs: int = 3) -> dict[str, float | str]:
         t_end = time.perf_counter()
 
         text = "".join(chunks)
-        est_tokens = max(1, len(text) // 2)
+        if actual_completion_tokens is not None:
+            est_tokens = max(1, actual_completion_tokens)
+            token_source = "provider_usage"
+        else:
+            est_tokens = max(1, len(text) // 2)
         ttft_ms = ((first_token_t or t_end) - t0) * 1000.0
         e2e_ms = (t_end - t0) * 1000.0
         decode_ms = max(1.0, e2e_ms - ttft_ms)
@@ -317,6 +327,57 @@ def probe_live_latency(runs: int = 3) -> dict[str, float | str]:
         "avg_tpot_ms": avg_tpot,
         "throughput_tps": throughput,
         "avg_out_tokens": sum(out_tokens_list) / len(out_tokens_list),
+        "token_source": token_source,
+    }
+
+
+def decide_model_switch(
+    ni_balanced: dict[str, object],
+    ni_mini: dict[str, object],
+    *,
+    margin: float,
+    cost_save_bal: float,
+    lat_save_bal: float,
+) -> dict[str, object]:
+    """统一由非劣效统计结果生成最终切换建议、状态码与文案，严禁与检验结论自相矛盾。"""
+    bal_ok = bool(ni_balanced["non_inferior"])
+    bal_status = str(ni_balanced.get("non_inferior_status", "FAIL"))
+    mini_ok = bool(ni_mini["non_inferior"])
+    mini_status = str(ni_mini.get("non_inferior_status", "FAIL"))
+
+    if bal_ok:
+        decision = "APPROVE_BALANCED_CANARY"
+        exit_code = 0
+        lines = [
+            f"  ✅ 批准灰度切换 Balanced-Pro（通过 Δ=-{margin:.1%} 非劣效检验；模拟口径降本 {cost_save_bal:.1%}、P95 降 {lat_save_bal:.1%}）",
+            (
+                "  ✅ Fast-Mini 亦通过非劣效检验，可纳入低风险切片灰度分流"
+                if mini_ok
+                else "  • 简单高频路由（查询/标准FAQ）: Fast-Mini 未通过全量非劣效检验，仅建议在低风险切片做级联分流验证"
+            ),
+            "  • 超长文档多跳（32K–64K 疑难）: 维持 Flagship-Max 级联兜底（模拟有效长度 64K vs Balanced-Pro 32K）",
+        ]
+    elif bal_status == "INSUFFICIENT_SAMPLE" or mini_status == "INSUFFICIENT_SAMPLE":
+        decision = "HOLD_INSUFFICIENT_SAMPLE"
+        exit_code = 1
+        lines = [
+            f"  ⚠️ 暂缓切换（样本量不足或配对差值区间退化，无法在 Δ=-{margin:.1%} 下批准全量换模）",
+            "  • 建议动作：先在目标业务同一模型版本与负载下扩充配对评测样本量，再重跑非劣效检验。",
+        ]
+    else:
+        decision = "REJECT_KEEP_FLAGSHIP"
+        exit_code = 1
+        lines = [
+            f"  ❌ 拒绝全量切换（Balanced-Pro 与 Fast-Mini 均未通过 Δ=-{margin:.1%} 非劣效检验）",
+            "  • 维持现状：主力流量继续由 Flagship-Max 承接，禁止在当前容忍度下全量切流。",
+            "  • 下一步建议：若仍需降本，请先针对失败切片优化提示词/工具约束，或改为分层路由并对单个低风险切片单独做非劣效验证。",
+        ]
+
+    return {
+        "decision": decision,
+        "approved_for_full_switch": bal_ok,
+        "exit_code": exit_code,
+        "lines": lines,
     }
 
 
@@ -330,48 +391,55 @@ def main() -> None:
         default=0.03,
         help="降本切模非劣效容忍界限（默认 0.03，即允许最多降 3.0 个百分点）",
     )
+    parser.add_argument(
+        "--enforce",
+        action="store_true",
+        help="门禁模式：若无候选模型通过非劣效检验则返回非零退出码 1",
+    )
     args = parser.parse_args()
 
     print("=" * 98)
     print("Ch 09 基础模型多维选型报告（Quality–Cost–Latency 帕累托前沿 + 长上下文衰减 + 非劣效检验）")
     print("=" * 98)
-    print(f"运行模式 : mode={args.mode} | 任务背景：电商售后订单助理（均值输入 1800 tok）")
+    print(f"运行模式 : mode={args.mode} | 任务背景：电商售后订单助理（均值输入 1800 tok，模拟基准情景）")
 
     if args.mode == "live":
-        print("\n[Live 流式推理性能实测探针]")
+        print("\n[Live 流式推理性能实测探针（仅实测当前端点的延迟/吞吐，不与下方模拟质量表直接混算推荐）]")
         print("-" * 98)
         live_stats = probe_live_latency(runs=args.runs)
         print(f"  实测端点 : {live_stats['base_url']} | 模型: {live_stats['model']} | 次数: {int(live_stats['runs'])}")
         print(
-            f"  TTFT P50 : {live_stats['ttft_p50_ms']:.1f} ms  |  TTFT P95: {live_stats['ttft_p95_ms']:.1f} ms  |  "
-            f"E2E P95: {live_stats['e2e_p95_ms']:.1f} ms"
+            f"  TTFT P50[实测] : {live_stats['ttft_p50_ms']:.1f} ms  |  TTFT P95[实测]: {live_stats['ttft_p95_ms']:.1f} ms  |  "
+            f"E2E P95[实测]: {live_stats['e2e_p95_ms']:.1f} ms"
         )
+        tok_tag = "实测" if live_stats["token_source"] == "provider_usage" else "按字符估算"
         print(
-            f"  平均 TPOT: {live_stats['avg_tpot_ms']:.2f} ms/tok  |  "
-            f"估算输出吞吐: {live_stats['throughput_tps']:.1f} tok/s  |  "
-            f"平均输出估算: {live_stats['avg_out_tokens']:.0f} tok"
+            f"  平均 TPOT[{tok_tag}]: {live_stats['avg_tpot_ms']:.2f} ms/tok  |  "
+            f"吞吐[{tok_tag}]: {live_stats['throughput_tps']:.1f} tok/s  |  "
+            f"输出 Token[{tok_tag}]: {live_stats['avg_out_tokens']:.0f} tok"
         )
+        print("  ⚠️ 严谨提示：仅当质量评测与延迟压测在同一模型版本、同一任务集及相同并发负载下实测，才可合并做最终选型。")
 
     # 1. 帕累托前沿分析
     dominators = analyze_pareto(MOCK_CANDIDATES)
     pareto_set = [c for c in MOCK_CANDIDATES if not dominators[c.name]]
     dominated_set = [c for c in MOCK_CANDIDATES if dominators[c.name]]
 
-    print("\n[1. 六模型四维对照与 Cost per Successful Task（破除单价幻觉）]")
-    print("  公式: Cost/Success = [单次成本 × (1 + 重试率)] / 业务通过率")
+    print("\n[1. 六模型四维对照与 Cost per Successful Task（数据来源标注：模拟教学基线 + 公式估算）]")
+    print("  公式: Cost/Success[估算] = [单次成本 × (1 + 重试率)] / 业务通过率")
     print(
-        "  模型名称           | 通过率 | 重试率 | TTFT(ms) | E2E P95 | 单价(In/Out $/1M) | "
-        "每千次成功成本 | 帕累托判定"
+        "  模型名称           | 通过率[模拟] | 重试[模拟] | TTFT[模拟] | E2E[模拟] | 单价[配置]        | "
+        "千次成功[估算] | 帕累托判定"
     )
-    print("  " + "-" * 94)
+    print("  " + "-" * 102)
     for c in MOCK_CANDIDATES:
         doms = dominators[c.name]
         status = "★ 帕累托最优" if not doms else f"✗ 被支配 (<- {', '.join(doms)})"
         price_str = f"${c.input_price_per_1m:.2f}/${c.output_price_per_1m:<5.2f}"
         cost_str = f"${c.cost_per_1k_success_usd:.2f}"
         print(
-            f"  {c.name:<18s} | {c.pass_rate:5.1%} | {c.retry_rate:5.1%} | {c.ttft_ms:8.0f} | "
-            f"{c.e2e_p95_ms:5.0f}ms | {price_str:<17s} | {cost_str:>12s} | {status}"
+            f"  {c.name:<18s} | {c.pass_rate:10.1%} | {c.retry_rate:9.1%} | {c.ttft_ms:8.0f}ms | "
+            f"{c.e2e_p95_ms:7.0f}ms | {price_str:<17s} | {cost_str:>14s} | {status}"
         )
 
     cheap = next(c for c in MOCK_CANDIDATES if c.name == "UltraCheap-Nano")
@@ -428,7 +496,7 @@ def main() -> None:
     cost_save_bal = 1.0 - balanced_m.cost_per_successful_task / flagship_m.cost_per_successful_task
     lat_save_bal = 1.0 - balanced_m.e2e_p95_ms / flagship_m.e2e_p95_ms
 
-    print(f"\n[3. 换更便宜模型非劣效统计护栏（N=200 配对样本，容忍界限 Δ = -{args.margin:.1%}）]")
+    print(f"\n[3. 换更便宜模型非劣效统计护栏（N=300 配对样本，容忍界限 Δ = -{args.margin:.1%}）]")
     print("-" * 98)
     for label, res, save_desc in [
         (
@@ -443,28 +511,36 @@ def main() -> None:
             f"E2E P95 降 {1.0 - mini.e2e_p95_ms / flagship_m.e2e_p95_ms:.1%}",
         ),
     ]:
-        ni_verdict = (
-            "✅ 通过非劣效检验（95% CI 下界未跌破容忍红线，可推进灰度切流）"
-            if res["non_inferior"]
-            else "❌ 未通过非劣效检验（禁止全量直切，建议改用分级路由/级联）"
-        )
+        ni_status = res.get("non_inferior_status")
+        if res["non_inferior"]:
+            ni_verdict = "✅ 通过非劣效检验（95% CI 下界未跌破容忍红线，可推进灰度切流）"
+        elif ni_status == "INSUFFICIENT_SAMPLE":
+            ni_verdict = "⚠️ 样本量不足或区间退化（禁止自动准入，请先扩样复测）"
+        else:
+            ni_verdict = "❌ 未通过非劣效检验（禁止全量直切，建议改用分级路由/级联或保持基线）"
         print(f"  {label}")
         print(
             f"    通过率变化 : {res['rate_a']:.1%} -> {res['rate_b']:.1%} "
             f"(差值 {res['diff']:+.1%}, 95% Bootstrap CI: [{res['diff_ci'][0]:+.1%}, {res['diff_ci'][1]:+.1%}])"
         )
-        print(f"    McNemar p  : {res['p_mcnemar']:.4f}  |  收益预期: {save_desc}")
+        print(f"    McNemar p  : {res['p_mcnemar']:.4f}  |  收益预期[模拟]: {save_desc}")
         print(f"    非劣效判定 : {ni_verdict}")
 
-    print("\n[最终工程选型建议（对应模板：templates/model_selection_scorecard.md）]")
-    print("-" * 98)
-    print(
-        f"  • 日常主力流量（≤32K 上下文）: 优先切换 Balanced-Pro"
-        f"（通过非劣效检验，降本 {cost_save_bal:.1%}，P95 降 {lat_save_bal:.1%}）"
+    final = decide_model_switch(
+        ni_balanced,
+        ni_mini,
+        margin=args.margin,
+        cost_save_bal=cost_save_bal,
+        lat_save_bal=lat_save_bal,
     )
-    print("  • 简单高频路由（查询/标准FAQ）: 通过 RouteLLM/规则路由将低难度流量分流至 Fast-Mini，进一步压降成本")
-    print("  • 超长文档多跳（32K–64K 疑难）: 仅将复杂多跳与高客诉工单级联兜底至 Flagship-Max")
+    print(f"\n[最终工程选型建议（统一读取非劣效判定: {final['decision']}）]")
+    print("-" * 98)
+    for line in final["lines"]:
+        print(line)
+    print("  （注：以上结论基于模拟基准质量向量与配置价格估算；生产上线前须在同一模型版本、任务集与负载下实测。）")
     print("=" * 98)
+    if args.enforce and final["exit_code"] != 0:
+        sys.exit(int(final["exit_code"]))
 
 
 if __name__ == "__main__":

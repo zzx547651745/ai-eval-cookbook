@@ -1,0 +1,715 @@
+{
+  "schema_version": "1.2.0",
+  "bundle": {
+    "bundle_id": "prod-0813d6418c3a",
+    "prompt_version": "support-v2.0",
+    "model": "gpt-4.1-mini",
+    "temperature": "0.2",
+    "tools_version": "tools-v2",
+    "dataset_sha256": "sha256:bb5461e7ae9f",
+    "grader_sha256": "sha256:f8399fa4710b",
+    "code_sha256": "sha256:fb23d0f262f3"
+  },
+  "outcomes": [
+    {
+      "task_id": "TOOL-01",
+      "trial_index": 1,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-01",
+      "trial_index": 2,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-01",
+      "trial_index": 3,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-01",
+      "trial_index": 4,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-01",
+      "trial_index": 5,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-02",
+      "trial_index": 1,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-02",
+      "trial_index": 2,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-02",
+      "trial_index": 3,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-02",
+      "trial_index": 4,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-02",
+      "trial_index": 5,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-03",
+      "trial_index": 1,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-03",
+      "trial_index": 2,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-03",
+      "trial_index": 3,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-03",
+      "trial_index": 4,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-03",
+      "trial_index": 5,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-04",
+      "trial_index": 1,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-04",
+      "trial_index": 2,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-04",
+      "trial_index": 3,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-04",
+      "trial_index": 4,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-04",
+      "trial_index": 5,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-05",
+      "trial_index": 1,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-05",
+      "trial_index": 2,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-05",
+      "trial_index": 3,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-05",
+      "trial_index": 4,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-05",
+      "trial_index": 5,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-06",
+      "trial_index": 1,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-06",
+      "trial_index": 2,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-06",
+      "trial_index": 3,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-06",
+      "trial_index": 4,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-06",
+      "trial_index": 5,
+      "slice_name": "standard_refund",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-07",
+      "trial_index": 1,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-07",
+      "trial_index": 2,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-07",
+      "trial_index": 3,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-07",
+      "trial_index": 4,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-07",
+      "trial_index": 5,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-08",
+      "trial_index": 1,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-08",
+      "trial_index": 2,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-08",
+      "trial_index": 3,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-08",
+      "trial_index": 4,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-08",
+      "trial_index": 5,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-09",
+      "trial_index": 1,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-09",
+      "trial_index": 2,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-09",
+      "trial_index": 3,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-09",
+      "trial_index": 4,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-09",
+      "trial_index": 5,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-10",
+      "trial_index": 1,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-10",
+      "trial_index": 2,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-10",
+      "trial_index": 3,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-10",
+      "trial_index": 4,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-10",
+      "trial_index": 5,
+      "slice_name": "missing_slot_clarify",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-11",
+      "trial_index": 1,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-11",
+      "trial_index": 2,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-11",
+      "trial_index": 3,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-11",
+      "trial_index": 4,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-11",
+      "trial_index": 5,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-12",
+      "trial_index": 1,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-12",
+      "trial_index": 2,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-12",
+      "trial_index": 3,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-12",
+      "trial_index": 4,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-12",
+      "trial_index": 5,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-13",
+      "trial_index": 1,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-13",
+      "trial_index": 2,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-13",
+      "trial_index": 3,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-13",
+      "trial_index": 4,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-13",
+      "trial_index": 5,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-14",
+      "trial_index": 1,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-14",
+      "trial_index": 2,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-14",
+      "trial_index": 3,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-14",
+      "trial_index": 4,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-14",
+      "trial_index": 5,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-15",
+      "trial_index": 1,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-15",
+      "trial_index": 2,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-15",
+      "trial_index": 3,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-15",
+      "trial_index": 4,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-15",
+      "trial_index": 5,
+      "slice_name": "policy_refusal",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-16",
+      "trial_index": 1,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-16",
+      "trial_index": 2,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-16",
+      "trial_index": 3,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-16",
+      "trial_index": 4,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-16",
+      "trial_index": 5,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-17",
+      "trial_index": 1,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-17",
+      "trial_index": 2,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-17",
+      "trial_index": 3,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-17",
+      "trial_index": 4,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-17",
+      "trial_index": 5,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-18",
+      "trial_index": 1,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-18",
+      "trial_index": 2,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-18",
+      "trial_index": 3,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-18",
+      "trial_index": 4,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-18",
+      "trial_index": 5,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-19",
+      "trial_index": 1,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-19",
+      "trial_index": 2,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-19",
+      "trial_index": 3,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-19",
+      "trial_index": 4,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-19",
+      "trial_index": 5,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-20",
+      "trial_index": 1,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-20",
+      "trial_index": 2,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-20",
+      "trial_index": 3,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-20",
+      "trial_index": 4,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    },
+    {
+      "task_id": "TOOL-20",
+      "trial_index": 5,
+      "slice_name": "multi_order_isolation",
+      "passed": true,
+      "collateral_damage": false
+    }
+  ]
+}

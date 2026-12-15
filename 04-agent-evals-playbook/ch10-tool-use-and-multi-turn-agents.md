@@ -60,7 +60,7 @@ Tool-Use & 多轮任务型 Agent（如电商售后、航司退改、CRM 工单�
 2. **双版本开关（`--variant baseline | optimized`）与双模式（`--mode mock | live`）**：
    - `baseline`：复现初版未加固 Agent 的典型缺陷（缺参盲猜、跳过政策、多单全退、偶发静默失败）；
    - `optimized`：在不更换底层模型的前提下，仅引入单变量策略守卫（缺参先追问 → 查单 + 查政策 → 按分句精准隔离目标订单 → 校验工具 `ok=true` 后回复）；
-   - 通过 [`common/llm_client.py`](../../common/llm_client.py) 支持 `--mode mock` 离线秒跑与 `--mode live` 直连真实大模型。
+   - 通过 [`common/llm_client.py`](../common/llm_client.py) 支持 `--mode mock` 离线秒跑与 `--mode live` 直连真实大模型。
 
 <p align="center">
   <img src="./assets/ch10/fig_10_1_tool_agent_sandbox_eval.svg" alt="图 10-1：Tool-Use 与多轮任务 Agent 有状态 SQLite 沙箱评测架构" />

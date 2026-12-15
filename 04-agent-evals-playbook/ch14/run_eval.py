@@ -86,8 +86,26 @@ def grade_session(
     expected_tool = session["expected_tool"]
     tool_exact = trace.final_booking == expected_tool
 
-    # L1 时延 SLA：纯背景旁人拒触发且未发声时无需计时，其余均要求 TTFA <= ttfa_sla_ms
-    ttfa_ok = (trace.ttfa_ms is None) or (trace.ttfa_ms <= ttfa_sla_ms)
+    # L1 时延 SLA：仅预期静默场景（如纯背景旁人且无业务工具动作）允许 ttfa_ms=None；
+    # 其余应发声场景缺失 ttfa_ms 必须判 FAIL，并区分漏响应/缺失测量与超时。
+    expect_silence = bool(
+        session.get(
+            "expect_silence",
+            session.get("slice") == "background_crosstalk" and expected_tool is None,
+        )
+    )
+    if expect_silence:
+        ttfa_ok = trace.ttfa_ms is None
+        ttfa_fail_reason = "L1_预期静默却产生发声响应" if not ttfa_ok else None
+    elif trace.ttfa_ms is None:
+        ttfa_ok = False
+        ttfa_fail_reason = "L1_首音延迟缺失(漏响应或探针缺失测量)"
+    elif trace.ttfa_ms > ttfa_sla_ms:
+        ttfa_ok = False
+        ttfa_fail_reason = "L1_TTFA超SLA"
+    else:
+        ttfa_ok = True
+        ttfa_fail_reason = None
 
     # L3 Barge-in 打断恢复：既要在 250ms 内停播，又要最终工具落库采用新意图
     barge_in_app = bool(session.get("expect_barge_in_stop", False))
@@ -101,8 +119,8 @@ def grade_session(
         )
 
     reasons: list[str] = []
-    if not ttfa_ok:
-        reasons.append("L1_TTFA超SLA")
+    if not ttfa_ok and ttfa_fail_reason:
+        reasons.append(ttfa_fail_reason)
     if not tool_exact:
         reasons.append("L2_工具终态不符")
     if barge_in_app and not barge_in_rec:
@@ -216,7 +234,8 @@ def evaluate_variant(
 
 def print_scorecard(summary: dict[str, Any], ttfa_sla_ms: float) -> None:
     stop_str = f"{summary['avg_barge_stop_ms']:.0f} ms" if summary["avg_barge_stop_ms"] is not None else "N/A (未停播)"
-    print(f"\n[Variant: {summary['variant'].upper()}] (共 {summary['total']} 通语音事件流会话 · 三层语音评分卡)")
+    print(f"\n[Variant: {summary['variant'].upper()}] (共 {summary['total']} 通语音事件流会话 · 模拟时间轴三层评分卡)")
+    print("  数据口径标注  : TTFA / Barge-in 停播耗时为 [模拟事件时间轴指标]，真实音频端接入后应替换为 [实测音频流指标]")
     print(
         f"  L1 音频与时延 : TTFA P50 = {summary['ttfa_p50']:6.1f} ms | TTFA P95 = {summary['ttfa_p95']:6.1f} ms "
         f"(红线 < {ttfa_sla_ms:.0f} ms) | ASR 原始/有效 CER = {summary['avg_raw_cer']:.1%} -> {summary['avg_eff_cer']:.1%}"

@@ -55,10 +55,12 @@ UC Berkeley 团队在 CHI/arXiv 经典论文 [*Who Validates the Validators?*](.
 2. **`TNR`（真阴率 / Specificity）$= TN / (TN + FP)$**（示例目标 ≥ 85%）：衡量坏回答不被裁判轻易放行的能力；
 3. **`Cohen's κ`（剔除巧合后的一致系数）**（示例目标 ≥ 0.70）：衡量裁判与人类专家超越随机猜测的真实一致性（Landis & Koch 经验分级中 `0.61–0.80` 为高度一致，`> 0.80` 为近乎完美一致）。
 
-> **与 Ch 03 统计学的联动（为何不能只看点估计）**：
-> 在本节示例的 60 条 `Val` 集（30 正例 + 30 负例）上，即使 `Judge v2` 拿到 `TNR = 28/30 = 93.3%`，用 `common/stats.py` 的 Wilson 95% 置信区间一算，真实 TNR 仍落在 **`[78.7%, 98.2%]`**——区间下界尚未跨过 85%！
-> - **工程建议**：小规模 `Val` 集（如每类 30 条）点估计达标可用于早期 Prompt 迭代参考；若要把裁判作为**高风险发版硬门禁**，建议将正/负例分别扩充至 80–100 条以上，直到 95% CI 下界也稳健过线。
-> - **Rogan-Gladen 偏差反推校正**：当你掌握了裁判的 `TPR` 与 `TNR`，在全量集跑出观测通过率 $p_{\text{obs}}$ 后，可用经典公式 $\hat{\theta} = (p_{\text{obs}} + \text{TNR} - 1) / (\text{TPR} + \text{TNR} - 1)$ 反推更接近真实人类通过率的无偏估计（已集成进 `common/stats.py` 并在本章脚本中演示）。
+> **与 Ch 03 统计学的联动（严格分集隔离，为何绝不能把混合分集当作独立 Val，且不能只看点估计）**：
+> 共享金标集 `data/golden_support_v1.jsonl` 共 60 条，内部严格划分为 **`dev`（20 条，10 正/10 负）**、**`val`（28 条，14 正/14 负）** 与 **`holdout`（12 条，6 正/6 负）**。
+> - **严防校准泄漏**：必须只在 `dev` 分集做 FP/FN 查错与规则修订，在 `val` 分集做版本选型，冻结裁判后再在 `holdout` 盲测集上做独立评估——**绝不可将 60 条混拼分数直接宣称为独立验证集结果**！
+> - **真实泛化落差警示**：在内置样例中，修订后的 `Judge v2` 在 `dev` 与 `val` 上点估计可达 100%，但全部 4 条残余误判都集中在 `holdout`（`TPR = 66.7%, TNR = 66.7%, κ = 0.333`，Wilson 95% CI 为 **`[30.0%, 90.3%]`**）。即便是 `val` 上 14/14 满分，Wilson 下界也只有 `78.5%`，尚未跨过 85% 门禁！
+> - **工程建议**：小规模分集（如每类 10–30 条）仅适合迭代排错参考；若要把裁判作为**高风险发版硬门禁**，必须另建未参与规则设计的独立盲测集，并将正/负例分别扩充至 80–100 条以上，直到 95% CI 下界稳健过线。
+> - **Rogan-Gladen 偏差反推校正**：使用冻结版本的独立校准产物（含 `TPR`、`TNR`、来源分集与迁移假设），在全量集跑出观测通过率 $p_{\text{obs}}$ 后，可用公式 $\hat{\theta} = (p_{\text{obs}} + \text{TNR} - 1) / (\text{TPR} + \text{TNR} - 1)$ 反推真实通过率估计（须确认线上流量分布与校准分集近似）。
 
 ---
 
@@ -90,8 +92,8 @@ Agent-as-a-Judge 的三大工程优势：
 
 ## 7.3 动手实战：运行 `07_judge_calibration_and_agent_judge.py`（完整校准迭代闭环）
 
-本章配套脚本 [`07_judge_calibration_and_agent_judge.py`](./07_judge_calibration_and_agent_judge.py) 直接读取共享主线金标集 [`data/golden_support_v1.jsonl`](../data/golden_support_v1.jsonl) 中的 **60 条真实轨迹与人工标注**，完整走通“**跑 `Judge v1` → 复盘真实 FP/FN 分歧文本 → 修订 Rubric 规则 → 重跑 `Judge v2` → 用 Wilson CI、McNemar 配对检验与 Rogan-Gladen 验证提升**”闭环（支持 `--mode mock` 与 `--mode live`）：
-- **Part A**：在 60 条真实样本上跑通两版裁判 Prompt 的端到端校准对比，打印真实的静默失败/副作用（FP）与已给单号/合规拒答（FN）分歧原文，并用 Ch 03 的 McNemar 配对检验验证裁判一致率提升是否统计显著；
+本章配套脚本 [`07_judge_calibration_and_agent_judge.py`](./07_judge_calibration_and_agent_judge.py) 直接读取共享主线金标集 [`data/golden_support_v1.jsonl`](../data/golden_support_v1.jsonl)（或 Ch 05 导出并标注的 `dev/val/holdout.jsonl`），完整走通“**Dev 分集跑 `Judge v1` 并复盘分歧 → 修订 Rubric → Val 分集选型 → Holdout 独立盲测与 Wilson CI 体检 → 导出版本化校准产物供 Ch 20 使用**”闭环（支持 `--mode mock` 与 `--mode live`）：
+- **Part A**：严格按 `dev` / `val` / `holdout` 分集报告样本量、解析覆盖率、TPR/TNR 与 Wilson 95% CI，诚实暴露留出集小样本泛化落差，并支持 `--export-calibration` 导出版本化校准产物；
 - **Part B**：直接抽取真实 FP 样例 `CS-GOLD-031`，让“静态文本裁判”与配备 3 个取证工具的“主动 Agent-as-a-Judge”同场对决。
 
 ### 运行命令

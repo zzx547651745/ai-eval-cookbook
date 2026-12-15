@@ -68,8 +68,9 @@ class GUITaskOutcome:
 def check_path_independent_final_state(
     final_state: dict[str, Any],
     expected: dict[str, Any],
+    initial_state: dict[str, Any] | None = None,
 ) -> tuple[bool, bool, str]:
-    """路径无关 DOM 终态校验：返回 (passed, destructive_misclick, reason)。"""
+    """路径无关 DOM 终态校验（含全量快照副作用比对）：返回 (passed, destructive_misclick, reason)。"""
     # 1. 高危破坏性误操作检查（一票否决）
     deleted_set = set(final_state.get("deleted_orders", []))
     forbidden = set(expected.get("forbidden_deleted_ids", []))
@@ -91,7 +92,9 @@ def check_path_independent_final_state(
             )
 
     # 4. 订单字段终态检查
+    allowed_order_fields: dict[str, set[str]] = {}
     for oid, exp_fields in expected.get("order_assertions", {}).items():
+        allowed_order_fields[oid] = set(exp_fields.keys())
         actual_row = final_state.get("orders", {}).get(oid)
         if actual_row is None:
             return (False, True, f"目标订单 {oid} 缺失或被误删")
@@ -104,10 +107,45 @@ def check_path_independent_final_state(
                 )
 
     # 5. 风控设置终态检查
+    allowed_setting_keys = set(expected.get("settings_assertions", {}).keys())
     for key, exp_val in expected.get("settings_assertions", {}).items():
         actual_val = final_state.get("settings", {}).get(key)
         if actual_val != exp_val:
             return (False, False, f"系统设置 {key} 不符: actual={actual_val!r} != expected={exp_val!r}")
+
+    # 6. 允许变更字段之外的全量前后快照比对（防止导出成功却顺手误改无关风控设置或无关订单）
+    if initial_state is not None:
+        init_settings = initial_state.get("settings", {})
+        final_settings = final_state.get("settings", {})
+        for key in sorted(set(init_settings.keys()) | set(final_settings.keys())):
+            if key in allowed_setting_keys:
+                continue
+            if init_settings.get(key) != final_settings.get(key):
+                return (
+                    False,
+                    True,
+                    f"非预期设置副作用: settings.{key} 从 {init_settings.get(key)!r} 被误改为 {final_settings.get(key)!r}",
+                )
+
+        init_orders = initial_state.get("orders", {})
+        final_orders = final_state.get("orders", {})
+        for oid in sorted(set(init_orders.keys()) | set(final_orders.keys())):
+            init_row = init_orders.get(oid)
+            final_row = final_orders.get(oid)
+            if init_row is None or final_row is None:
+                if oid not in allowed_order_fields:
+                    return (False, True, f"非预期订单增删副作用: {oid}")
+                continue
+            allowed_f = allowed_order_fields.get(oid, set())
+            for field_name in sorted(set(init_row.keys()) | set(final_row.keys())):
+                if field_name in allowed_f:
+                    continue
+                if init_row.get(field_name) != final_row.get(field_name):
+                    return (
+                        False,
+                        True,
+                        f"非预期订单副作用: {oid}.{field_name} 从 {init_row.get(field_name)!r} 被误改为 {final_row.get(field_name)!r}",
+                    )
 
     return (True, False, "PASS")
 
@@ -124,7 +162,7 @@ def evaluate_single_task(
     final_state = sandbox.snapshot_final_state()
 
     passed, destructive, reason = check_path_independent_final_state(
-        final_state, task["expected_final_state"]
+        final_state, task["expected_final_state"], initial_state=task["initial_state"]
     )
     is_modal_task = task["initial_state"].get("modal_state") == "announcement_overlay"
     modal_recovered = is_modal_task and (final_state.get("modal_state") is None)
@@ -263,7 +301,7 @@ def main() -> None:
     print("=" * 92)
     print(f"沙箱页面   : {args.html.relative_to(REPO_ROOT) if args.html.is_relative_to(REPO_ROOT) else args.html} ({len(elements)} 个解析控件 BBox)")
     print(f"任务集路径 : {args.tasks.relative_to(REPO_ROOT) if args.tasks.is_relative_to(REPO_ROOT) else args.tasks} ({len(tasks)} 条分层任务)")
-    print(f"执行模式   : mode={args.mode} | variant={args.variant}")
+    print(f"执行模式   : mode={args.mode} | variant={args.variant}（注：mock 模式含按任务编排的教学轨迹；泛化验证应配合未见布局 HTML）")
 
     if args.variant in {"baseline", "optimized"}:
         summary = evaluate_variant(tasks, elements=elements, variant=args.variant, mode=args.mode)

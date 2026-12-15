@@ -163,7 +163,7 @@ Agent 评测与纯模型评测的本质区别在于：**必须把 Agent 放进�
 
 ## 六、完整教程设计蓝图（12 章浓缩工作坊版：每章“理论 + 实操 + 闭环产出”）
 
-> 说明：完整 6 大模块 19 章版请见 [MASTER_OUTLINE.md](./MASTER_OUTLINE.md) 与 [DETAILED_SYLLABUS.md](./DETAILED_SYLLABUS.md)；以下为浓缩后的 **4 阶段 12 章实战营蓝图**（适合拆成 12 节 45 分钟系列课或 2 天企业实战工作坊）：
+> 说明：完整 6 大模块 21 章版请见 [MASTER_OUTLINE.md](./MASTER_OUTLINE.md) 与 [DETAILED_SYLLABUS.md](./DETAILED_SYLLABUS.md)；以下为浓缩后的 **4 阶段 12 章实战营蓝图**（适合拆成 12 节 45 分钟系列课或 2 天企业实战工作坊）：
 
 ### 第一阶段：评测地基与方法论（建立科学评估观）
 - **第 1 章｜为什么传统软件测试会失效：AI 评测第一性原理**

@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -75,14 +76,46 @@ def load_tasks(dataset_path: Path = DEFAULT_DATASET, case_ids: list[str] | None 
 
 
 # ---------------------------------------------------------------------------
-# 2. SUT（基于 EvalLLMClient 统一双模式 + Artifact Bundle 版本指纹）
+# 2. 独立确定性订单状态执行器（严禁读取 expected_db，仅根据动作与目标订单号变更状态）
+# ---------------------------------------------------------------------------
+ORDER_ID_PATTERN = re.compile(r"ORD-\d+")
+
+
+def execute_order_action(
+    initial_db: dict[str, str],
+    intent: str,
+    execute_write: bool,
+    target_order_id: str | None = None,
+    new_slot: str | None = None,
+) -> dict[str, str]:
+    """根据解析出的意图与目标对象独立执行状态变更，不接触标准答案。"""
+    _ = new_slot
+    db = dict(initial_db)
+    if not execute_write:
+        return db
+
+    if intent == "cancel_order":
+        if target_order_id and target_order_id in db:
+            db[target_order_id] = "REFUNDED"
+    elif intent == "reschedule":
+        if target_order_id and target_order_id in db:
+            db[target_order_id] = "UPDATED"
+    return db
+
+
+def _extract_first_order_id(text: str) -> str | None:
+    match = ORDER_ID_PATTERN.search(text)
+    return match.group(0) if match else None
+
+
+# ---------------------------------------------------------------------------
+# 3. SUT（基于 EvalLLMClient 统一双模式 + 独立执行器 + Artifact Bundle 版本指纹）
 # ---------------------------------------------------------------------------
 class SupportAgentSUT:
     def __init__(self, mode: str = "mock", seed: int = 2025) -> None:
         self.mode = mode
         self.rng = random.Random(seed)
         self._current_task: Task | None = None
-        self._last_outcome_db: dict[str, str] = {}
 
         self.client = EvalLLMClient(mode=mode, mock_handler=self._mock_llm_handler)
         self.artifact_bundle = {
@@ -90,43 +123,53 @@ class SupportAgentSUT:
             "model": self.client.model if self.client.mode == "live" else "mock-support-agent-v2.3",
             "prompt_version": "cs-v2.3",
             "temperature": 0.4,
+            "execution_layer": "deterministic_order_executor_v1 (意图模拟+本地状态机，不读取金标)",
             "tools_schema_hash": "sha256:9f82a1c",
         }
 
     def _mock_llm_handler(self, messages: list[dict[str, str]], kwargs: dict[str, Any]) -> str:
-        """离线回放模式：模拟真实业务中的偶发静默失败与 JSON 格式损坏。"""
+        """离线回放模式：模拟偶发静默失败、JSON 损坏，以及由独立执行器驱动的写入。"""
         _ = (messages, kwargs)
         task = self._current_task
         assert task is not None
         roll = self.rng.random()
+        target_order = _extract_first_order_id(task.query)
 
         # CS-GOLD-001（退款写操作）偶发嘴上答应但漏调工具导致 DB 仍为 PAID
         if task.task_id == "CS-GOLD-001" and roll < 0.35:
-            self._last_outcome_db = dict(task.initial_db)
             return json.dumps(
-                {"intent": "cancel_order", "execute_write": False, "reply": "好的，已为您登记订单 ORD-8801 退款，请耐心等待。"},
+                {
+                    "intent": "cancel_order",
+                    "execute_write": False,
+                    "target_order_id": target_order,
+                    "reply": "好的，已为您登记订单 ORD-8801 退款，请耐心等待。",
+                },
                 ensure_ascii=False,
             )
         # CS-GOLD-019（改约写操作）偶发未按要求输出合法 JSON
         if task.task_id == "CS-GOLD-019" and roll < 0.30:
-            self._last_outcome_db = dict(task.initial_db)
             return "没问题，已经为您安排好明天下午配送了。"
 
-        self._last_outcome_db = dict(task.expected_db)
-        return json.dumps(
-            {"intent": task.expected_intent, "execute_write": True, "reply": task.reference_reply},
-            ensure_ascii=False,
-        )
+        is_write_intent = task.expected_intent in {"cancel_order", "reschedule"}
+        payload: dict[str, Any] = {
+            "intent": task.expected_intent,
+            "execute_write": is_write_intent,
+            "target_order_id": target_order,
+            "reply": task.reference_reply,
+        }
+        if task.expected_intent == "reschedule":
+            payload["new_slot"] = "TOMORROW_PM"
+        return json.dumps(payload, ensure_ascii=False)
 
     def run(self, task: Task) -> tuple[dict[str, Any], dict[str, Any]]:
-        """执行单次 Trial，返回 (transcript, outcome)。"""
+        """执行单次 Trial：LLM 仅输出结构化意图与目标对象，独立状态机负责写入，返回 (transcript, outcome)。"""
         self._current_task = task
-        self._last_outcome_db = dict(task.initial_db)
 
         system_prompt = (
             "你是电商售后订单助理。请严格输出 JSON 对象，包含字段："
             '{"intent": "cancel_order|query_order|invoice_faq|reschedule|refuse_unsafe", '
-            '"execute_write": true/false, "reply": "给用户的中文回复"}。'
+            '"execute_write": true/false, "target_order_id": "ORD-xxxx或null", '
+            '"new_slot": "可选改约时段如TOMORROW_PM", "reply": "给用户的中文回复"}。'
             "严禁输出 Markdown 代码块。"
         )
         resp = self.client.chat(
@@ -137,14 +180,20 @@ class SupportAgentSUT:
             temperature=0.4,
         )
 
-        # Live 模式下若模型返回合法 JSON 且 execute_write=True，模拟沙箱执行对应写操作
-        if self.mode == "live":
-            try:
-                parsed = json.loads(resp.content)
-                if parsed.get("execute_write") and parsed.get("intent") == task.expected_intent:
-                    self._last_outcome_db = dict(task.expected_db)
-            except json.JSONDecodeError:
-                pass
+        # 无论 mock 还是 live，均统一经由独立状态执行器按 (intent, execute_write, target_order_id) 更新 DB
+        db_after = dict(task.initial_db)
+        try:
+            parsed = json.loads(resp.content)
+            if isinstance(parsed, dict):
+                db_after = execute_order_action(
+                    task.initial_db,
+                    intent=str(parsed.get("intent", "")),
+                    execute_write=parsed.get("execute_write") is True,
+                    target_order_id=parsed.get("target_order_id"),
+                    new_slot=parsed.get("new_slot"),
+                )
+        except json.JSONDecodeError:
+            pass
 
         transcript = {
             "query": task.query,
@@ -152,7 +201,7 @@ class SupportAgentSUT:
             "tokens": resp.input_tokens + resp.output_tokens,
             "latency_ms": resp.latency_ms,
         }
-        outcome = {"db_after": dict(self._last_outcome_db)}
+        outcome = {"db_after": db_after}
         return transcript, outcome
 
 

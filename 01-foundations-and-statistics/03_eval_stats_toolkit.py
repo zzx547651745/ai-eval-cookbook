@@ -63,7 +63,15 @@ def analyze_paired(
     print(f"  Paired Bootstrap p : {res['p_bootstrap']:.4f}")
     print(f"  统计学判定         : {res['label']}")
     if non_inferiority_margin is not None:
-        ni_text = "✅ 通过非劣效检验（CI 下界未突破退化容忍底线）" if res["non_inferior"] else "❌ 未通过非劣效检验（可能存在超容忍退化）"
+        ni_status = res.get("non_inferior_status")
+        if ni_status == "PASS":
+            ni_text = "✅ 通过非劣效检验（CI 下界未突破退化容忍底线）"
+        elif ni_status == "INSUFFICIENT_SAMPLE":
+            ni_text = (
+                f"⚠️ 样本量不足或区间退化（保守下界 {res['conservative_diff_lo']:+.1%}），不自动准入"
+            )
+        else:
+            ni_text = "❌ 未通过非劣效检验（可能存在超容忍退化）"
         print(f"  非劣效判定 (Δ=-{non_inferiority_margin:.1%}) : {ni_text}")
     return res
 
@@ -80,10 +88,15 @@ def print_slice_report(rows: list[dict[str, Any]]) -> None:
         f"已修复={len(diff_summary['fixed'])}, 新增退化={len(diff_summary['regressed'])}, "
         f"持续失败={len(diff_summary['both_fail'])}"
     )
-    print(f"  {'业务切片':<16} | {'N':>3} | {'V1':>6} | {'V2':>6} | {'变化':>7} | {'McNemar p':>9} | 状态")
-    print("  " + "-" * 74)
+    print(f"  {'业务切片':<16} | {'N':>3} | {'V1':>6} | {'V2':>6} | {'变化':>7} | {'McNemar p':>9} | 业务阈值 / 统计显著性")
+    print("  " + "-" * 84)
     for s in slices:
-        flag = "🔴 切片显著退化告警" if s["regression_alert"] else "✅ 正常"
+        if s["alert_level"] == "STAT_SIGNIFICANT_REGRESSION":
+            flag = "🔴 统计显著退化 (p<0.05) + 业务越线"
+        elif s["alert_level"] == "BUSINESS_THRESHOLD_ALERT":
+            flag = "🟡 业务阈值告警 (统计暂未显著，需扩样复测)"
+        else:
+            flag = "✅ 正常"
         print(
             f"  {s['slice']:<16} | {s['n']:>3d} | {s['rate_a']:>5.1%} | {s['rate_b']:>5.1%} | "
             f"{s['delta']:>+6.1%} | {s['p_mcnemar']:>9.4f} | {flag}"
@@ -191,7 +204,10 @@ def main() -> None:
     print("\n[最小样本量速查（基线 p0 = 80%, 双侧 alpha = 0.05, 检验功效 power = 80%）]")
     for delta in (0.10, 0.05, 0.02, 0.01):
         n_ind = estimate_min_sample_size(0.80, delta, alpha=0.05, power=0.80)
-        print(f"  想稳妥测出 {delta:+5.1%} 提升 -> 独立测试约需 N >= {n_ind:>5d} 题（同题配对检验可再省 30%–60%）")
+        print(
+            f"  想稳妥测出 {delta:+5.1%} 提升 -> 独立双样本每组约需 N_per_group >= {n_ind:>5d} 题"
+            f"（同题配对节省幅度取决于分歧率，建议由预实验估算）"
+        )
     print("=" * 82)
 
 

@@ -402,6 +402,7 @@ class SampleEvalResult:
     loose_inst_passed: int
     total_inst: int
     failed_reasons: list[str] = field(default_factory=list)
+    sent_params: dict[str, Any] = field(default_factory=dict)
 
 
 def evaluate_response(sample: BenchSample, response_text: str) -> SampleEvalResult:
@@ -499,6 +500,10 @@ def _make_mock_handler(outputs: dict[str, str]):
 def run_benchmark(
     client: EvalLLMClient,
     samples: list[BenchSample],
+    *,
+    temperature: float = 0.0,
+    top_p: float = 1.0,
+    seed: int = 42,
 ) -> list[SampleEvalResult]:
     sys_prompt = (
         "你是严谨的电商售后客服模型。请严格遵守用户提示词中的所有格式、字数、关键词、"
@@ -511,20 +516,31 @@ def run_benchmark(
                 {"role": "system", "content": sys_prompt},
                 {"role": "user", "content": f"[CASE_ID={sample.case_id}]\n{sample.prompt}"},
             ],
-            temperature=0.0,
+            temperature=temperature,
+            top_p=top_p,
+            seed=seed,
         )
-        results.append(evaluate_response(sample, resp.content))
+        item = evaluate_response(sample, resp.content)
+        item.sent_params = dict(resp.sent_params)
+        results.append(item)
     return results
 
 
-def print_fair_comparison_config_summary() -> None:
-    print("\n[EvalScope / lm-evaluation-harness 公平对比配置摘要]")
+def print_fair_comparison_config_summary(
+    actual_sent_params: dict[str, Any],
+    mode: str,
+) -> None:
+    print("\n[公平对比配置审计（区分：实际发送参数 vs. 服务端未确认项 vs. 建议外部引擎配置）]")
     print("-" * 92)
-    print("  1. 统一模板与采样 : 固定相同 chat_template、temperature=0.0、top_p=1.0、seed=42")
-    print("  2. 统一 Shot 预算 : 公开基座横评锁定 0-shot(IFEval/GPQA) / 5-shot(MMLU-Pro)，禁止混比")
-    print("  3. 统一解析口径   : 严禁把 Log-likelihood(多选似然) 与 Generative Regex 跨框架混排")
-    print("  4. 推理 Token 预算: 推理模型需显式锁定 thinking_budget_tokens 与 max_tokens 防止截断失分")
-    print("  5. 开箱即用模板   : templates/evalscope_config.yaml")
+    print(f"  [实际发送请求参数] mode={mode} | sent_params={actual_sent_params}")
+    print(
+        "  [服务端未确认项  ] chat_template / 后端批处理非确定性 / system_fingerprint 未经服务端回执校验；"
+        "不可仅凭客户端参数宣称“完全受控实验”。"
+    )
+    print("  [建议外部锁定配置] 公开基座横评锁定 0-shot(IFEval/GPQA) / 5-shot(MMLU-Pro)，禁止混比")
+    print("                    严禁把 Log-likelihood(多选似然) 与 Generative Regex 跨框架混排")
+    print("                    推理模型需显式锁定 thinking_budget_tokens 与 max_tokens 防止截断失分")
+    print("  [开箱即用模板    ] templates/evalscope_config.yaml")
     print("     EvalScope 命令 : evalscope eval --config templates/evalscope_config.yaml")
     print(
         "     lm-eval 命令   : lm_eval --model local-chat-completions --tasks ifeval,mmlu_pro "
@@ -538,6 +554,7 @@ def main() -> None:
     parser.add_argument("--model-a", default="base-model-a (v1)", help="基线模型名称（live 模式传真实 Model ID）")
     parser.add_argument("--model-b", default="candidate-model-b (v2)", help="候选模型名称（live 模式传真实 Model ID）")
     parser.add_argument("--limit", type=int, default=len(SAMPLES), help="评测样本数上限（默认全量 12 条）")
+    parser.add_argument("--export-json", type=Path, default=None, help="可选：保存含实际请求参数的评测结果 JSON")
     args = parser.parse_args()
 
     selected = SAMPLES[: max(1, min(args.limit, len(SAMPLES)))]
@@ -640,7 +657,23 @@ def main() -> None:
             print(f"      Model A : {fa}")
             print(f"      Model B : {fb}")
 
-    print_fair_comparison_config_summary()
+    actual_sent = res_a[0].sent_params if res_a else {}
+    print_fair_comparison_config_summary(actual_sent_params=actual_sent, mode=args.mode)
+    if args.export_json:
+        payload = {
+            "mode": args.mode,
+            "model_a": args.model_a,
+            "model_b": args.model_b,
+            "actual_sent_params_a": res_a[0].sent_params if res_a else {},
+            "actual_sent_params_b": res_b[0].sent_params if res_b else {},
+            "server_unconfirmed": ["chat_template", "system_fingerprint", "backend_batch_determinism"],
+            "strict_rate_a": pa_s,
+            "strict_rate_b": pb_s,
+            "comparison": comp,
+        }
+        args.export_json.parent.mkdir(parents=True, exist_ok=True)
+        args.export_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"已保存含实际请求参数的评测报告至: {args.export_json}")
     print("=" * 92)
 
 

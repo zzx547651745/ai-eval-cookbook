@@ -145,4 +145,4 @@ Ch 12 RAG 评测报告：电商售后政策知识库（检索/生成解耦 + 四
 1. **RAGAS**：[《Ragas：检索增强生成自动化无参考评测框架》](../references/03-agent-benchmarks/19-Ragas-检索增强生成自动化无参考评测框架.md)
 2. **Jason Liu**：[《系统化提升 RAG 的六维评测飞轮》](../references/06-frontier-labs-and-ai-leaders/57-Jason-Liu-Systematically-Improving-RAG-系统化提升RAG的六维评测飞轮.md)
 3. **GAIA & BrowseComp**：[《GAIA 通用助手基准》](../references/03-agent-benchmarks/20-GAIA-通用AI助手基准.md) ｜ [《BrowseComp 深度检索基准》](../references/03-agent-benchmarks/21-BrowseComp-网页浏览智能体深度检索基准.md)
-4. **FACTS Grounding**：[《FACTS Grounding：大模型长上下文事实忠实度基准》](../references/02-foundation-model-benchmarks/49-Google-FACTS-Grounding-大模型长上下文事实忠实度基准.md)
+4. **FACTS Grounding**：[《FACTS Grounding：长文档忠实度与防幻觉榜单》](../references/02-foundation-model-benchmarks/48-DeepMind-FACTS-Grounding-长文档忠实度与防幻觉榜单.md)

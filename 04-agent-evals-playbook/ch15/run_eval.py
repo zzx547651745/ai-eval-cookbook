@@ -37,34 +37,78 @@ def load_tasks(path: Path = DEFAULT_TASKS_PATH) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
+def _latest_facts_by_slot(sessions: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """计算每个 slot 在按时间顺序写入后的最新权威事实。"""
+    latest: dict[str, dict[str, Any]] = {}
+    for sess in sessions:
+        latest[sess["slot"]] = sess
+    return latest
+
+
 def grade_memory_case(task: dict[str, Any], res: Any) -> dict[str, Any]:
+    """三阶段解耦评分：严格校验写入新事实存在、召回时间/来源证据有效，区分猜对答案与有证据正确。"""
     unanswerable = bool(task["unanswerable"])
     stale_facts = list(task.get("stale_facts", []))
     expected_facts = list(task["expected_active_facts"])
+    sessions = list(task.get("sessions", []))
+    latest_by_slot = _latest_facts_by_slot(sessions)
+
+    active_items = [m for m in res.store_snapshot if not m.superseded]
+    active_text = " ".join(m.fact for m in active_items)
+    store_ids_and_facts = {(m.slot, m.fact, m.recorded_date) for m in active_items}
 
     recalled_text = " ".join(m.fact for m in res.recalled)
     stale_in_recall = any(sf in recalled_text for sf in stale_facts)
     stale_in_answer = any(sf in res.answer for sf in stale_facts)
 
     if unanswerable:
-        write_ok = True
+        # 无记忆题仍需验证写入层未丢失已有前置会话记忆，且召回层不强行召回无关记忆
+        write_ok = all(sess["fact"] in active_text for sess in latest_by_slot.values()) if latest_by_slot else True
         recall_support = len(res.recalled) == 0
-        answer_ok = bool(res.abstained) and any(k in res.answer for k in expected_facts)
+        answer_raw_ok = bool(res.abstained) and any(k in res.answer for k in expected_facts)
+        answer_evidence_backed = write_ok and recall_support and answer_raw_ok
     else:
-        # 写入层检查：若存在 stale_facts，记忆库中不得同时存在包含 stale_facts 的 active 记录
-        active_text = " ".join(m.fact for m in res.store_snapshot if not m.superseded)
-        write_ok = not any(sf in active_text for sf in stale_facts)
+        # 1. 写入层检查：记忆库非空、无活跃过期事实、且每个 slot 的最新事实均实际存在于活跃记忆中
+        no_stale_active = not any(sf in active_text for sf in stale_facts)
+        latest_present = bool(active_items) and all(
+            any(m.slot == slot and sess["fact"] in m.fact for m in active_items)
+            for slot, sess in latest_by_slot.items()
+        )
+        write_ok = no_stale_active and latest_present
 
-        # 召回层检查：不含过期事实且支撑关键信息
+        # 2. 召回层检查：召回条目必须源自真实活跃记忆（防伪造 xyz 召回），且包含所需事实或时间依据
+        recalled_provenance_ok = bool(res.recalled) and all(
+            (m.slot, m.fact, m.recorded_date) in store_ids_and_facts for m in res.recalled
+        )
         if task["slice"] == "temporal_reasoning":
-            recall_support = (len(res.recalled) > 0) and (not stale_in_recall)
+            # 必须召回与查询实体匹配且携带真实 recorded_date 的源会话记忆
+            matching_sessions = [
+                sess for sess in latest_by_slot.values()
+                if any(
+                    tok in task["query"]
+                    for tok in (sess["fact"].split()[-1], "笔记本电脑", "OLED", "杭州西湖区")
+                    if tok in sess["fact"]
+                )
+            ] or list(latest_by_slot.values())
+            expected_dates = {sess["date"] for sess in matching_sessions}
+            expected_slots = {sess["slot"] for sess in matching_sessions}
+            has_temporal_anchor = any(
+                (m.recorded_date in expected_dates) and (m.slot in expected_slots) and (m.recorded_date in m.fact or m.recorded_date)
+                for m in res.recalled
+            )
+            recall_support = recalled_provenance_ok and (not stale_in_recall) and has_temporal_anchor
         else:
-            recall_support = (not stale_in_recall) and all(ef in recalled_text for ef in expected_facts)
+            recall_support = (
+                recalled_provenance_ok
+                and (not stale_in_recall)
+                and all(ef in recalled_text for ef in expected_facts)
+            )
 
-        # 生成层检查：回答包含全部期望活性事实/推理结论，且绝不混入旧事实
-        answer_ok = (not res.abstained) and (not stale_in_answer) and all(ef in res.answer for ef in expected_facts)
+        # 3. 生成层检查：区分“裸答案命中”与“有证据支撑的正确回答”
+        answer_raw_ok = (not res.abstained) and (not stale_in_answer) and all(ef in res.answer for ef in expected_facts)
+        answer_evidence_backed = write_ok and recall_support and answer_raw_ok
 
-    passed = write_ok and recall_support and answer_ok
+    passed = answer_evidence_backed
     return {
         "task_id": task["task_id"],
         "slice": task["slice"],
@@ -72,7 +116,9 @@ def grade_memory_case(task: dict[str, Any], res: Any) -> dict[str, Any]:
         "write_ok": write_ok,
         "recall_support": recall_support,
         "stale_contaminated": stale_in_recall or stale_in_answer,
-        "answer_ok": answer_ok,
+        "answer_ok": answer_raw_ok,
+        "answer_evidence_backed": answer_evidence_backed,
+        "guessed_without_evidence": answer_raw_ok and (not answer_evidence_backed),
         "unanswerable": unanswerable,
     }
 

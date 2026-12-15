@@ -34,6 +34,7 @@ sys.path.insert(0, str(CH10_DIR))
 
 from common.stats import (
     classify_paired_comparison,
+    cluster_paired_comparison,
     pass_at_k,
     pass_pow_k_unbiased,
     regression_diff,
@@ -280,35 +281,56 @@ def main() -> None:
     print_single_variant_summary(base_res)
     print_single_variant_summary(opt_res)
 
-    # 逐 Trial 配对显著性检验（N = 20 Tasks × trials = 100 配对样本）
+    # 1. 任务级聚类配对检验（面向新任务泛化：以 20 个独立 Task 为重采样单位，不将 20×5 平铺为 100 条独立样本）
+    task_scores_a: dict[str, list[int]] = {}
+    task_scores_b: dict[str, list[int]] = {}
+    for o in base_res["all_outcomes"]:
+        task_scores_a.setdefault(o.task_id, []).append(1 if o.passed else 0)
+    for o in opt_res["all_outcomes"]:
+        task_scores_b.setdefault(o.task_id, []).append(1 if o.passed else 0)
+    cluster_res = cluster_paired_comparison(task_scores_a, task_scores_b, alpha=0.05)
+
+    # 2. 题内试次级差异明细（仅用于诊断固定任务集内的试次级修复/退化，不作为独立任务数推断）
     scores_a = [1 if o.passed else 0 for o in base_res["all_outcomes"]]
     scores_b = [1 if o.passed else 0 for o in opt_res["all_outcomes"]]
     case_ids = [f"{o.task_id}#T{(i % args.trials) + 1}" for i, o in enumerate(base_res["all_outcomes"])]
-    paired = classify_paired_comparison(scores_a, scores_b, alpha=0.05)
     reg = regression_diff(scores_a, scores_b, case_ids=case_ids)
 
-    print("\n[评测驱动优化闭环验证 · Baseline vs. Optimized（配对检验 + 回归差异）]")
+    print("\n[评测驱动优化闭环验证 · Baseline vs. Optimized（任务级聚类重采样 + 题内稳定性）]")
     print("-" * 90)
     print(
-        f"  Trial 配对提升  : {paired['rate_a']:.1%} -> {paired['rate_b']:.1%} ({paired['diff']:+.1%}, "
-        f"95% Bootstrap CI: [{paired['diff_ci'][0]:+.1%}, {paired['diff_ci'][1]:+.1%}])"
+        f"  任务级统计规模  : 独立任务 N_tasks = {cluster_res['n_tasks']} | "
+        f"总沙箱调用 N_trials = {cluster_res['n_trials_a']} (每题 {args.trials} 试次)"
     )
-    print(f"  回归差异矩阵    : 已修复(Fixed)={len(reg['fixed'])}, 新增退化(Regressed)={len(reg['regressed'])}, 持续失败={len(reg['both_fail'])}")
-    print(f"  Exact McNemar p : {paired['p_mcnemar']:.6f}  |  统计学判定: {paired['label']}")
+    ci_lo, ci_hi = cluster_res["diff_ci"]
+    ci_str = f"[{ci_lo:+.1%}, {ci_hi:+.1%}]" if (ci_lo is not None and ci_hi is not None) else "[不可估计]"
+    p_str = f"{cluster_res['p_cluster_bootstrap']:.4f}" if cluster_res["p_cluster_bootstrap"] is not None else "N/A"
     print(
-        f"  稳定性与安全    : pass^{args.k} {base_res['mean_pass_pow_k']:.1%} -> {opt_res['mean_pass_pow_k']:.1%} | "
+        f"  任务均值通过率  : {cluster_res['mean_task_rate_a']:.1%} -> {cluster_res['mean_task_rate_b']:.1%} "
+        f"({cluster_res['diff']:+.1%}, 任务级聚类 95% Bootstrap CI: {ci_str})"
+    )
+    print(
+        f"  任务级聚类检验  : Cluster Randomization p = {p_str}  |  判定: {cluster_res['label']}"
+    )
+    print(
+        f"  题内稳定性诊断  : pass^{args.k} {base_res['mean_pass_pow_k']:.1%} -> {opt_res['mean_pass_pow_k']:.1%} | "
+        f"题内波动均值 p(1-p): {cluster_res['within_task_instability_a']:.3f} -> {cluster_res['within_task_instability_b']:.3f} | "
         f"副作用率 {base_res['collateral_rate']:.1%} -> {opt_res['collateral_rate']:.1%}"
     )
+    print(
+        f"  试次级回归明细  : 已修复试次={len(reg['fixed'])}, 新增退化试次={len(reg['regressed'])}, "
+        f"持续失败试次={len(reg['both_fail'])}（注：重复试次不具跨题独立性，主推断以上述任务级聚类为准）"
+    )
 
-    # 4 大业务切片对比表（Slice Evaluation）
+    # 4 大业务切片对比表（按任务级首试与全试次均值并行报告）
     slice_rows = [
         {"slice": o_a.slice_name, "a": 1 if o_a.passed else 0, "b": 1 if o_b.passed else 0}
         for o_a, o_b in zip(base_res["all_outcomes"], opt_res["all_outcomes"])
     ]
     slices = slice_evaluation(slice_rows, regression_alert_pp=-0.05)
-    print("\n[业务切片评测对比表（Slice Evaluation · 4 大核心场景）]")
-    print(f"  {'业务切片':<24} | {'Trials':>6} | {'Baseline':>8} | {'Optimized':>9} | {'变化':>7} | {'McNemar p':>9} | 状态")
-    print("  " + "-" * 86)
+    print("\n[业务切片评测对比表（Slice Evaluation · 4 大核心场景，按试次汇总）]")
+    print(f"  {'业务切片':<24} | {'Trials':>6} | {'Baseline':>8} | {'Optimized':>9} | {'变化':>7} | 状态")
+    print("  " + "-" * 74)
     any_alert = False
     for s in slices:
         if s["regression_alert"]:
@@ -316,17 +338,17 @@ def main() -> None:
         flag = "🔴 切片退化告警" if s["regression_alert"] else "✅ 达标/改善"
         print(
             f"  {s['slice']:<24} | {s['n']:>6d} | {s['rate_a']:>7.1%} | {s['rate_b']:>8.1%} | "
-            f"{s['delta']:>+6.1%} | {s['p_mcnemar']:>9.4f} | {flag}"
+            f"{s['delta']:>+6.1%} | {flag}"
         )
 
     gate_pass = (
-        paired["status"] == "SIGNIFICANT_IMPROVEMENT"
+        cluster_res["status"] == "SIGNIFICANT_IMPROVEMENT"
         and len(reg["regressed"]) == 0
         and opt_res["collateral_count"] == 0
         and not any_alert
     )
     print("-" * 90)
-    print(f"最终发布决策 : {'✅ 批准发布（显著提升、零新增退化、零副作用、全切片健康）' if gate_pass else '❌ 阻断发布（请排查退化或副作用）'}")
+    print(f"最终发布决策 : {'✅ 批准发布（任务级聚类显著提升、零新增退化、零副作用、全切片健康）' if gate_pass else '❌ 阻断发布（请排查退化或副作用）'}")
     print("=" * 90)
 
 

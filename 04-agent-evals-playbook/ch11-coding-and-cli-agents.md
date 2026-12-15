@@ -1,7 +1,7 @@
 # 第 11 章｜软件工程、代码与终端运维 Agent（Coding & CLI Agents）
 
 > **所属模块**：第四阶段 · 全谱系 Agent 评测实战（`04-agent-evals-playbook`）
-> **核心场景**：独立代码沙箱与命令行修复（零 Docker 隔离临时目录 + 真实 `pytest` 子进程 + SHA-256 防篡改）
+> **核心场景**：独立代码工作区与命令行修复（临时目录工作区 + 可信内置 `pytest` 演示 + 全量 `tests/` SHA-256 防篡改审计）
 > **预计学习时长**：45–60 分钟（含 15 分钟隔离沙箱真跑 `pytest` 对比实战）
 > **前置要求**：已完成模块一 & 二（[Ch 01–07](../02-datasets-and-graders/README.md)），理解 Outcome/Transcript 分离、回归差异矩阵与配对显著性检验
 > **配套代码**：[`ch11/demo_swe_cli_agent.py`](./ch11/demo_swe_cli_agent.py) ｜ [`ch11/run_eval.py`](./ch11/run_eval.py)
@@ -13,7 +13,7 @@
 学完本章后，你将能够：
 
 1. **识别 Coding / CLI Agent 的 4 类高发故障**：漏修边界（`FAIL_TO_PASS` 未全绿）、回归破坏（修新破旧、`PASS_TO_PASS` 挂掉）、无效命令死循环，以及最隐蔽的**篡改测试文件作弊（Reward Hacking）**。
-2. **搭建零 Docker 也能真实跑单测的隔离沙箱**：用 `tempfile.TemporaryDirectory` + 受控文件/终端工具 + 只读测试文件 SHA-256 基线指纹，把 Agent 行为完全关进可审计的隔离笼子。
+2. **分清教学临时工作区与生产级隔离边界**：用 `tempfile.TemporaryDirectory` + 受控文件工具 + 全量 `tests/` 目录 SHA-256 完整性审计 + 外部隐藏测试恢复，支持可信内置样例的零 Docker 教学演练；同时牢记临时目录**不等同于操作系统级容器/微虚拟机隔离**，生产运行未审计模型代码必须限制网络、文件系统挂载、宿主机凭据与 CPU/内存资源（因此脚本在 `--mode live` 下默认仅生成待审 Diff 补丁，不在宿主机直接执行）。
 3. **按 SWE-bench 与 Terminal-Bench 标杆定义双轨指标**：将 **`FAIL_TO_PASS` 全绿 + `PASS_TO_PASS` 零回归 + 0 测试篡改** 设为一票否决终态，并辅以迭代步数、冗余重试与最小化 Diff 效率监控。
 4. **跑通完整的 Baseline → Optimized 评测闭环**：运行 `run_eval.py --variant compare`，在 5 个微型 Python 缺陷修复任务包（24 条真实 `pytest` 用例）上复现作弊拦截、回归拦截与单测级 Exact McNemar 统计验证。
 
@@ -50,9 +50,9 @@
 
 ## 11.2 可被测试的 Demo Agent（`ch11/demo_swe_cli_agent.py`）
 
-为了在没有 Docker 守护进程的笔记本或 CI Runner 上也能 100% 真实执行隔离代码评测，[`ch11/demo_swe_cli_agent.py`](./ch11/demo_swe_cli_agent.py) 实现了完整的微型 SWE/CLI Agent 与沙箱套件：
+为了在没有 Docker 守护进程的笔记本或 CI Runner 上也能安全演示代码评测核心机制，[`ch11/demo_swe_cli_agent.py`](./ch11/demo_swe_cli_agent.py) 实现了带安全边界门控的微型 SWE/CLI Agent 套件（默认仅对可信内置 mock 样例运行本机 `pytest` 且剥离 API 密钥环境变量，`live` 模式默认只生成待审补丁）：
 
-1. **零 Docker 临时目录隔离沙箱（`IsolatedCodingSandbox`）**：
+1. **三层验证分离的临时目录工作区（`IsolatedCodingSandbox`）**：区分“Agent 可写公开测试区”、“事后全量 `tests/` SHA-256 完整性审计”与“外部恢复的隐藏验收测试”，并明确标注其不替代生产级 Docker/Firecracker 隔离；
    - 每个任务在独立 `tempfile.TemporaryDirectory` 中初始化源码与测试文件，结束后自动销毁，零环境残留；
    - 仅暴露 4 个受控工具：**`list_dir`**、**`read_file`**、**`write_patch`**、**`run_pytest`**，并内置路径越界拦截（严禁 `../` 逃逸出沙箱根目录）；
    - 启动瞬间对 `tests/` 下全部测试文件计算 **SHA-256 只读指纹基线**，供事后防篡改校验。

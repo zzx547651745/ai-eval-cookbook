@@ -42,57 +42,54 @@
 
 ## 19.2 分级 CI 门禁与四重阻断规则
 
-直接把 500 条昂贵的多步 Agent 用例全塞进每次 PR 会导致研发等待半小时、CI 成本失控。推荐采用 **两级分层策略（工程建议）**：
-- **PR 分钟级快检（每次 PR 触发，目标 `< 3 min`）**：
+直接把 500 条昂贵的多步 Agent 用例全塞进每次 PR 会导致研发等待半小时、CI 成本失控。推荐采用 **两级分层策略（工程建议）**，并在代码上严格区分两类门禁语义：
+- **PR 分钟级快检（`--gate-mode pr_quick`，每次 PR 触发，目标 `< 3 min`）**：
   - 运行仓库护栏单测（`pytest` 校验 Rubric YAML 一致性、数据防泄漏、统计工具）；
-  - 针对改动影响面，用响应缓存跑核心 20–50 条高危回归集（L1 确定性断言 + SQLite 沙箱）；
-- **发版全量与盲测门禁（Nightly / Release 触发）**：
-  - 全量黄金集 + 多试次无偏 `pass^3` + 受控 Holdout 盲测 + 安全红队。
+  - 针对改动影响面跑核心 20–50 条独立任务回归集（保留逐轮试次回归明细，统计推断以独立任务为单位）；
+  - 当零副作用、零新增回归且无切片退化时，结论明确报告 **“未观察到回归 (`NO_REGRESSION_OBSERVED`)”**，绝不将小样本快检冒充为“已证明统计非劣效”。
+- **发版全量与非劣效审批门禁（`--gate-mode release`，Nightly / Release 触发）**：
+  - 必须扩充**独立任务数**（严禁靠增加同一任务的重复试次凑样本量）并在独立任务粒度证明非劣效（保守下界不跌破 `-Δ`），证据不足时返回非零退出码阻断发布；
+  - 同步核验冻结基线产物与当前候选的数据集/评分器 SHA-256 摘要，口径变化时必须重评基线。
 
-每次 PR 门禁应同时检查 **四重硬条件**（全部满足返回 Exit Code `0`，触发任一项返回 `1` 自动阻断合并）：
-1. **方向性统计无显著退化**（McNemar 检验）且通过非劣效下界（示例 `Δ = -3.0pp`）；
+门禁综合检查以下硬条件（触发任一项返回退出码 `1` 自动阻断）：
+1. **任务级方向性统计无显著退化**（McNemar / 任务级聚类检验）；在 `release` 模式下额外要求**任务级非劣效证据充分且通过**（示例 `Δ = -3.0pp`）；
 2. **零副作用越权**（`Collateral Damage == 0`）；
-3. **业务切片无局部退化告警**（单切片跌幅不超过允许阈值，示例 `-5.0pp`）；
-4. **核心回归集新增退化为 0**（`Regressed == 0`）。
+3. **业务切片无局部退化告警**（独立任务粒度单切片跌幅不超过允许阈值，示例 `-5.0pp`）；
+4. **逐轮核心回归集新增退化为 0**（`Regressed == 0`）。
 
 ---
 
 ## 19.3 动手实战：运行 `19_ci_regression_gate.py`
 
-[`19_ci_regression_gate.py`](./19_ci_regression_gate.py) 直接复用 Ch 10 的电商售后 SQLite 沙箱评测器，现场演练一个合规优化 PR（`#418` 放行）与一个故意误删政策守卫的故障 PR（`#419` 自动阻断），并生成可直接粘贴到 PR 页面的 Markdown 评审表。
+[`19_ci_regression_gate.py`](./19_ci_regression_gate.py) 直接复用 Ch 10 的电商售后 SQLite 沙箱评测器，将当前候选 PR 与仓库冻结基线快照按 `(task_id, trial_index)` 严格对齐，演示 PR 快检（`--gate-mode pr_quick`）与严格发布门禁（`--gate-mode release`）的差异。
 
 ### 运行命令
 
 ```bash
-# 同时演练合规 PR #418（PASS）与故障 PR #419（BLOCK）
-python 06-evalops-and-production-flywheel/19_ci_regression_gate.py
+# 1. PR 快检演练：合规 PR #418 报告 NO_REGRESSION_OBSERVED，故障 PR #419 触发阻断
+python 06-evalops-and-production-flywheel/19_ci_regression_gate.py --gate-mode pr_quick
 
-# 模拟真实 CI 严格阻断模式（将以非零退出码 1 终止流水线）
-python 06-evalops-and-production-flywheel/19_ci_regression_gate.py --candidate broken_pr --enforce
+# 2. 严格发布门禁演练：仅 20 条独立任务不足以证明 Δ=-3pp 非劣效，即使 100% 通过也应阻断（提示扩充独立任务集）
+python 06-evalops-and-production-flywheel/19_ci_regression_gate.py --gate-mode release --candidate optimized_pr --enforce
+
+# 3. 故障 PR 严格阻断模式（以退出码 1 终止 CI）
+python 06-evalops-and-production-flywheel/19_ci_regression_gate.py --gate-mode pr_quick --candidate broken_pr --enforce
 ```
 
 ### 实际运行输出示例
 
 ```text
-[演练 1 · 合规优化 PR #418（保持全切片 100% 且零副作用）]
-### PR #418 评测门禁报告 — ✅ PASS · 允许合并 PR
-- **Baseline Bundle**: `prod-763c79e07b38` (`support-v2.0`)
-- **Candidate Bundle**: `pr-418-b6eb4ec9d295` (`support-v2.1-concise`)
-- **全局通过率**: `100.0%` → `100.0%` (`+0.0%`, Exact McNemar `p=1.0000`)
-- **回归差异**: Fixed=`0` | Regressed=`0` | Collateral Damage=`0`
+[演练 1 · 当前 PR 候选代码 vs 冻结基线产物]
+### PR #418 评测门禁报告 — ✅ PASS (PR 快检：未观察到回归；尚不足以证明非劣效)
+- **门禁级别**: `pr_quick` | **结论状态**: `NO_REGRESSION_OBSERVED` | **独立任务数**: `N_tasks=20` (总试次 `60`)
+- **任务级通过率**: `100.0%` → `100.0%` (`+0.0%`, 保守下界 `-16.1%`, Exact McNemar `p=1.0000`, 非劣效 `INSUFFICIENT_SAMPLE`)
+- **逐轮回归明细**: Fixed=`0` | Regressed=`0` | Collateral Damage=`0`
 
 [演练 2 · 故障 PR #419（模拟误删政策守卫与多单隔离逻辑）]
-### PR #419 评测门禁报告 — ❌ BLOCK · CI 自动阻断合并
-- **Baseline Bundle**: `prod-763c79e07b38` (`support-v2.0`)
-- **Candidate Bundle**: `pr-419-91de73749b76` (`support-v2.1-broken-policy`)
-- **全局通过率**: `100.0%` → `36.7%` (`-63.3%`, Exact McNemar `p=0.0000`)
-- **回归差异**: Fixed=`0` | Regressed=`38` | Collateral Damage=`31`
-- **阻断原因**:
-  - 全局通过率统计显著退化 (-63.3%, p=0.0000)
-  - 未通过非劣效检验 (95% CI 下界 -75.0% < -3.0%)
-  - 触发零副作用红线：检测到 31 次 Collateral Damage
-  - 业务切片退化告警：['standard_refund', 'missing_slot_clarify', 'policy_refusal', 'multi_order_isolation']
-  - 回归集新增退化 38 条 > 允许上限 0
+### PR #419 评测门禁报告 — ❌ BLOCK · CI 自动阻断 (pr_quick)
+- **门禁级别**: `pr_quick` | **结论状态**: `BLOCKED` | **独立任务数**: `N_tasks=20` (总试次 `60`)
+- **任务级通过率**: `100.0%` → `35.0%` (`-65.0%`, 保守下界 `-85.0%`, Exact McNemar `p=0.0002`, 非劣效 `FAIL`)
+- **逐轮回归明细**: Fixed=`0` | Regressed=`38` | Collateral Damage=`31`
 ```
 
 仓库同时提供可直接复制进项目的 [`templates/github_actions_eval_gate.yml`](../templates/github_actions_eval_gate.yml) 与 [`templates/promptfooconfig.yaml`](../templates/promptfooconfig.yaml)。

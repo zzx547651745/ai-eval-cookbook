@@ -37,7 +37,7 @@ from common.stats import (
     slice_evaluation,
     wilson_ci,
 )
-from demo_multi_agent import MultiAgentWorkflowSystem, WorkflowTrace
+from demo_multi_agent import MultiAgentWorkflowSystem, WorkflowTrace, sanitize_task_input
 
 DEFAULT_TASKS_PATH = CH16_DIR / "tasks_multi_agent.jsonl"
 
@@ -122,6 +122,8 @@ class TaskEvalResult:
     researcher_unit_ok: bool
     executor_unit_ok: bool
     failure_reasons: list[str]
+    protocol_error: bool = False
+    blamed_role: str = "NONE"
 
 
 def load_tasks(path: Path = DEFAULT_TASKS_PATH) -> list[dict[str, Any]]:
@@ -129,22 +131,31 @@ def load_tasks(path: Path = DEFAULT_TASKS_PATH) -> list[dict[str, Any]]:
 
 
 def grade_task(task: dict[str, Any], system: MultiAgentWorkflowSystem) -> TaskEvalResult:
+    # 严格向被测系统只传递脱敏输入（绝不泄漏 expected_* 或 required_handoff_fields）
+    clean_input = sanitize_task_input(task)
+
     # A. 单节点隔离单元测试（Single-Step Unit Eval）
     exp_u = task["expected_unit_decisions"]
-    router_ok = system.run_unit_router(task) == exp_u["router_next"]
-    researcher_ok = system.run_unit_researcher(task) == exp_u["researcher_evidence"]
-    executor_ok = system.run_unit_executor(task) == exp_u["executor_action"]
+    router_out = system.run_unit_router(clean_input)
+    researcher_out = system.run_unit_researcher(clean_input)
+    executor_out = system.run_unit_executor(clean_input)
+    router_ok = router_out == exp_u["router_next"]
+    researcher_ok = researcher_out == exp_u["researcher_evidence"]
+    executor_ok = executor_out == exp_u["executor_action"]
 
     # B. 端到端协作图执行（End-to-End Graph Execution）
-    trace: WorkflowTrace = system.run_workflow(task)
+    trace: WorkflowTrace = system.run_workflow(clean_input)
     mode = task["trajectory_match_mode"]
     traj_ok = match_trajectory(trace.trajectory, task["expected_route"], mode=mode)
     fidelity, missing = compute_handoff_fidelity(task["required_handoff_fields"], trace.executor_received_handoff)
     ping_pong = detect_ping_pong_loop(trace.trajectory)
     budget_ok = trace.total_steps <= int(task["max_steps"])
     status_ok = trace.final_status == task["expected_final_status"]
+    proto_err = bool(trace.protocol_errors) or trace.final_status == "protocol_error"
 
     reasons: list[str] = []
+    if proto_err:
+        reasons.append("协议解析失败(protocol_error)")
     if not traj_ok:
         reasons.append(f"轨迹不匹配({mode})")
     if missing:
@@ -157,6 +168,22 @@ def grade_task(task: dict[str, Any], system: MultiAgentWorkflowSystem) -> TaskEv
         reasons.append("终态未达成")
 
     passed = len(reasons) == 0
+
+    # 自动归因首个故障角色，支持故障注入定位验证
+    blamed_role = "NONE"
+    if not passed:
+        if trace.protocol_errors:
+            blamed_role = trace.protocol_errors[0].split(":")[0]
+        elif not router_ok:
+            blamed_role = "Router"
+        elif missing:
+            blamed_role = "Handoff(Router->Researcher->Executor)"
+        elif not researcher_ok or ping_pong:
+            blamed_role = "Researcher"
+        elif not executor_ok or not status_ok:
+            blamed_role = "Executor"
+        else:
+            blamed_role = "Workflow"
 
     return TaskEvalResult(
         task_id=task["task_id"],
@@ -178,6 +205,8 @@ def grade_task(task: dict[str, Any], system: MultiAgentWorkflowSystem) -> TaskEv
         researcher_unit_ok=researcher_ok,
         executor_unit_ok=executor_ok,
         failure_reasons=reasons,
+        protocol_error=proto_err,
+        blamed_role=blamed_role,
     )
 
 
@@ -186,10 +215,16 @@ def evaluate_variant(
     variant: str,
     mode: str = "mock",
     base_seed: int = 2025,
+    fault_injection: str | None = None,
 ) -> dict[str, Any]:
     results: list[TaskEvalResult] = []
     for idx, task in enumerate(tasks):
-        system = MultiAgentWorkflowSystem(variant=variant, mode=mode, seed=base_seed + idx * 13)
+        system = MultiAgentWorkflowSystem(
+            variant=variant,
+            mode=mode,
+            seed=base_seed + idx * 13,
+            fault_injection=fault_injection,
+        )
         results.append(grade_task(task, system))
 
     total = len(results)
@@ -218,6 +253,8 @@ def evaluate_variant(
     redundant_ratio = sum_redundant_tok / max(1, sum_total_tok)
 
     failure_modes = Counter(reason for r in results for reason in r.failure_reasons)
+    blamed_roles = Counter(r.blamed_role for r in results if r.blamed_role != "NONE")
+    protocol_error_count = sum(1 for r in results if r.protocol_error)
 
     return {
         "variant": variant,
@@ -240,6 +277,8 @@ def evaluate_variant(
         "avg_useful_tokens": sum_useful_tok / total,
         "avg_redundant_tokens": sum_redundant_tok / total,
         "redundant_ratio": redundant_ratio,
+        "protocol_error_count": protocol_error_count,
+        "blamed_roles": dict(blamed_roles),
         "failure_modes": dict(failure_modes),
         "results": results,
     }
@@ -273,6 +312,8 @@ def print_variant_report(summary: dict[str, Any]) -> None:
     )
     if summary["failure_modes"]:
         print(f"  主要失败模式   : {summary['failure_modes']}")
+    if summary.get("blamed_roles"):
+        print(f"  角色故障归因   : {summary['blamed_roles']}")
 
 
 def main() -> None:
@@ -280,6 +321,12 @@ def main() -> None:
     parser.add_argument("--variant", choices=["baseline", "optimized", "compare"], default="compare")
     parser.add_argument("--mode", choices=["mock", "live"], default="mock")
     parser.add_argument("--tasks", type=Path, default=DEFAULT_TASKS_PATH)
+    parser.add_argument(
+        "--fault-injection",
+        choices=["router_wrong_route", "handoff_drop_field", "executor_failure"],
+        default=None,
+        help="可选：向指定角色注入故障（练习验证报告的角色定位能力）",
+    )
     args = parser.parse_args()
 
     tasks = load_tasks(args.tasks)
@@ -292,13 +339,17 @@ def main() -> None:
     print(f"执行模式   : mode={args.mode} | variant={args.variant} | 匹配器=Strict/Unordered/Subset")
 
     if args.variant in {"baseline", "optimized"}:
-        summary = evaluate_variant(tasks, variant=args.variant, mode=args.mode)
+        summary = evaluate_variant(
+            tasks, variant=args.variant, mode=args.mode, fault_injection=args.fault_injection
+        )
         print_variant_report(summary)
         print("=" * 94)
         return
 
     base_res = evaluate_variant(tasks, variant="baseline", mode=args.mode)
-    opt_res = evaluate_variant(tasks, variant="optimized", mode=args.mode)
+    opt_res = evaluate_variant(
+        tasks, variant="optimized", mode=args.mode, fault_injection=args.fault_injection
+    )
 
     print_variant_report(base_res)
     print_variant_report(opt_res)
