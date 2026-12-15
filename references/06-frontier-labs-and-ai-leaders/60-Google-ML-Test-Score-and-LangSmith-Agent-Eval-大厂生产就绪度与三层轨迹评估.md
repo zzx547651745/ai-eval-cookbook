@@ -1,58 +1,49 @@
-# Google ML Test Score 与大厂生产三层轨迹评测实践（Google Research / LangChain 中文精译）
+# Google ML Test Score 导读、三层评测示例与 LangChain 工具使用基准译文
 
 - **英文原标题**：
   1. *The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction*（Google Research, IEEE Big Data 2017）
-  2. *LangSmith Evaluation & Agent Testing Hierarchy*（LangChain Engineering Docs）
+  2. *Benchmarking Agent Tool Use*（The LangChain Team，2023 年 12 月 19 日）
 - **作者 / 机构**：Eric Breck, Shanqing Cai, Eric Nielsen, Michael Salib, D. Sculley（Google）｜ LangChain / LangSmith 团队
 - **原文链接**：
-- **原文 HTML 链接**：[https://www.langchain.com/blog/benchmarking-agent-tool-use](https://www.langchain.com/blog/benchmarking-agent-tool-use)
-  - Google ML Test Score：https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/
-  - LangSmith Evaluation 文档：https://docs.smith.langchain.com/evaluation
-  - LangChain Agent Tool Use 评测博客：https://blog.langchain.dev/benchmarking-agent-tool-use/
+  - Google ML Test Score（导读来源）：https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/
+  - LangSmith Evaluation 文档（导读来源）：https://docs.smith.langchain.com/evaluation
+  - LangChain Agent Tool Use 评测博客（第四节全文译文来源）：https://www.langchain.com/blog/benchmarking-agent-tool-use
 - **对应教程章节**：Ch 01（从 ML 生产验收演进到 LLM 上线清单）、Ch 15（多步轨迹三层测试）、Ch 18–19（CI 门禁与线上反馈飞轮）
 
 ---
 
-## 一、Google《ML Test Score》：AI 上线验收清单的工程鼻祖
+## 一、Google 的机器学习生产就绪度评分表
 
-早在 2017 年，Google 团队总结海量生产级机器学习系统事故后，提出了包含 **4 大维度、28 项具体测试与监控项**的《ML Test Score》评分表，奠定了整个 AI 工程“上线就绪度门禁（Production Readiness Checklist）”的方法论基石：
+Google 团队在 2017 年的《The ML Test Score》中列出四个维度、28 项测试与监控要求。以下例子是课程对原框架的应用，并非论文的逐项译文。
 1. **数据与特征测试（Tests for Features and Data）**：输入 Schema 校验、分布漂移检测、隐私合规检查（在 LLM 时代演进为：输入长度/PII 护栏、RAG 语料新鲜度与权限隔离检查）。
 2. **模型开发与质量测试（Tests for Model Development）**：代码审查、离线质量与线上指标相关性验证、切片分桶评测（防整体均值掩盖长尾人群崩坏）、模型对比基线门禁。
 3. **基础设施与发布测试（Tests for ML Infrastructure）**：流水线可复现性、集成测试、**上线前灰度验证与一键快速回滚演练（Rollback）**。
 4. **线上监控与告警测试（Monitoring Tests）**：训练-线上服务偏差（Training-Serving Skew）、延迟与吞吐实时监控、数值与语义质量持续漂移告警。
 
-> **核心打分机制**：每个维度取最低单项得分作为木桶短板分——提醒团队：**上线可靠性取决于最薄弱的那一块短板，而不是你模型刷得有多高**。
+> **原论文计分规则**　每项测试若由人工执行，并记录和分享结果，得 0.5 分。能定期自动重复执行，得 1 分。先分别对四个维度的各项得分求和，再取四个总分中的最小值作为 ML Test Score。例如，四项小计为 6、5、4.5、6.5 时，最终得分为 4.5。详见 [2017 年论文第 7 页](https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/aad9f93b86b7addfea4c419b9100c6cdd26cacea.pdf#page=7)。
 
 ---
 
-## 二、现代大厂 Agent 评测三层粒度体系（LangChain / LangSmith & DoorDash 生产实践）
+## 二、Agent 评测的三种粒度（课程示例）
 
-面向现代多步 Agent（如客服、搜索、研发助手），一线大厂工程实践将离线测试与线上观测统一划分为**三层评测粒度**：
+面向现代多步 Agent（如客服、搜索、研发助手），本教程将离线测试与线上观测按考察对象划分为**三层评测粒度**：
 1. **Run Level（单步/节点级）**：针对单个 LLM 调用或工具调用做快速、低成本验证（JSON Schema 合规、工具参数准确、单步分类与抽取精度）。
 2. **Trace Level（全链路轨迹级）**：审查完整单次请求的多步执行路径——不仅看最终答案是否正确，还校验工具调用顺序（Strict / Unordered / Subset Match）、步数效率与是否绕开业务政策。
-3. **Thread Level（多轮会话级）**：借助基于历史真实对话构建的用户模拟器（如 DoorDash 等大厂的离线模拟评估平台），在数分钟内并行跑完数千通多轮对话，在切模型或改 Prompt 上线前把回归风险拦截在发布门外。
+3. **Thread Level（多轮会话级）**：用脱敏的多轮对话或用户模拟器，检查智能体能否记住前文约束、处理用户改口并完成任务。
 
 ---
 
 ## 三、对本教程的串联价值
 
-- Google《ML Test Score》提供了**上线验收 P0 清单的顶层治理框架**，而 LangSmith / 大厂三层粒度体系给出了 **Agent 从单步 → 轨迹 → 多轮会话 → 线上 Trace 回流数据集** 的完整工程落地路径。
+- 可以用 Google 的评分表检查上线准备情况，再从会话追溯到具体请求和工具调用，把确认的失败案例加入回归集。
 
 ---
 
-## 四、原文正文逐句完整翻译
+## 四、LangChain 工程博客全文中文翻译
 
-> 说明：以下为原论文 HTML 正文（[https://www.langchain.com/blog/benchmarking-agent-tool-use](https://www.langchain.com/blog/benchmarking-agent-tool-use)）逐句完整中译，完整保留原文结构、居中原图、数据表格与数学公式。
+> 说明：以下为 LangChain 工程博客 *Benchmarking Agent Tool Use*（[https://www.langchain.com/blog/benchmarking-agent-tool-use](https://www.langchain.com/blog/benchmarking-agent-tool-use)）正文中文翻译，保留原文结构、插图、表格与公式；前文第一至第三节则整理自 Google《The ML Test Score》论文与 LangSmith 官方 Evaluation 文档作为导读。
 
 ### 智能体工具使用基准测试（Benchmarking Agent Tool Use）
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_01_36c556ae.svg" alt="图 1" />
-</p>
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_02_454434fa.svg" alt="图 2" />
-</p>
 
 智能体（Agent）或许是*最具代表性的*[“杀手级”LLM 应用](https://www.latent.space/p/agents?ref=blog.langchain.com)，但构建和评估智能体并非易事。函数调用（Function Calling）是高效使用工具的一项关键技能，然而目前并没有太多优秀的基准测试（Benchmark）能够衡量函数调用的性能。今天，我们非常高兴地发布[四个全新的测试环境](https://langchain-ai.github.io/langchain-benchmarks/notebooks/tool_usage/intro.html?ref=blog.langchain.com)，用于[对 LLM 高效使用工具完成任务的能力进行基准评测](https://www.langchain.com/resources/llm-evaluation-benchmarks)。我们希望这能让所有人更轻松地测试不同的 LLM 与提示词（Prompting）策略，从而发掘出能够带来最佳智能体行为的方案。
 
@@ -177,7 +168,11 @@
 
 上图展示了每个智能体在给定数据集上的平均正确率。误差棒代表标准误（Standard Error）：
 
-\( \text{Standard Error} = \hat{p}\pm\sqrt{\frac{p \times (1 - p)}{n}}\)
+$$
+\text{Standard Error} = \hat{p} \pm \sqrt{\frac{p \times (1 - p)}{n}}
+$$
+
+> **译者注**：上式忠实保留自 LangChain 原文博客，但原式存在统计学表述偏差——将“点估计加减标准误的误差棒端点”直接写成了标准误本身，且根号内混用了总体比例 $p$ 与样本估计 $\hat{p}$。对于独立同分布的二元样本，估计标准误应为 $SE = \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$，而 $\pm 1\text{ SE}$ 误差棒区间端点为 $\hat{p} \pm SE$。
 
 经过微调的 `mistral-7b-instruct-v0.1` 模型表现如此之差，令我们感到意外。为什么它在这个任务上举步维艰？让我们回看它的一次运行记录，看看哪里有改进空间。对于数据点 ["aaa"（查看运行记录链接）](https://smith.langchain.com/public/ff14ecb2-3664-4c4a-b2dc-d8aa9fd2185d/d/b35a7f62-4ed2-4473-825d-05ac52ed6c4f/p/r/b8b01e0d-eae1-4978-aafd-4b34c86d7591?ref=blog.langchain.com)，模型首先调用了 "a"，随后以文本形式回复了 "a"，并附带了一个针对字母 "b" 的格式错误的函数调用。随后智能体便直接返回结束了。
 
@@ -316,6 +311,8 @@
 
 在这个案例中，`GPT-4` 正确发起了第一次调用 `get_users_by_name("Frank")`。工具返回了关于 "Frank the Cat" 的信息。模型随后判定这与用户询问的 "frank" 不匹配，于是转而查询 "Even"。由于没有直接匹配的结果，智能体便放弃了，回复称找不到名为 "Even" 的用户。虽然对 "Frank the cat" 信心不足是可以理解的，但智能体既没有将其视作可能的匹配项，也没有在给用户的最终回复中提及它，这意味着用户无法有效地提供反馈来帮助智能体自我纠正。
 
+> 译者注：原文在 Alice 示例中写作 `find_users_by_name`，在 Frank 示例中写作 `get_users_by_name`。两处按原样保留。
+
 #### 🌌 多元宇宙数学（Multiverse Math）
 
 LLM 常被宣传为“推理机器（reasoning machines）”，但它们在实际中的“推理”能力到底如何？
@@ -354,7 +351,7 @@ LLM 常被宣传为“推理机器（reasoning machines）”，但它们在实�
 
 <div align="center">
 
-*在该任务中，GPT-4 并不能稳定地超越 gpt-3.5 或 claude-2.1（甚至不如开源的 mistral-7b 模型）。当任务超出分布范围时，规模扩大并不一定能带来质量提升。*
+*在该任务中，GPT-4 并不能稳定地超越 gpt-3.5 或 claude-2.1，甚至也不能稳定地超过开源的 mistral-7b 模型。当任务超出分布范围时，规模扩大并不一定能带来质量提升。*
 
 </div>
 
@@ -375,6 +372,8 @@ LLM 常被宣传为“推理机器（reasoning machines）”，但它们在实�
 
 </div>
 
+> 译者注：英文图注写作 65,589，截图中模型实际回答为 65,889，与通常的除法结果一致。本题按工具输出 32,944.5 判分。
+
 尽管 `GPT-4` 智能体正确调用了 `divide()` 工具，但它忽略了工具的输出结果，转而给出了它自己认为正确的答案。即便给智能体的指令明确要求它只能依赖工具输出来作答，这种情况依然发生了。
 
 由 Anyscale 针对函数调用进行微调的开源模型 `mistral-7b-instruct-v0.1` 在该任务上表现得出奇地好。与其他任务相比，这个数据集平均而言需要多次工具调用的问题*更少*。该模型在简单的打字机任务上屡屡失败，却在这里表现尚可，这一现象凸显了仅在单跳（1-hop）函数调用上进行微调可能会导致意料之外的性能退化。
@@ -389,96 +388,10 @@ LLM 常被宣传为“推理机器（reasoning machines）”，但它们在实�
   <img src="./assets/60-langchain-agent-eval/fig_18_5dccf77b.png" alt="图 18" />
 </p>
 
-安全过滤器（Safety Filters）固然有用，但如果误报率（False Positive Rate）过高，就会影响你的服务质量。
+安全过滤器（Safety Filters）固然有用，但如果误报率（False Positive Rate）过高，可能影响服务质量。
 
 最后，我们的测试结果表明，在工具使用方面显然迫切需要更好的开源替代方案。开源社区正在迅速开发更优秀的函数调用模型，我们预计很快就会有更具竞争力的选项被广泛提供。如果想在这些基准上测试你的函数调用模型，请参考[这里的说明](https://langchain-ai.github.io/langchain-benchmarks/notebooks/tool_usage/intro.html?ref=blog.langchain.com)；或者如果你想让我们运行某个特定模型，欢迎[在 GitHub 仓库中提交 Issue](https://github.com/langchain-ai/langchain-benchmarks/issues?ref=blog.langchain.com)。我们非常期待看到这些测试结果被不断刷新！
 
 #### 总结（Conclusion）
 
 感谢阅读！我们很乐意听取你的反馈，了解你还希望在这些环境中看到哪些其他模型与架构的测试，以及还有哪些测试能帮助*你*在应用中更轻松地使用智能体。你也可以通过以下链接查看我们此前关于[文档问答（Document Q&A）](https://blog.langchain.com/public-langsmith-benchmarks/)、[信息抽取（Extraction）](https://blog.langchain.com/extraction-benchmarking/)、[半结构化表格问答（Q&A over semi-structured tables）](https://blog.langchain.com/benchmarking-rag-on-tables/)以及[多模态推理能力（Multimodal reasoning abilities）](https://blog.langchain.com/multi-modal-rag-template/)的研究成果。此外，你还可以通过运行 [`langchain-benchmarks`](https://github.com/langchain-ai/langchain-benchmarks?ref=blog.langchain.dev) 软件包中的 Notebook 来亲自复现这些结果。再次感谢！
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_19_42c3f9df.png" alt="图 19" />
-</p>
-
-##### 相关内容（Related content）
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_20_a551a2b5.png" alt="Building Long-Running Agents with ScaleDown and Deep Agents" />
-</p>
-
-<div align="center">
-
-*使用 ScaleDown 与 Deep Agents 构建长时运行智能体*
-
-</div>
-
-###### 使用 ScaleDown 与 Deep Agents 构建长时运行智能体
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_21_f57443fa.png" alt="图 21" />
-</p>
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_22_1b70d65d.jpeg" alt="图 22" />
-</p>
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_23_05907b9a.jpeg" alt="Neal Patel" />
-</p>
-
-<div align="center">
-
-*Neal Patel*
-
-</div>
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_24_cdebbc9e.svg" alt="图 24" />
-</p>
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_25_b1c7e614.png" alt="How to Build a Model Router in the Harness" />
-</p>
-
-<div align="center">
-
-*如何在 Harness 中构建模型路由器*
-
-</div>
-
-###### 如何在 Harness 中构建模型路由器
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_26_f57443fa.png" alt="图 26" />
-</p>
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_27_a1387214.png" alt="图 27" />
-</p>
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_28_cdebbc9e.svg" alt="图 28" />
-</p>
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_29_a87cec9e.png" alt="图 29" />
-</p>
-
-###### 使用 Jev 构建 Harness
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_30_f57443fa.png" alt="图 30" />
-</p>
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_31_c240ac12.png" alt="图 31" />
-</p>
-
-<p align="center">
-  <img src="./assets/60-langchain-agent-eval/fig_32_cdebbc9e.svg" alt="图 32" />
-</p>
-
-##### 洞察你的智能体究竟在做什么
-
-我们的智能体工程平台 LangSmith 可帮助开发者调试每一次智能体决策、评估变更并一键部署。

@@ -2,48 +2,47 @@
 
 - **英文原标题**：OpenTelemetry Semantic Conventions for Generative AI (`gen_ai.*`)
 - **发布机构**：Cloud Native Computing Foundation (CNCF) — OpenTelemetry GenAI SIG
-- **原文链接**：
-- **原文 HTML 链接**：[https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md)
+- **原文链接**：[规范总览](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/README.md) 与[客户端 Span](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-spans.md)，对应提交 ab8dae5c9d（开发中）。
   - 官方文档入口：https://opentelemetry.io/docs/specs/semconv/gen-ai/
-  - 规范源码（Span 定义）：https://github.com/open-telemetry/semantic-conventions/blob/main/model/gen-ai/spans.yaml
+  - 规范源码（Span 定义）：https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/model/gen-ai/spans.yaml
 - **对应教程章节**：Ch 18（评测基础设施）、Ch 19（生产全链路观测与 OTel 标准）
 
 ---
 
 ## 一、为什么要引入 OpenTelemetry GenAI 规范
 
-在标准化之前，每个编排框架（LangChain、LlamaIndex 等）与每家可观测厂商都各自定义私有 Trace 字段，导致严重的**厂商锁定（Vendor Lock-in）**与跨系统看板割裂。OpenTelemetry GenAI 语义规范通过统一的 `gen_ai.*` 命名空间，让工程团队做到**“埋点一次，任意后端通用（Langfuse / Phoenix / Datadog / Grafana Tempo / 自建数仓）”**。
+当各框架和观测后端使用不同的字段表示同一次模型调用时，跨系统查询需要转换字段。采用 OpenTelemetry 的 GenAI 语义约定可以减少这类转换，具体兼容性取决于插桩与后端支持的版本。
 
 ---
 
 ## 二、核心语义属性结构（中文解析）
 
 ### 1. 基础 LLM 调用 Span 核心属性
-- `gen_ai.system` / `gen_ai.provider.name`：模型提供商标识（如 `openai`、`anthropic`、`gemini`、`aws.bedrock`）。
+- `gen_ai.provider.name`：模型提供商标识（如 `openai`、`anthropic`、`gcp.gemini`、`aws.bedrock`）。
 - `gen_ai.operation.name`：操作类型（如 `chat`、`text_completion`、`embeddings`、`execute_tool`）。
 - `gen_ai.request.model` / `gen_ai.response.model`：请求目标模型与实际响应模型。
-- `gen_ai.request.temperature` / `top_p` / `max_tokens`：推理关键超参，保障问题可复现。
+- `gen_ai.request.temperature` / `gen_ai.request.top_p` / `gen_ai.request.max_tokens`：推理关键超参，便于对照调用条件。
 - `gen_ai.usage.input_tokens` & `gen_ai.usage.output_tokens`：标准 Token 计量（支撑 FinOps 成本核算）。
 - `gen_ai.response.finish_reasons`：结束原因（精准区分正常结束 `stop`、截断 `length`、工具调用 `tool_calls` 或安全过滤 `content_filter`）。
 - `gen_ai.input.messages` / `gen_ai.output.messages`：对话载荷正文（规范明确要求设为 **Opt-in 显式开启**，以防无意泄露用户 PII 隐私或机密数据）。
 
 ### 2. 智能体（Agentic）与 MCP 扩展语义
 现代 AI 应用不再是单次 API 调用，OTel GenAI 规范进一步扩展了多步智能体追踪层级：
-- **Agent / Task / Action 层级**：映射规划节点、检索（Retriever）、工具执行（Tool Call）、记忆读写与多智能体协同交接；
+- **智能体与工作流**：可分别记录智能体调用、规划、检索、工具执行和记忆操作。下文列出操作名，具体层级由应用决定。
 - **MCP（Model Context Protocol）追踪**：标准化记录 MCP 工具发现、参数调用、资源读取耗时与异常。
 
 ---
 
 ## 三、生产落地边界与最佳实践
 
-1. **数据面与控制面分离**：OpenTelemetry 是**观测数据面**（负责无侵入采集 Trace、延迟、Token、错误与工具路径），不直接承担语义打分与幻觉评测；评测引擎（Control Plane）应作为下游消费者读取 OTel 数据流进行异步评分与数据回流。
-2. **隐私脱敏与尾部采样**：在 OTel Collector 边缘侧对 `input/output messages` 执行 PII 脱敏，并对大文本载荷启用**尾部采样（Tail-based Sampling）**——报错、慢请求、高费用或用户点踩的 Trace 100% 保留，常规正常流量按比例抽样以控制存储成本。
+1. **采集与评分分工**。通过插桩记录调用轨迹、延迟、Token 用量及工具结果。下游评测程序可以根据需要读取这些记录，执行语义评分。该部署方案为工程示例。
+2. **控制数据采集范围**。先明确允许记录的字段，在导出前移除不必要的个人信息。若按错误、延迟或反馈选择保留哪些轨迹，应记录抽样规则，以便解释后续统计结果。
 
 ---
 
-## 四、原文正文逐句完整翻译
+## 四、原文正文中文译文
 
-> 说明：以下为原论文 HTML 正文（[https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md)）逐句完整中译，完整保留原文结构、居中原图、数据表格与数学公式。
+> 说明：下文依次翻译上述两个文件。规范尚在开发，文中的“必须”“应当”“可以”分别对应 MUST、SHOULD、MAY。末尾的 TODO 为原文占位。
 
 ### 生成式 AI 系统的语义规范
 
@@ -51,30 +50,30 @@
 
 生成式 AI（Generative AI）操作的语义规范针对以下信号定义：
 
-* [客户端推理（Client Inference）](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/client-inference.md)：生成式 AI 推理操作的语义规范——*Span、事件和指标*。
-* [客户端嵌入（Client Embeddings）](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/client-embeddings.md)：生成式 AI 嵌入（embeddings）操作的语义规范——*Span、事件和指标*。
-* [工具执行（Execute Tool）](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/execute-tool.md)：生成式 AI 工具执行的语义规范——*Span、事件和指标*。
-* [检索（Retrieval）](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/retrieval.md)：生成式 AI 检索操作的语义规范——*Span 和指标*。
-* [客户端智能体调用（Client Agent Invocations）](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/client-invoke-agent.md)：生成式 AI 远程智能体（agent）调用的语义规范——*Span 和指标*。
-* [事件（Events）](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/gen-ai-events.md)：生成式 AI 输入和输出的语义规范——*事件*。
-* [异常（Exceptions）](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/gen-ai-exceptions.md)：生成式 AI *异常*的语义规范。
-* [指标（Metrics）](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/gen-ai-metrics.md)：生成式 AI 操作的语义规范——*指标*。
-* [推理 Token 指标（Inference Token Metrics）](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/gen-ai-token-metrics.md)：生成式 AI 推理 Token 指标的语义规范——*指标*。
-* [模型 Span（Model spans）](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/gen-ai-spans.md)：生成式 AI 模型操作的语义规范——*Span 和事件*。
-* [实时内容生成（Realtime content generation）](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/gen-ai-realtime.md)：生成式 AI 实时双向流式操作的语义规范。
-* [智能体 Span（Agent spans）](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/gen-ai-agent-spans.md)：生成式 AI 智能体操作的语义规范——*Span 和事件*。
+* [客户端推理（Client Inference）](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/client-inference.md)：生成式 AI 推理操作的语义规范——*Span、事件和指标*。
+* [客户端嵌入（Client Embeddings）](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/client-embeddings.md)：生成式 AI 嵌入（embeddings）操作的语义规范——*Span、事件和指标*。
+* [工具执行（Execute Tool）](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/execute-tool.md)：生成式 AI 工具执行的语义规范——*Span、事件和指标*。
+* [检索（Retrieval）](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/retrieval.md)：生成式 AI 检索操作的语义规范——*Span 和指标*。
+* [客户端智能体调用（Client Agent Invocations）](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/client-invoke-agent.md)：生成式 AI 远程智能体（agent）调用的语义规范——*Span 和指标*。
+* [事件（Events）](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-events.md)：生成式 AI 输入和输出的语义规范——*事件*。
+* [异常（Exceptions）](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-exceptions.md)：生成式 AI *异常*的语义规范。
+* [指标（Metrics）](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-metrics.md)：生成式 AI 操作的语义规范——*指标*。
+* [推理 Token 指标（Inference Token Metrics）](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-token-metrics.md)：生成式 AI 推理 Token 指标的语义规范——*指标*。
+* [模型 Span（Model spans）](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-spans.md)：生成式 AI 模型操作的语义规范——*Span 和事件*。
+* [实时内容生成（Realtime content generation）](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-realtime.md)：生成式 AI 实时双向流式操作的语义规范。
+* [智能体 Span（Agent spans）](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-agent-spans.md)：生成式 AI 智能体操作的语义规范——*Span 和事件*。
 
 针对以下特定技术的 GenAI 系统，也定义了专属语义规范：
 
-* [Anthropic](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/anthropic.md)：Anthropic 的语义规范。
-* [Azure AI Inference](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/azure-ai-inference.md)：Azure AI Inference 的语义规范。
-* [AWS Bedrock](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/aws-bedrock.md)：AWS Bedrock 的语义规范。
-* [OpenAI](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/openai.md)：OpenAI 的语义规范。
+* [Anthropic](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/anthropic.md)：Anthropic 的语义规范。
+* [Azure AI Inference](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/azure-ai-inference.md)：Azure AI Inference 的语义规范。
+* [AWS Bedrock](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/aws-bedrock.md)：AWS Bedrock 的语义规范。
+* [OpenAI](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/openai.md)：OpenAI 的语义规范。
 
 另请参阅：
 
-* [Agent2Agent 协议（Agent2Agent Protocol）](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/a2a.md)：[A2A](https://a2a-protocol.org) 的语义规范
-* [模型上下文协议（Model Context Protocol）](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/mcp.md)：[MCP](https://modelcontextprotocol.io) 的语义规范
+* [Agent2Agent 协议（Agent2Agent Protocol）](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/a2a.md)：[A2A](https://a2a-protocol.org) 的语义规范
+* [模型上下文协议（Model Context Protocol）](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/mcp.md)：[MCP](https://modelcontextprotocol.io) 的语义规范
 
 #### 跨操作共享的属性
 
@@ -94,18 +93,14 @@
 插桩不应传播此处未列出的属性。
 插桩不应在未明确引用这些属性的信号上使用它们。
 
-* [`gen_ai.agent.name`](https://github.com/docs/registry/attributes/gen-ai.md#gen-ai-agent-name)
-* [`gen_ai.conversation.id`](https://github.com/docs/registry/attributes/gen-ai.md#gen-ai-conversation-id)
-
-[DocumentStatus]: https://opentelemetry.io/docs/specs/otel/document-status
+* [`gen_ai.agent.name`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md#gen-ai-agent-name)
+* [`gen_ai.conversation.id`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md#gen-ai-conversation-id)
 
 ---
 
 ### 生成式 AI 客户端 Span 的语义规范
 
 **状态**：[Development][DocumentStatus]
-
-
 
 - [Span（Spans）](#spans)
   - [推理（Inference）](#inference)
@@ -121,21 +116,27 @@
     - [将内容上传至外部存储（Uploading content to external storage）](#uploading-content-to-external-storage)
   - [流式数据块（Streaming chunks）](#streaming-chunks)
 
-
-
 #### Spans
+
+<a id="inference"></a>
 
 ##### 推理（Inference）
 
-推理 Span 和指标规范定义在 [Client Inference](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/client-inference.md) 中。
+推理 Span 和指标规范定义在 [Client Inference](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/client-inference.md) 中。
+
+<a id="embeddings"></a>
 
 ##### 嵌入（Embeddings）
 
-嵌入 Span 和指标规范定义在 [Client Embeddings](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/client-embeddings.md) 中。
+嵌入 Span 和指标规范定义在 [Client Embeddings](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/client-embeddings.md) 中。
+
+<a id="retrievals"></a>
 
 ##### 检索（Retrievals）
 
-面向 GenAI 框架和应用的检索 Span 与指标规范定义在 [Retrieval](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/retrieval.md) 中。
+面向 GenAI 框架和应用的检索 Span 与指标规范定义在 [Retrieval](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/retrieval.md) 中。
+
+<a id="fetch-response"></a>
 
 ##### 获取响应（Fetch response）
 
@@ -162,25 +163,25 @@
 
 | 键（Key） | 稳定性 | [要求级别](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | 值类型 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- | --- |
-| [`gen_ai.operation.name`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | 正在执行的操作名称。[1] | `chat`; `generate_content`; `realtime_inference` |
-| [`gen_ai.provider.name`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | 客户端或服务端插桩识别到的生成式 AI 提供方。[2] | `openai`; `gcp.gen_ai`; `gcp.vertex_ai` |
-| [`gen_ai.response.id`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | 该次补全（completion）的唯一标识符。[3] | `chatcmpl-123` |
+| [`gen_ai.operation.name`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | 正在执行的操作名称。[1] | `chat`; `generate_content`; `realtime_inference` |
+| [`gen_ai.provider.name`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | 客户端或服务端插桩识别到的生成式 AI 提供方。[2] | `openai`; `gcp.gen_ai`; `gcp.vertex_ai` |
+| [`gen_ai.response.id`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | 该次补全（completion）的唯一标识符。[3] | `chatcmpl-123` |
 | [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/error.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` 如果操作以错误结束。 | string | 描述操作结束时所遇错误的类别。[4] | `timeout`; `java.net.UnknownHostException`; `server_certificate_invalid`; `500` |
-| [`gen_ai.request.stream`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [5] | boolean | 指示该 GenAI 请求是否以流式模式发起。 | |
-| [`gen_ai.request.stream_cursor`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [6] | string | 标识已接收的最后一个流式事件的游标，用于从该位置恢复流式响应。[7] | `42`; `event-abc123` |
+| [`gen_ai.request.stream`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [5] | boolean | 指示该 GenAI 请求是否以流式模式发起。 | |
+| [`gen_ai.request.stream_cursor`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [6] | string | 标识已接收的最后一个流式事件的游标，用于从该位置恢复流式响应。[7] | `42`; `event-abc123` |
 | [`server.port`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/server.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` 如果设置了 `server.address`。 | int | GenAI 服务端端口。[8] | `80`; `8080`; `443` |
-| [`gen_ai.response.finish_reasons`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | string[] | 模型停止生成 Token 的原因数组，与收到的每个生成结果相对应。[9] | `["stop"]`; `["stop", "length"]`; `["stop", "length", "error"]`; `["interrupted"]` |
-| [`gen_ai.response.model`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | string | 生成该响应的模型名称。 | `gpt-4-0613` |
-| [`gen_ai.response.status`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | string | 生成响应的生命周期状态，由提供方在获取或轮询响应时报告。[10] | `completed`; `in_progress` |
-| [`gen_ai.usage.cache_read.input_tokens`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` 当可用且非零时。 | int | 由提供方托管缓存提供的输入 Token 数量。[11] | `50` |
-| [`gen_ai.usage.cache_write.input_tokens`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` 当可用且非零时。 | int | 写入提供方托管缓存的输入 Token 数量。[12] | `25` |
-| [`gen_ai.usage.input_tokens`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | int | 所有模态的输入（提示词）Token 总数。[13] | `100` |
-| [`gen_ai.usage.output_tokens`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | int | 所有模态的输出（补全）Token 总数。[14] | `180` |
-| [`gen_ai.usage.reasoning.output_tokens`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` 当可用且非零时。 | int | 用于推理（例如思维链、扩展思考）的输出 Token 数量。[15] | `50` |
+| [`gen_ai.response.finish_reasons`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | string[] | 模型停止生成 Token 的原因数组，与收到的每个生成结果相对应。[9] | `["stop"]`; `["stop", "length"]`; `["stop", "length", "error"]`; `["interrupted"]` |
+| [`gen_ai.response.model`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | string | 生成该响应的模型名称。 | `gpt-4-0613` |
+| [`gen_ai.response.status`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | string | 生成响应的生命周期状态，由提供方在获取或轮询响应时报告。[10] | `completed`; `in_progress` |
+| [`gen_ai.usage.cache_read.input_tokens`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` 当可用且非零时。 | int | 由提供方托管缓存提供的输入 Token 数量。[11] | `50` |
+| [`gen_ai.usage.cache_write.input_tokens`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` 当可用且非零时。 | int | 写入提供方托管缓存的输入 Token 数量。[12] | `25` |
+| [`gen_ai.usage.input_tokens`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | int | 所有模态的输入（提示词）Token 总数。[13] | `100` |
+| [`gen_ai.usage.output_tokens`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | int | 所有模态的输出（补全）Token 总数。[14] | `180` |
+| [`gen_ai.usage.reasoning.output_tokens`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` 当可用且非零时。 | int | 用于推理（例如思维链、扩展思考）的输出 Token 数量。[15] | `50` |
 | [`server.address`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/server.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Recommended` | string | GenAI 服务端地址。[16] | `example.com`; `10.1.2.80`; `/tmp/my.sock` |
-| [`gen_ai.output.messages`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | 模型返回的消息列表，其中每条消息代表一个特定的模型响应（选项、候选结果）。[17] | [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"role": "assistant",<br>&nbsp;&nbsp;&nbsp;&nbsp;"parts": [<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "text",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"content": "The weather in Paris is currently rainy with a temperature of 57°F."<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;]<br>&nbsp;&nbsp;}<br>] |
-| [`gen_ai.system_instructions`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | 与聊天历史分开提供给 GenAI 模型的系统消息或指令。[18] | [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"type": "text",<br>&nbsp;&nbsp;&nbsp;&nbsp;"content": "You are an Agent that greet users, always use greetings tool to respond"<br>&nbsp;&nbsp;}<br>]; [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"type": "text",<br>&nbsp;&nbsp;&nbsp;&nbsp;"content": "You are a language translator."<br>&nbsp;&nbsp;},<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"type": "text",<br>&nbsp;&nbsp;&nbsp;&nbsp;"content": "Your mission is to translate text in English to French."<br>&nbsp;&nbsp;}<br>] |
-| [`gen_ai.tool.definitions`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | 提供给生成所获取响应的那次模型请求的工具定义列表。[19] | [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"type": "function",<br>&nbsp;&nbsp;&nbsp;&nbsp;"name": "get_current_weather",<br>&nbsp;&nbsp;&nbsp;&nbsp;"description": "Get the current weather in a given location",<br>&nbsp;&nbsp;&nbsp;&nbsp;"parameters": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "object",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"properties": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"location": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "string",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"description": "The city and state, e.g. San Francisco, CA"<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"unit": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "string",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"enum": [<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"celsius",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"fahrenheit"<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;]<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"required": [<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"location",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"unit"<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;]<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;}<br>] |
+| [`gen_ai.output.messages`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | 模型返回的消息列表，其中每条消息代表一个特定的模型响应（选项、候选结果）。[17] | [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"role": "assistant",<br>&nbsp;&nbsp;&nbsp;&nbsp;"parts": [<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "text",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"content": "The weather in Paris is currently rainy with a temperature of 57°F."<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;]<br>&nbsp;&nbsp;}<br>] |
+| [`gen_ai.system_instructions`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | 与聊天历史分开提供给 GenAI 模型的系统消息或指令。[18] | [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"type": "text",<br>&nbsp;&nbsp;&nbsp;&nbsp;"content": "You are an Agent that greet users, always use greetings tool to respond"<br>&nbsp;&nbsp;}<br>]; [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"type": "text",<br>&nbsp;&nbsp;&nbsp;&nbsp;"content": "You are a language translator."<br>&nbsp;&nbsp;},<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"type": "text",<br>&nbsp;&nbsp;&nbsp;&nbsp;"content": "Your mission is to translate text in English to French."<br>&nbsp;&nbsp;}<br>] |
+| [`gen_ai.tool.definitions`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | 提供给生成所获取响应的那次模型请求的工具定义列表。[19] | [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"type": "function",<br>&nbsp;&nbsp;&nbsp;&nbsp;"name": "get_current_weather",<br>&nbsp;&nbsp;&nbsp;&nbsp;"description": "Get the current weather in a given location",<br>&nbsp;&nbsp;&nbsp;&nbsp;"parameters": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "object",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"properties": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"location": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "string",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"description": "The city and state, e.g. San Francisco, CA"<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"unit": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "string",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"enum": [<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"celsius",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"fahrenheit"<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;]<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"required": [<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"location",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"unit"<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;]<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;}<br>] |
 
 **[1] `gen_ai.operation.name`：** 如果预定义值之一适用，但特定系统使用了不同的名称，建议在针对该特定 GenAI 系统的语义规范中对其进行文档记录，并在插桩中使用该系统特定的名称。如果未记录不同名称，插桩库应当使用适用的预定义值。
 
@@ -195,7 +196,7 @@
 **[3] `gen_ai.response.id`：** 正在获取的响应的标识符，即请求中所使用且在响应中返回的标识符。
 
 **[4] `error.type`：** `error.type` 应当与生成式 AI 提供方或客户端库返回的错误码、所发生异常的规范名称，或其他低基数（low-cardinality）错误标识符相匹配。
-插桩应当记录其上报的错误列表。
+插桩应当在文档中列明所上报的错误类型。
 
 **[5] `gen_ai.request.stream`：** 当且仅当请求为流式请求时设置。如果未设置，则假定请求为非流式。
 
@@ -225,13 +226,13 @@
 - `gen_ai.usage.text.cache_read.input_tokens`：40
 - `gen_ai.usage.image.input_tokens`：200
 
-相同的 Token 可能会在多种类型的 Span 上被上报。参见[如何聚合 Token 用量](https://github.com/docs/gen-ai/gen-ai-token-metrics.md#how-to-aggregate-token-usage)。
+相同的 Token 可能会在多种类型的 Span 上被上报。参见[如何聚合 Token 用量](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-token-metrics.md#how-to-aggregate-token-usage)。
 
 **[14] `gen_ai.usage.output_tokens`：** 该值应当包含推理 Token 以及所有模态的 Token。
 
 当提供方同时报告计费 Token 数和模型实际消耗 Token 数时（例如 Cohere 同时暴露 `usage.billed_units` 和 `usage.tokens`），插桩应当报告计费数量，使该值与客户实际被计费的单位一致。
 
-相同的 Token 可能会在多种类型的 Span 上被上报。参见[如何聚合 Token 用量](https://github.com/docs/gen-ai/gen-ai-token-metrics.md#how-to-aggregate-token-usage)。
+相同的 Token 可能会在多种类型的 Span 上被上报。参见[如何聚合 Token 用量](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-token-metrics.md#how-to-aggregate-token-usage)。
 
 **[15] `gen_ai.usage.reasoning.output_tokens`：** 该值应当包含在 `gen_ai.usage.output_tokens` 中。
 
@@ -249,13 +250,13 @@
 > [!Warning]
 > 此属性很可能包含敏感信息，包括用户/个人身份信息（PII）数据。
 
-更多详情参见[在属性上记录内容](https://github.com/docs/gen-ai/gen-ai-spans.md#recording-content-on-attributes)一节。
+更多详情参见[在属性上记录内容](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-spans.md#recording-content-on-attributes)一节。
 
-此属性必须作为符合其 [JSON schema](https://github.com/model/gen-ai/gen-ai-output-messages.json) 的 [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) 进行记录。
+此属性必须作为符合其 [JSON schema](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/model/gen-ai/gen-ai-output-messages.json) 的 [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) 进行记录。
 
 **[18] `gen_ai.system_instructions`：** 仅记录所获取响应中携带的内容。所获取的响应包含系统指令、输出消息和工具定义，但不包含原始输入消息，因此此 Span 上不设置 `gen_ai.input.messages`。
 
-此属性必须作为符合其 [JSON schema](https://github.com/model/gen-ai/gen-ai-system-instructions.json) 的 [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) 进行记录。
+此属性必须作为符合其 [JSON schema](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/model/gen-ai/gen-ai-system-instructions.json) 的 [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) 进行记录。
 
 **[19] `gen_ai.tool.definitions`：**
 
@@ -264,20 +265,20 @@
 
 除非字段描述另有说明，否则当值可用时，插桩应当填充这些字段。
 
-更多详情参见[在属性上记录内容](https://github.com/docs/gen-ai/gen-ai-spans.md#recording-content-on-attributes)一节。
+更多详情参见[在属性上记录内容](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-spans.md#recording-content-on-attributes)一节。
 
-此属性必须作为符合其 [JSON schema](https://github.com/model/gen-ai/gen-ai-tool-definitions.json) 的 [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) 进行记录。
+此属性必须作为符合其 [JSON schema](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/model/gen-ai/gen-ai-tool-definitions.json) 的 [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) 进行记录。
 
 以下属性对于做出采样决策可能很重要，如果提供的话，应当**在 Span 创建时**提供：
 
-* [`gen_ai.operation.name`](https://github.com/docs/registry/attributes/gen-ai.md)
-* [`gen_ai.provider.name`](https://github.com/docs/registry/attributes/gen-ai.md)
+* [`gen_ai.operation.name`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md)
+* [`gen_ai.provider.name`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md)
 * [`server.address`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/server.md)
 * [`server.port`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/server.md)
 
 ---
 
-`error.type` 具有以下知名值列表。如果其中某一项适用，则必须使用对应的值；否则，可以使用自定义值。
+`error.type` 的预定义值如下。如果其中某一项适用，则必须使用对应的值；否则，可以使用自定义值。
 
 | 值 | 描述 | 稳定性 |
 | --- | --- | --- |
@@ -285,7 +286,7 @@
 
 ---
 
-`gen_ai.provider.name` 具有以下知名值列表。如果其中某一项适用，则必须使用对应的值；否则，可以使用自定义值。
+`gen_ai.provider.name` 的预定义值如下。如果其中某一项适用，则必须使用对应的值；否则，可以使用自定义值。
 
 | 值 | 描述 | 稳定性 |
 | --- | --- | --- |
@@ -315,7 +316,7 @@
 
 ---
 
-`gen_ai.response.status` 具有以下知名值列表。如果其中某一项适用，则必须使用对应的值；否则，可以使用自定义值。
+`gen_ai.response.status` 的预定义值如下。如果其中某一项适用，则必须使用对应的值；否则，可以使用自定义值。
 
 | 值 | 描述 | 稳定性 |
 | --- | --- | --- |
@@ -325,6 +326,8 @@
 | `in_progress` | 响应仍在生成中，例如尚未完成的后台响应或流式响应。 | ![Development](https://img.shields.io/badge/-development-blue) |
 | `incomplete` | 响应在生成完成前停止，例如因为达到了 Token 限制或触发了内容过滤。 | ![Development](https://img.shields.io/badge/-development-blue) |
 | `queued` | 提供方已接受该响应请求，但生成尚未开始。 | ![Development](https://img.shields.io/badge/-development-blue) |
+
+<a id="event-gen_aiclientfetch_responseexception"></a>
 
 ###### 事件：`gen_ai.client.fetch_response.exception`
 
@@ -360,6 +363,8 @@
 
 **[4] `exception.type`：** 如果记录的异常类型是一个对故障分类没有意义的包装器（wrapper），插桩可以改用内部异常的类型。例如，在 Go 中，当包装类型无助于对故障进行分类时，可以解包使用 `fmt.Errorf` 配合 `%w` 创建的错误。
 
+<a id="memory"></a>
+
 ##### 记忆（Memory）
 
 **状态：** ![Development](https://img.shields.io/badge/-development-blue)
@@ -391,21 +396,21 @@
 
 | 键（Key） | 稳定性 | [要求级别](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | 值类型 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- | --- |
-| [`gen_ai.operation.name`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | 正在执行的操作名称。[1] | `chat`; `generate_content`; `realtime_inference` |
+| [`gen_ai.operation.name`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | 正在执行的操作名称。[1] | `chat`; `generate_content`; `realtime_inference` |
 | [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/error.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` 如果操作以错误结束。 | string | 描述操作结束时所遇错误的类别。[2] | `timeout`; `java.net.UnknownHostException`; `server_certificate_invalid`; `500` |
-| [`gen_ai.memory.record.id`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [3] | string | 记忆记录的唯一标识符。 | `mem_5j66UpCpwteGg4YSxUnt7lPY` |
-| [`gen_ai.memory.store.id`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` 如果适用。 | string | 记忆存储的唯一标识符。[4] | `ms_abc123`; `user-preferences-store` |
-| [`gen_ai.provider.name`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [5] | string | 客户端或服务端插桩识别到的生成式 AI 提供方。[6] | `openai`; `gcp.gen_ai`; `gcp.vertex_ai` |
+| [`gen_ai.memory.record.id`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [3] | string | 记忆记录的唯一标识符。 | `mem_5j66UpCpwteGg4YSxUnt7lPY` |
+| [`gen_ai.memory.store.id`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` 如果适用。 | string | 记忆存储的唯一标识符。[4] | `ms_abc123`; `user-preferences-store` |
+| [`gen_ai.provider.name`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [5] | string | 客户端或服务端插桩识别到的生成式 AI 提供方。[6] | `openai`; `gcp.gen_ai`; `gcp.vertex_ai` |
 | [`server.port`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/server.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` 如果设置了 `server.address`。 | int | GenAI 服务端端口。[7] | `80`; `8080`; `443` |
-| [`gen_ai.memory.record.count`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` [8] | int | 与该操作相关的记忆记录数量。[9] | `3` |
+| [`gen_ai.memory.record.count`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` [8] | int | 与该操作相关的记忆记录数量。[9] | `3` |
 | [`server.address`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/server.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Recommended` | string | GenAI 服务端地址。[10] | `example.com`; `10.1.2.80`; `/tmp/my.sock` |
-| [`gen_ai.memory.query.text`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | string | 用于检索记忆的搜索查询文本。[11] | `user dietary preferences`; `past flight bookings` |
-| [`gen_ai.memory.records`](https://github.com/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | 在记忆操作中存储或检索到的记忆记录。[12] | [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"content": "User prefers dark mode",<br>&nbsp;&nbsp;&nbsp;&nbsp;"id": "mem_123",<br>&nbsp;&nbsp;&nbsp;&nbsp;"score": 0.95<br>&nbsp;&nbsp;},<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"content": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"preference": "vegetarian meals",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"confidence": 0.9<br>&nbsp;&nbsp;&nbsp;&nbsp;},<br>&nbsp;&nbsp;&nbsp;&nbsp;"metadata": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"source": "profile"<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;}<br>] |
+| [`gen_ai.memory.query.text`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | string | 用于检索记忆的搜索查询文本。[11] | `user dietary preferences`; `past flight bookings` |
+| [`gen_ai.memory.records`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | 在记忆操作中存储或检索到的记忆记录。[12] | [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"content": "User prefers dark mode",<br>&nbsp;&nbsp;&nbsp;&nbsp;"id": "mem_123",<br>&nbsp;&nbsp;&nbsp;&nbsp;"score": 0.95<br>&nbsp;&nbsp;},<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"content": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"preference": "vegetarian meals",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"confidence": 0.9<br>&nbsp;&nbsp;&nbsp;&nbsp;},<br>&nbsp;&nbsp;&nbsp;&nbsp;"metadata": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"source": "profile"<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;}<br>] |
 
 **[1] `gen_ai.operation.name`：** 如果预定义值之一适用，但特定系统使用了不同的名称，建议在针对该特定 GenAI 系统的语义规范中对其进行文档记录，并在插桩中使用该系统特定的名称。如果未记录不同名称，插桩库应当使用适用的预定义值。
 
 **[2] `error.type`：** `error.type` 应当与生成式 AI 提供方或客户端库返回的错误码、所发生异常的规范名称，或其他低基数错误标识符相匹配。
-插桩应当记录其上报的错误列表。
+插桩应当在文档中列明所上报的错误类型。
 
 **[3] `gen_ai.memory.record.id`：** 当操作针对特定的记忆记录时设置。
 
@@ -429,25 +434,25 @@
 
 **[10] `server.address`：** 当从客户端侧观测且通过中间节点通信时，如果可用，`server.address` 应当表示位于任何中间节点（例如代理）之后的服务端地址。
 
-**[11] `gen_ai.memory.query.text`：** 插桩默认不应当捕获此属性。捕获应当由用户通过[内容捕获配置](https://github.com/docs/gen-ai/gen-ai-spans.md#content-capture-configuration)显式选择启用（opt-in）来控制。
+**[11] `gen_ai.memory.query.text`：** 插桩默认不应当捕获此属性。捕获应当由用户通过[内容捕获配置](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-spans.md#content-capture-configuration)显式选择启用（opt-in）来控制。
 
 > [!Warning]
 > 此属性可能包含敏感信息。
 
-**[12] `gen_ai.memory.records`：** 插桩默认不应当捕获此属性。捕获应当由用户通过[内容捕获配置](https://github.com/docs/gen-ai/gen-ai-spans.md#content-capture-configuration)显式选择启用（opt-in）来控制。
+**[12] `gen_ai.memory.records`：** 插桩默认不应当捕获此属性。捕获应当由用户通过[内容捕获配置](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-spans.md#content-capture-configuration)显式选择启用（opt-in）来控制。
 
 除非字段描述另有说明，否则当值可用时，插桩应当填充这些字段。
 
 > [!Warning]
 > 此属性可能包含敏感信息，包括用户/个人身份信息（PII）数据。
 
-更多详情参见[在属性上记录内容](https://github.com/docs/gen-ai/gen-ai-spans.md#recording-content-on-attributes)一节。
+更多详情参见[在属性上记录内容](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-spans.md#recording-content-on-attributes)一节。
 
-此属性必须作为符合其 [JSON schema](https://github.com/model/gen-ai/gen-ai-memory-records.json) 的 [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) 进行记录。
+此属性必须作为符合其 [JSON schema](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/model/gen-ai/gen-ai-memory-records.json) 的 [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) 进行记录。
 
 ---
 
-`error.type` 具有以下知名值列表。如果其中某一项适用，则必须使用对应的值；否则，可以使用自定义值。
+`error.type` 的预定义值如下。如果其中某一项适用，则必须使用对应的值；否则，可以使用自定义值。
 
 | 值 | 描述 | 稳定性 |
 | --- | --- | --- |
@@ -455,7 +460,7 @@
 
 ---
 
-`gen_ai.operation.name` 具有以下知名值列表。如果其中某一项适用，则必须使用对应的值；否则，可以使用自定义值。
+`gen_ai.operation.name` 的预定义值如下。如果其中某一项适用，则必须使用对应的值；否则，可以使用自定义值。
 
 | 值 | 描述 | 稳定性 |
 | --- | --- | --- |
@@ -486,7 +491,7 @@
 
 ---
 
-`gen_ai.provider.name` 具有以下知名值列表。如果其中某一项适用，则必须使用对应的值；否则，可以使用自定义值。
+`gen_ai.provider.name` 的预定义值如下。如果其中某一项适用，则必须使用对应的值；否则，可以使用自定义值。
 
 | 值 | 描述 | 稳定性 |
 | --- | --- | --- |
@@ -514,11 +519,17 @@
 
 **[16]：** 访问 `aiplatform.googleapis.com` 端点时使用。
 
+<a id="execute-tool-span"></a>
+
 ##### 工具执行 Span（Execute tool span）
 
-工具执行 Span、事件和指标规范定义在 [Execute Tool](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/execute-tool.md) 中。
+工具执行 Span、事件和指标规范定义在 [Execute Tool](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/execute-tool.md) 中。
+
+<a id="capturing-instructions-inputs-and-outputs"></a>
 
 #### 捕获指令、输入和输出（Capturing instructions, inputs, and outputs）
+
+<a id="full-buffered-content"></a>
 
 ##### 完整（缓冲）内容（Full (buffered) content）
 
@@ -542,13 +553,15 @@ OpenTelemetry 插桩默认不应当捕获这些内容，但应当提供一个选
 
    更多详情参见[将内容上传至外部存储](#uploading-content-to-external-storage)一节。
 
+<a id="recording-content-on-attributes"></a>
+
 ###### 在属性上记录内容（Recording content on attributes）
 
 在 `gen_ai.system_instructions`、`gen_ai.input.messages`、`gen_ai.output.messages`、`gen_ai.tool.definitions`、`gen_ai.tool.call.arguments`、`gen_ai.tool.call.result`、`gen_ai.retrieval.documents`、`gen_ai.memory.records` 和 `gen_ai.prompt.variables` 属性中捕获的内容很可能体积较大。
 
 这些内容可能包含媒体数据，即便以文本形式存在，其大小也可能超过可观测性后端对遥测信封（telemetry envelope）或属性值的限制。
 
-输入和输出属性遵循在[输入 JSON Schema](https://github.com/model/gen-ai/gen-ai-input-messages.json) 和[输出 JSON Schema](https://github.com/model/gen-ai/gen-ai-output-messages.json) 中正式定义的通用结构。另请参阅其在 [Python 代码](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/non-normative/models.py) 中的表示。
+输入和输出属性遵循在[输入 JSON Schema](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/model/gen-ai/gen-ai-input-messages.json) 和[输出 JSON Schema](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/model/gen-ai/gen-ai-output-messages.json) 中正式定义的通用结构。另请参阅其在 [Python 代码](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/non-normative/models.py) 中的表示。
 
 这些属性必须作为符合其 JSON Schema 的 [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) 值进行记录。除非字段描述另有说明，否则当值可用时，插桩应当填充这些字段。
 
@@ -579,21 +592,21 @@ JSON Schema 描述的是这些属性值在 OpenTelemetry 数据模型中的结�
 捕获模型指令、提示词、补全结果、工具定义、检索查询、提示词模板变量和记忆记录需要由用户显式选择启用（opt-in）。
 支持内容捕获的插桩必须提供一个配置选项，用于控制是否捕获内容以及哪些遥测信号接收这些内容。
 
-内容捕获配置管辖以下属性及其在 Span 和事件上的表示：
+内容捕获配置控制以下属性及其在 Span 和事件上的表示：
 
-- [`gen_ai.input.messages`](https://github.com/docs/registry/attributes/gen-ai.md#gen-ai-input-messages)
-- [`gen_ai.output.messages`](https://github.com/docs/registry/attributes/gen-ai.md#gen-ai-output-messages)
-- [`gen_ai.system_instructions`](https://github.com/docs/registry/attributes/gen-ai.md#gen-ai-system-instructions)
-- [`gen_ai.tool.definitions`](https://github.com/docs/registry/attributes/gen-ai.md#gen-ai-tool-definitions)
-- [`gen_ai.tool.call.arguments`](https://github.com/docs/registry/attributes/gen-ai.md#gen-ai-tool-call-arguments)
-- [`gen_ai.tool.call.result`](https://github.com/docs/registry/attributes/gen-ai.md#gen-ai-tool-call-result)
-- [`gen_ai.retrieval.query.text`](https://github.com/docs/registry/attributes/gen-ai.md#gen-ai-retrieval-query-text)
-- [`gen_ai.prompt.variables`](https://github.com/docs/registry/attributes/gen-ai.md#gen-ai-prompt-variables)
-- [`gen_ai.memory.query.text`](https://github.com/docs/registry/attributes/gen-ai.md#gen-ai-memory-query-text)
-- [`gen_ai.memory.records`](https://github.com/docs/registry/attributes/gen-ai.md#gen-ai-memory-records)
+- [`gen_ai.input.messages`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md#gen-ai-input-messages)
+- [`gen_ai.output.messages`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md#gen-ai-output-messages)
+- [`gen_ai.system_instructions`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md#gen-ai-system-instructions)
+- [`gen_ai.tool.definitions`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md#gen-ai-tool-definitions)
+- [`gen_ai.tool.call.arguments`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md#gen-ai-tool-call-arguments)
+- [`gen_ai.tool.call.result`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md#gen-ai-tool-call-result)
+- [`gen_ai.retrieval.query.text`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md#gen-ai-retrieval-query-text)
+- [`gen_ai.prompt.variables`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md#gen-ai-prompt-variables)
+- [`gen_ai.memory.query.text`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md#gen-ai-memory-query-text)
+- [`gen_ai.memory.records`](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/registry/attributes/gen-ai.md#gen-ai-memory-records)
 
 除非某信号的规范引用了某个内容属性，或明确允许从另一个信号复制该属性，否则不得在该信号上上报该内容属性。
-例如，[GenAI 客户端操作异常事件](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/gen-ai-exceptions.md#generative-ai-client-operation-exception)在如此配置时可以包含在对应 Span 上捕获的属性。
+例如，[GenAI 客户端操作异常事件](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/gen-ai-exceptions.md#generative-ai-client-operation-exception)在如此配置时可以包含在对应 Span 上捕获的属性。
 无论哪种情况，内容捕获配置都必须在目标信号上启用内容捕获。
 
 如果此配置通过环境变量提供，该环境变量必须命名为 `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`。
@@ -611,6 +624,8 @@ JSON Schema 描述的是这些属性值在 OpenTelemetry 数据模型中的结�
 
 如果提供了无法识别或无效的值，插桩应当默认采用 `NO_CONTENT`。
 
+<a id="uploading-content-to-external-storage"></a>
+
 ###### 将内容上传至外部存储（Uploading content to external storage）
 
 插桩可以支持用户定义的进程内钩子（hook）来处理内容上传。
@@ -618,7 +633,7 @@ JSON Schema 描述的是这些属性值在 OpenTelemetry 数据模型中的结�
 
 如果支持并显式配置了此类钩子，无论 Span 的采样决策如何，插桩都应当调用该钩子并传入以下参数：
 
-- 使用本规范中定义的结构表示的[指令](https://github.com/model/gen-ai/gen-ai-system-instructions.json)、[输入](https://github.com/model/gen-ai/gen-ai-input-messages.json)、[输出](https://github.com/model/gen-ai/gen-ai-output-messages.json)和[工具定义](https://github.com/model/gen-ai/gen-ai-tool-definitions.json)对象；
+- 使用本规范中定义的结构表示的[指令](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/model/gen-ai/gen-ai-system-instructions.json)、[输入](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/model/gen-ai/gen-ai-input-messages.json)、[输出](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/model/gen-ai/gen-ai-output-messages.json)和[工具定义](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/model/gen-ai/gen-ai-tool-definitions.json)对象；
 - Span 实例。
 
 该钩子应当接收到与插桩原本会记录在这些属性中相同的指令、输入、输出和工具定义。
@@ -653,7 +668,9 @@ JSON Schema 描述的是这些属性值在 OpenTelemetry 数据模型中的结�
 - **上传最大队列大小（Upload maximum queue size）**：指定在丢弃或限流之前，后台上传处理中可排队的最大并发上传数。默认为 `20`。
   - 环境变量：`OTEL_INSTRUMENTATION_GENAI_UPLOAD_MAX_QUEUE_SIZE`
 
-参阅 [LLM 调用示例](https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/non-normative/examples-llm-calls.md)。
+参阅 [LLM 调用示例](https://github.com/open-telemetry/semantic-conventions-genai/blob/ab8dae5c9d92dc49a6d386cb08a02966fc4b073f/docs/gen-ai/non-normative/examples-llm-calls.md)。
+
+<a id="streaming-chunks"></a>
 
 ##### 流式数据块（Streaming chunks）
 

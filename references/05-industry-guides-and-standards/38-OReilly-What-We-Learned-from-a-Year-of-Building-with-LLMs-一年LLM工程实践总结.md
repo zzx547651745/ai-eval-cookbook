@@ -9,31 +9,31 @@
 
 ## 一、全篇总纲：做 Demo 极易，做可靠生产系统极难
 
-这篇文章由 6 位深度一线实战的 AI 工程师联合撰写，被公认为现代 AI Engineering 的里程碑宣言。全篇分为**战术篇（Tactical）、运营篇（Operational）与战略篇（Strategic）**三部分，反复印证一条核心真理：**决定 AI 产品成败的不是最新最贵的模型本身，而是围绕模型搭建的评测、数据飞轮与工程系统设计**。
+六位作者结合各自的开发、研究和咨询经历，讨论 LLM 应用从演示走向生产时的常见问题。系列分为战术、运营与战略三篇。下文译出第一篇，其余两篇提供英文链接。
 
 ---
 
-## 二、三大篇章核心经验中文精译
+## 二、三大篇章核心经验导读（战术 / 运营 / 战略）
 
 ### 第一部分：战术篇（Prompt、RAG、微调与工作流设计）
-1. **榨干 Prompt 工程再谈微调**：优先使用清晰的结构化指令、高质量 Few-shot 示例、思维链（CoT）与结构化输出（如 Pydantic / JSON Schema），把大任务拆成多个简单确定性子步骤。
-2. **RAG 的成败一半在检索与数据清洗**：重视混合检索（BM25 + 向量）、重排（Rerank）与文档元数据；始终用真实查询评估召回率，而不是盲目换大模型。
+1. **先试提示词工程，再判断是否需要微调**：优先使用清晰的结构化指令、高质量 Few-shot 示例、思维链（CoT）与结构化输出（如 Pydantic / JSON Schema），把大任务拆成多个简单确定性子步骤。
+2. **检查 RAG 的检索和数据质量**：重视混合检索（BM25 + 向量）、重排（Rerank）与文档元数据；始终用真实查询评估召回率，而不是盲目换大模型。
 3. **控制输出与防幻觉**：要求模型在上下文证据不足时显式拒答（“我不知道”），并对结构化输出设置重试与确定性校验护栏。
 
 ### 第二部分：运营篇（评测、观测、数据与成本——本教程最核心）
-1. **一切改进必须建立在自动化评测之上**：用代码断言 + 经校准的 LLM Judge 替代人工拍脑袋；从少量真实失败案例建起黄金集，并让评测随产品一起演进。
-2. **建立“数据飞轮（Data Flywheel）”**：将线上全链路日志（输入、检索文档、中间步骤、输出、用户显式/隐式反馈）完整留存，定期做错误分析并回流到测试集与 Prompt/微调优化。
+1. **从真实失败中建立回归用例**。对于可以明确判定的要求，先编写自动检查。需要语义判断时，再用人工标注样例校准裁判。
+2. **建立“数据飞轮（Data Flywheel）”**：按权限和脱敏要求保留分析所需的输入、检索结果、输出与反馈，定期做错误分析并回流到测试集与 Prompt/微调优化。
 3. **重视幻觉、延迟与成本的工程权衡**：利用流式输出（Streaming）改善体感延迟，利用提示词缓存（Prompt Caching）、语义缓存与大小模型分级路由控制推理开销。
 
 ### 第三部分：战略篇（产品与团队组织）
-1. **不要为了用 AI 而造复杂自主 Agent**：在可靠度不够时，**结构化工作流 + 适度人工确认（Human-in-the-Loop）** 远比失控的“全自动黑盒 Agent”更有商业价值。
-2. **全团队一起看样本（Look at Your Data）**：产品、开发、测试与算法必须共同定期阅读线上真实 Badcase 轨迹，这是消除团队认知偏差、快速提升 AI 产品质量最廉价也最有效的方法。
+1. **不要为了用 AI 而造复杂自主 Agent**：在可靠度不够时，**结构化工作流 + 适度人工确认（Human-in-the-Loop）** 有助于控制出错的影响。
+2. **共同审阅样本**。产品、开发、测试和算法人员可以一起审阅失败轨迹，核对各自对正确行为的理解。
 
 ---
 
-## 三、原文正文逐句完整翻译
+## 三、原文正文中文译文（上篇 / Part 1）
 
-> 说明：以下为原论文 HTML 正文（[https://www.oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms/](https://www.oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms/)）逐句完整中译，完整保留原文结构、居中原图、数据表格与数学公式。
+> 说明：以下为 O'Reilly 技术实践长文上篇（[https://www.oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms/](https://www.oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms/)）中文译文，保留原文结构、插图、表格与公式；前文导读综合了全系列三部分要点，独立于本节译文。
 
 ### 用 LLM 构建应用一年，我们学到了什么（上）
 
@@ -44,19 +44,13 @@
 作者：[Eugene Yan](https://www.oreilly.com/people/eugene-yan/)、[Bryan Bischof](https://www.oreilly.com/people/bryan-bischof/)、[Charles Frye](https://www.oreilly.com/people/charles-frye/)、[Hamel Husain](https://www.oreilly.com/people/hamel-husain/)、[Jason Liu](https://www.oreilly.com/people/jason-liu/) 与 [Shreya Shankar](https://www.oreilly.com/people/shreya-shankar/) · 2024 年 5 月 28 日 · 预计阅读 38 分钟
 
 <p align="center">
-  <img src="./assets/38-oreilly-year-of-llms/fig_02_3d0c80b4.jpg" alt="From the trenches: Rachel Laycock" />
+  <img src="./assets/38-oreilly-year-of-llms/fig_02_3d0c80b4.jpg" alt="文章题图" />
 </p>
-
-<div align="center">
-
-*来自一线的声音：Rachel Laycock*
-
-</div>
 
 *如需直接聆听作者们关于这一主题的分享，可报名参加 6 月 20 日的[线上活动](https://lu.ma/e8huz3s6?utm_source=or)，也可在 6 月 12 日的 [Generative AI Success Stories Superstream](https://www.oreilly.com/live-events/generative-ai-success-stories/0642572002950/) 中了解更多内容。*
 *本系列的第二部分可点击[此处](https://www.oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms-part-ii/)阅读，第三部分可点击[此处](https://www.oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms-part-iii-strategy/)阅读。*
 
-如今正值利用大语言模型（LLM）构建应用的激动人心的时代。过去一年中，LLM 已经变得“足够好用”，能够支撑真实世界的应用场景。LLM 的飞速进步，加上社交媒体上层出不穷的演示案例，预计将在 2025 年前推动高达 2000 亿美元的 AI 投资。同时，LLM 也具备广泛的可及性，让所有人——而不仅仅是机器学习工程师和科学家——都能将智能能力融入自己的产品。然而，尽管构建 AI 产品的门槛已大幅降低，但要打造出超越 Demo 演示、真正行之有效的产品，依然是一项看似容易实则极具挑战的工程。
+如今正值利用大语言模型（LLM）构建应用的激动人心的时代。过去一年中，LLM 已经变得“足够好用”，能够支撑真实世界的应用场景。LLM 的飞速进步，加上社交媒体上层出不穷的演示案例，按当时的预测，到 2025 年将带动约 2000 亿美元的 AI 投资。同时，LLM 也具备广泛的可及性，让所有人——而不仅仅是机器学习工程师和科学家——都能将智能能力融入自己的产品。然而，尽管构建 AI 产品的门槛已大幅降低，但要打造出超越 Demo 演示、真正行之有效的产品，依然是一项看似容易实则极具挑战的工程。
 
 我们总结出了一些源自机器学习、至关重要却常被忽视的经验教训与方法论，它们对于基于 LLM 开发产品不可或缺。了解这些概念无需具备机器学习专业背景，却能让你在业内大多数从业者中占据竞争优势。在过去一年里，我们六人一直在基于 LLM 构建真实世界的应用。我们意识到，有必要将这些经验教训沉淀在一处，以回馈社区。
 
@@ -99,7 +93,7 @@
 
 ###### 结构化你的输入与输出
 
-结构化的输入与输出不仅有助于模型更好地理解输入，还能确保返回的输出可以可靠地集成到下游系统中。为输入添加序列化格式，可以为模型提供更多关于上下文中 token 之间关系的线索，为特定 token 附加额外元数据（如类型），或将当前请求与模型训练数据中的类似样例关联起来。
+结构化的输入与输出不仅有助于模型更好地理解输入，也有助于将输出可靠地接入下游系统中。为输入添加序列化格式，可以为模型提供更多关于上下文中 token 之间关系的线索，为特定 token 附加额外元数据（如类型），或将当前请求与模型训练数据中的类似样例关联起来。
 
 举个例子，互联网上许多关于编写 SQL 的问题都会以指定 SQL Schema 开头。因此，你很自然地可以预期，高效的 Text-to-SQL 提示词应当包含结构化的 Schema 定义；[事实也的确如此](https://www.researchgate.net/publication/371223615_SQL-PaLM_Improved_Large_Language_ModelAdaptation_for_Text-to-SQL)。
 
@@ -108,26 +102,26 @@
 在使用结构化输入时，需要注意不同 LLM 家族各有偏好。Claude 偏好 `xml`，而 GPT 更青睐 Markdown 和 JSON。借助 XML，你甚至可以通过提供 `response` 标签来预填充（Pre-fill）Claude 的回复，如下所示：
 
 ```python
-messages=[     
-    {         
-        "role": "user",         
-        "content": """Extract the <name>, <size>, <price>, and <color> 
-                   from this product description into your <response>.   
-                <description>The SmartHome Mini 
-                   is a compact smart home assistant 
-                   available in black or white for only $49.99. 
-                   At just 5 inches wide, it lets you control   
-                   lights, thermostats, and other connected 
+messages=[
+    {
+        "role": "user",
+        "content": """Extract the <name>, <size>, <price>, and <color>
+                   from this product description into your <response>.
+                <description>The SmartHome Mini
+                   is a compact smart home assistant
+                   available in black or white for only $49.99.
+                   At just 5 inches wide, it lets you control
+                   lights, thermostats, and other connected
                    devices via voice or app—no matter where you
                    place it in your home. This affordable little hub
                    brings convenient hands-free control to your
-                   smart devices.             
-                </description>"""     
-   },     
-   {         
-        "role": "assistant",         
-        "content": "<response><name>"     
-   } 
+                   smart devices.
+                </description>"""
+   },
+   {
+        "role": "assistant",
+        "content": "<response><name>"
+   }
 ]
 ```
 
@@ -155,15 +149,15 @@ messages=[
 
 ##### 信息检索 / RAG
 
-除了提示词工程，引导 LLM 的另一种有效方式是在提示词中提供知识。这能将 LLM 锚定在给定的上下文之上，进而用于上下文学习。这就是检索增强生成（Retrieval-Augmented Generation，RAG）。实践者们发现，RAG 在补充知识和改善输出方面非常有效，且与微调（Fine-tuning）相比所需投入和成本要低得多。RAG 的效果完全取决于所检索文档的相关性、信息密度与细节程度。
+除了提示词工程，引导 LLM 的另一种有效方式是在提示词中提供知识。这能将 LLM 锚定在给定的上下文之上，进而用于上下文学习。这就是检索增强生成（Retrieval-Augmented Generation，RAG）。实践者们发现，RAG 在补充知识和改善输出方面非常有效，且与微调（Fine-tuning）相比所需投入和成本要低得多。
 
-###### RAG 的输出质量取决于所检索文档的质量，而文档质量可以从以下几个维度来衡量
+###### 检索文档的相关性、信息密度与细节程度如何影响 RAG
 
 第一个也是最显而易见的指标是相关性（Relevance）。这通常通过排序指标来量化，例如[平均倒数排名（Mean Reciprocal Rank，MRR）](https://en.wikipedia.org/wiki/Mean_reciprocal_rank)或[归一化折损累计增益（Normalized Discounted Cumulative Gain，NDCG）](https://en.wikipedia.org/wiki/Discounted_cumulative_gain)。MRR 评估系统将第一个相关结果排在排序列表靠前位置的能力，而 NDCG 则综合考量所有结果的相关性及其所处位置。它们衡量的是系统将相关文档排得更高、将不相关文档排得更低的能力。例如，如果我们要检索用户影评来生成某部电影的评论摘要，就希望把针对这部特定电影的评论排在前面，同时排除其他电影的评论。
 
 与传统推荐系统一样，检索条目的排序位置会对 LLM 在下游任务中的表现产生重大影响。要衡量这种影响，可以尝试把检索到的条目打乱顺序后再运行一遍 RAG 任务——看看 RAG 的输出表现如何变化？
 
-其次，我们还需要考虑信息密度（Information Density）。如果两份文档的相关性相当，我们应当优先选择更简洁、无关细节更少的那一份。回到电影的例子，从广义上讲，电影完整台词本和所有用户评论可能都算相关；但高赞影评和专业编辑评论的信息密度显然会高得多。
+其次，我们还需要考虑信息密度（Information Density）。如果两份文档的相关性相当，我们应当优先选择更简洁、无关细节更少的那一份。回到电影的例子，从广义上讲，电影完整台词本和所有用户评论可能都算相关；但高赞影评和专业编辑评论的信息密度可能更高。
 
 最后，要考虑文档所提供的细节程度（Level of Detail）。假设我们正在构建一个 RAG 系统，用于根据自然语言生成 SQL 查询。我们可以只在上下文中提供包含列名的表结构（Table Schema）；但如果同时加入列的业务含义描述以及若干代表性样例值呢？这些额外细节能帮助 LLM 更好地理解表的语义，从而生成更准确的 SQL。
 
@@ -191,7 +185,7 @@ RAG 和微调都可以用来向 LLM 注入新信息并提升特定任务上的�
 
 除了性能更优，RAG 还具备多项工程实践优势。首先，与继续预训练或微调相比，保持检索索引的实时更新要容易得多——也便宜得多！其次，如果我们的检索索引中混入了包含有毒内容或偏见的问题文档，我们可以轻松地删除或修改这些文档。
 
-此外，RAG 中的“R（检索）”让我们能够对文档检索方式进行更细粒度的控制。例如，如果我们为多个组织托管一套 RAG 系统，只需对检索索引进行分区隔离，就能确保每个组织只能从自己的索引中检索文档，从而避免意外将一个组织的信息泄露给另一个组织。
+此外，RAG 中的“R（检索）”让我们能够对文档检索方式进行更细粒度的控制。例如，如果我们为多个组织托管一套 RAG 系统，通过划分检索索引并限制各组织可访问的分区，就能确保每个组织只能从自己的索引中检索文档，从而避免意外将一个组织的信息泄露给另一个组织。
 
 ###### 长上下文模型不会让 RAG 过时
 
@@ -237,6 +231,8 @@ RAG 和微调都可以用来向 LLM 注入新信息并提升特定任务上的�
 
 尽管 AI Agent 能够对用户请求和环境做出动态响应，但其非确定性（Non-deterministic）特征使其在生产部署中充满挑战。Agent 每执行一步都有失败的风险，且从错误中恢复的概率很低。因此，随着步骤数的增加，Agent 成功完成多步任务的概率会呈指数级下降。正因如此，构建 Agent 的团队往往很难部署出真正可靠的 Agent。
 
+> 译者注：例如，若任务要求所有步骤都成功，每步在此前均成功的条件下通过的概率固定为 $p$，且没有重试，则完成 $n$ 步的概率为 $p^n$。可恢复的工作流需另行估计。
+
 一种颇具前景的做法是，让 Agent 系统先生成确定性的执行计划，再以结构化、可复现的方式去执行它。第一步，给定高层目标或提示词，由 Agent 生成一份计划；随后，系统以确定性的方式执行该计划。这使得每一步都更加可预测、更加可靠。其优势包括：
 
 - 生成的计划可以作为少样本（Few-shot）示例，用于提示或微调 Agent。
@@ -265,7 +261,7 @@ RAG 和微调都可以用来向 LLM 注入新信息并提升特定任务上的�
 
 缓存通过避免为相同输入重复计算响应，既能节省成本，又能彻底消除生成延迟。此外，如果某条响应此前已经通过护栏（Guardrail）校验，我们就可以直接返回这些经过审查的响应，从而降低输出有害或不当内容的风险。
 
-一种直接的缓存方案是为待处理对象使用唯一 ID，例如在为新闻文章或[商品评论](https://www.cnbc.com/2023/06/12/amazon-is-using-generative-ai-to-summarize-product-reviews.html)生成摘要时。当请求到达时，我们先检查缓存中是否已有现成摘要。如果有，则立即返回；如果没有，则执行生成、护栏校验、返回用户，并将其存入缓存以供后续请求使用。
+一种直接的缓存方案是为待处理对象使用唯一 ID，例如在为新文章或[商品评论](https://www.cnbc.com/2023/06/12/amazon-is-using-generative-ai-to-summarize-product-reviews.html)生成摘要时。当请求到达时，我们先检查缓存中是否已有现成摘要。如果有，则立即返回；如果没有，则执行生成、护栏校验、返回用户，并将其存入缓存以供后续请求使用。
 
 对于更开放式的查询，我们可以借鉴搜索领域的技术——搜索系统同样针对开放式输入广泛使用缓存。像自动补全（Autocomplete）和拼写纠错（Spelling Correction）这样的功能，也有助于归一化用户输入，从而显著提高缓存命中率。
 
@@ -347,7 +343,7 @@ LLM-as-Judge 的一个尤为强大的应用场景，是针对回归问题（Regr
 
 顺带一提，过度强调 NIAH 评测还可能导致模型在信息提取和摘要任务上的表现下降。由于这些 LLM 被过度微调以关注每一个句子，它们可能会开始把无关细节和干扰项也当成重要内容，从而（在不该包含的时候）把它们写进最终输出中！
 
-这一现象同样适用于其他评测和应用场景。以摘要生成为例：过度强调事实一致性，可能会导致生成的摘要不够具体（从而降低出现事实冲突的概率），甚至相关性变差；反之，过度强调文风和文采，则可能导致输出充斥华丽辞藻和营销口吻，进而引入事实不一致的问题。
+这一现象也可能出现在其他评测和应用场景。以摘要生成为例：过度强调事实一致性，可能会导致生成的摘要不够具体（从而降低出现事实冲突的概率），甚至相关性变差；反之，过度强调文风和文采，则可能导致输出充斥华丽辞藻和营销口吻，进而引入事实不一致的问题。
 
 ###### 将标注任务简化为二元分类或成对比较
 
@@ -369,7 +365,7 @@ LLM-as-Judge 的一个尤为强大的应用场景，是针对回归问题（Regr
 
 使用 LLM 的一大核心挑战在于，它们常常在根本不该生成内容的时候依然强行输出。这可能导致无害但毫无意义的回复，也可能引发更严重的缺陷，如有毒内容或危险信息。例如，当要求 LLM 从文档中提取特定属性或元数据时，即便文档中根本不存在这些值，LLM 也可能自信满满地编造出结果返回；又或者，仅仅因为我们在上下文中提供了非英文文档，模型就可能用英文以外的语言作答。
 
-尽管我们可以尝试通过提示词要求 LLM 返回“不适用（not applicable）”或“未知（unknown）”，但这并非万无一失。即便能够获取到对数概率（Log Probabilities），它也不是衡量输出质量的可靠指标。对数概率虽然能反映某个 token 出现在输出中的可能性，但并不必然代表生成文本的正确性。恰恰相反，对于经过指令微调（Instruction-tuned）、旨在响应查询并生成连贯文本的模型而言，其对数概率往往并未经过良好校准。因此，高对数概率只能说明输出流畅连贯，并不意味着它准确或相关。
+尽管我们可以尝试通过提示词要求 LLM 返回“不适用（not applicable）”或“未知（unknown）”，但这并非万无一失。即便能够获取到对数概率（Log Probabilities），它也不是衡量输出质量的可靠指标。对数概率虽然能反映某个 token 出现在输出中的可能性，但并不必然代表生成文本的正确性。恰恰相反，对于经过指令微调（Instruction-tuned）、旨在响应查询并生成连贯文本的模型而言，其对数概率往往并未经过良好校准。因此，高对数概率可能表明输出流畅连贯，并不意味着它准确或相关。
 
 虽然精心的提示词工程能在一定程度上有所帮助，但我们还应配合稳健的护栏机制，用于检测、过滤或重新生成不符合预期的输出。例如，OpenAI 提供了[内容审核 API（Content Moderation API）](https://platform.openai.com/docs/guides/moderation)，可用于识别仇恨言论、自残或色情等不安全回复；同样，社区中也有大量用于[检测个人身份信息（PII）](https://github.com/topics/pii-detection)的开源工具包。护栏的一大优势在于它基本与具体业务场景无关，因此可以广泛适用于某一语种下的所有输出。此外，借助精准检索，如果没有找到任何相关文档，我们的系统还可以确定性地直接回复“我不知道”。
 
@@ -383,13 +379,15 @@ LLM-as-Judge 的一个尤为强大的应用场景，是针对回归问题（Regr
 
 #### 关于作者
 
+> 译者注：职务与研究身份按 2024 年 5 月发表时的简介翻译。
+
 **Eugene Yan** 致力于设计、构建并运维面向大规模用户的机器学习系统。他目前担任 Amazon 资深应用科学家，负责构建服务全球数百万用户的推荐系统（[RecSys 2022 主题演讲](https://eugeneyan.com/speaking/recsys2022-keynote/)），并将 LLM 应用于更好地服务客户（[AI Eng Summit 2023 主题演讲](https://eugeneyan.com/speaking/ai-eng-summit/)）。此前，他曾在 Lazada（被阿里巴巴收购）和一家 A 轮医疗科技公司领导机器学习团队。他在 [eugeneyan.com](https://eugeneyan.com/) 和 [ApplyingML.com](https://applyingml.com/) 上撰写并分享关于 ML、推荐系统、LLM 和工程实践的内容。
 
 **Bryan Bischof** 是 Hex 的 AI 负责人，带领工程团队打造数据科学与分析助手 Magic。Bryan 的职业生涯横跨整个数据技术栈，曾领导分析、机器学习工程、数据平台工程和 AI 工程团队。他曾在 Blue Bottle Coffee 组建数据团队，在 Stitch Fix 主导过多个项目，并在 Weights and Biases 打造了数据团队。Bryan 曾与 O'Reilly 合著《Building Production Recommendation Systems》，并在罗格斯大学（Rutgers）研究生院教授数据科学与分析课程。他拥有纯数学博士学位。
 
 **Charles Frye** 致力于教授人们如何构建 AI 应用。在发表了[精神药理学](https://pubmed.ncbi.nlm.nih.gov/24316346/)和[神经生物学](https://journals.physiology.org/doi/full/10.1152/jn.00172.2016)相关研究后，他凭借关于[神经网络优化](https://arxiv.org/abs/2003.10397)的论文获得了加州大学伯克利分校的博士学位。通过在 Weights and Biases、[Full Stack Deep Learning](https://fullstackdeeplearning.com) 和 Modal 的教学与咨询工作，他已向数千名学员传授了从线性代数基础、GPU 底层奥秘到打造具备护城河的 AI 业务的全栈 AI 应用开发知识。
 
-**Hamel Husain** 是一位拥有超过 25 年[从业经验](https://www.linkedin.com/in/hamelhusain/)的机器学习工程师。他曾就职于 Airbnb 和 GitHub 等创新公司，参与过[被 OpenAI 用于代码理解的早期 LLM 研究](https://openai.com/index/introducing-text-and-code-embeddings#:~:text=models%20on%20the-,CodeSearchNet,),-evaluation%20suite%20where)。他还主导并贡献了众多广受欢迎的[开源机器学习工具](https://hamel.dev/oss/opensource.html)。Hamel 目前是一名[独立顾问](https://hamel.dev/hire.html)，帮助企业将大语言模型（LLM）投入生产运营，加速其 AI 产品落地进程。
+**Hamel Husain** 是一位拥有超过 25 年[从业经验](https://www.linkedin.com/in/hamelhusain/)的机器学习工程师。他曾就职于 Airbnb 和 GitHub 等创新公司，参与过[被 OpenAI 用于代码理解的早期 LLM 研究](https://openai.com/index/introducing-text-and-code-embeddings#:~:text=models%20on%20the-,CodeSearchNet,%29,-evaluation%20suite%20where)。他还主导并贡献了众多广受欢迎的[开源机器学习工具](https://hamel.dev/oss/opensource.html)。Hamel 目前是一名[独立顾问](https://hamel.dev/hire.html)，帮助企业将大语言模型（LLM）投入生产运营，加速其 AI 产品落地进程。
 
 **Jason Liu** 是一位杰出的机器学习[顾问](https://jxnl.co/services/)，以带领团队成功交付 AI 产品而闻名。Jason 的技术专长涵盖个性化算法、搜索优化、合成数据生成和 MLOps 系统。他曾任职于 Stitch Fix，并在那里打造了日均处理 3.5 亿次请求的推荐框架与可观测性工具；此外，他还曾在 Meta、纽约大学（NYU）以及 Limitless AI、Trunk Tools 等初创公司任职。
 

@@ -1,10 +1,11 @@
 # τ²-Bench：在双控环境中评测对话式智能体
 
 - **英文原标题**：$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment
-- **作者 / 机构**：Victor Barres, Honghua Dong, Soham Ray, Xujie Si, Karthik Narasimhan（Sierra / Princeton University / University of Toronto）
+- **作者 / 机构**：Victor Barres, Honghua Dong, Soham Ray, Xujie Si, Karthik Narasimhan（Sierra / University of Toronto / Vector Institute）
+- **作者说明**：Victor Barres 和 Honghua Dong 贡献相同，Honghua Dong 在实习期间完成此项工作。
 - **发布日期**：2025-06-09
 - **原文链接**：https://arxiv.org/abs/2506.07982
-- **原文 HTML 链接**：[https://arxiv.org/html/2506.07982](https://arxiv.org/html/2506.07982)
+- **原文 HTML 链接**：[https://arxiv.org/html/2506.07982v1](https://arxiv.org/html/2506.07982v1)
 - **PDF 链接**：https://arxiv.org/pdf/2506.07982
 - **对应教程章节**：Ch 10（多轮交互任务 Agent——双控环境与协作归因）
 
@@ -12,28 +13,28 @@
 
 ## 一、摘要全文中文翻译
 
-现有的对话式 AI 智能体基准通常只模拟“单控环境（Single-Control Environment）”，即只有 AI 智能体能够调用工具与世界交互，而用户始终只是被动提供信息的角色。这与真实世界中的技术支持等场景大相径庭——在真实场景里，用户往往需要亲自参与操作并共同改变共享环境的状态（例如在客服指导下重启路由器、切换手机设置或检查账单）。
+现有的对话式 AI 智能体基准通常只模拟“单控环境（Single-Control Environment）”，即只有 AI 智能体能够调用工具与世界交互，而用户始终只是被动提供信息的角色。这与真实世界中的技术支持等场景大相径庭——在真实场景里，用户往往需要亲自参与操作并共同改变共享环境的状态。
 
 为填补这一空白，我们提出 **$\tau^2$-Bench**，包含四项核心贡献：
 1. **构建全新的电信（Telecom）双控业务域**：将其形式化建模为**去中心化部分可观测马尔可夫决策过程（Dec-POMDP）**，智能体与用户双方都拥有各自的工具并作用于同一共享动态环境，同时考核智能体的协调与沟通指导能力；
 2. **组合式任务生成器（Compositional Task Generator）**：从原子组件出发程序化合成多样、可验证的复杂任务，保障领域覆盖度与可控难度；
-3. **与环境强耦合的高保真用户模拟器**：用户模拟器的行为严格受工具权限与环境可观测状态约束，显著提升模拟真实度；
-4. **多维度消融与细粒度错误归因**：能够将失败精准拆分为**“纯粹推理/规划失误”**与**“人机沟通/协调指导失误”**。
+3. **与环境强耦合的高保真用户模拟器**：用户模拟器的行为严格受工具权限与环境可观测状态约束，提高模拟保真度；
+4. **多维度消融与细粒度错误归因**：通过多项消融实验区分推理错误与沟通、协调错误。
 
-实验表明，当智能体从“无用户单机解题”切换到“双控人机协同”环境时，性能出现**显著断崖式下降**，深刻暴露了“有效引导人类采取正确操作”对当前模型的巨大挑战。$\tau^2$-Bench 为需要兼顾深度推理与引导用户行动的下一代智能体提供了可控的评测测试床。
+实验表明，当智能体从“无用户模式”切换到“双控人机协同”环境时，性能出现**显著下降**，表明引导用户采取行动仍有难度。$\tau^2$-Bench 为既需有效推理又需引导用户行动的智能体提供了可控的评测环境。[^1]
 
 ---
 
 ## 二、对教程与工程实践的启示
 
 - 很多企业级技术支持、运维排障、医疗随访与硬件助手本质上都是**双控场景**——智能体查后台，用户操作设备。
-- 借鉴 $\tau^2$-Bench 的**消融归因法**：用“无用户直接给齐信息模式”对比“真实多轮对话模式”，能一眼看清掉点到底是模型不会解题，还是模型不会沟通引导。
+- 借鉴 $\tau^2$-Bench 的**消融归因法**：无用户模式向智能体提供工单和全部工具，默认模式要求双方协作，Oracle Plan 模式额外提供求解步骤。比较三组表现有助于定位问题，单条失败的归因还需回看轨迹。
 
 ---
 
-## 三、原文正文逐句完整翻译
+## 三、原文正文中文译文
 
-> 说明：以下为原论文 HTML 正文（[https://arxiv.org/html/2506.07982](https://arxiv.org/html/2506.07982)）逐句完整中译，完整保留原文结构、居中原图、数据表格与数学公式。
+> 说明：以下为原论文 arXiv HTML 正文（[https://arxiv.org/html/2506.07982v1](https://arxiv.org/html/2506.07982v1)）中文译文，译至致谢，附录请查原文；前文导读与文中“译者注”均独立于原文。
 
 ### 1 引言
 
@@ -53,25 +54,25 @@
 
 为了刻画这种额外的真实世界复杂性，我们提出了具备*双控制（dual-control）*环境的 $\tau^{2}$-bench，其中（由 LLM 模拟的）用户除了与智能体沟通之外，还可以执行动作和调用工具。双控制模型在改进用户模拟方面具有多项优势，例如选择性信息隐藏、对环境的非语言操作，以及更简便地定义用户任务或场景——尤其是在工具的结构化格式比非结构化自然语言更受青睐的情况下。
 
-双控制设定的主要挑战在于：既要通过工具赋予用户模拟器有意义的自主性（agency），又要维持智能体与用户模拟器之间的“复杂性不对称（complexity asymmetry）”——也就是说，确保用户的可供性（affordances）受到限制，且用户仍然需要智能体的支持才能解决问题。虽然为用户提供工具可能会因增强其能力而打破这种平衡，但我们发现，精心设计工具反而有助于约束用户行为，从而带来更可靠的模拟。我们通过以下方式实现这一点：确保用户工具仅产生人类可读的输出、将用户规划限制为基于智能体请求的被动响应式工具调用，并通过环境严格约束用户行为。这为那些既需要思考又必须有效引导用户采取正确行动的智能体构建了一个可控的测试平台。
+双控制设定的主要挑战在于：既要通过工具赋予用户模拟器有意义的自主性（agency），又要维持智能体与用户模拟器之间的“复杂性不对称（complexity asymmetry）”——也就是说，确保用户的可执行的操作（affordances）受到限制，且用户仍然需要智能体的支持才能解决问题。虽然为用户提供工具可能会因增强其能力而打破这种平衡，但我们发现，精心设计工具反而有助于约束用户行为，从而带来更可靠的模拟。我们通过以下方式实现这一点：确保用户工具仅产生人类可读的输出、将用户规划限制为基于智能体请求的被动响应式工具调用，并通过环境严格约束用户行为。这为那些既需要思考又必须有效引导用户采取正确行动的智能体构建了一个可控的测试平台。
 
 总体而言，$\tau^{2}$-bench 做出了四项核心贡献：
 
-**电信（Telecom）双控制领域。** 我们在 $\tau^{2}$-bench 中引入了一个全新的双控制 `telecom` 领域；与以往的基准测试不同，在该领域中，AI 智能体和用户各自拥有不同的工具，用于观察、操作和验证一个共享动态环境的状态。我们采用去中心化部分可观测马尔可夫决策过程（Decentralized Partially Observable Markov Decision Process, Dec-POMDP）[15] 对此进行了形式化建模。这种双控制设定旨在准确表征真实世界的协作场景，并暴露出在用户自主性受限的评测中所缺失的关键智能体协调与沟通挑战。实验表明，最先进的 LLM 在该领域中面临显著困难（例如，在新任务上，`gpt-4.1` [16] 的 `pass` $\hat{}$ `1` 为 34%，`o4-mini` [17] 为 42%，`claude-3.7-sonnet` [2] 为 49%）。
+**电信（Telecom）双控制领域。** 我们在 $\tau^{2}$-bench 中引入了一个全新的双控制 `telecom` 领域；与以往的基准测试不同，在该领域中，AI 智能体和用户各自拥有不同的工具，用于观察、操作和验证一个共享动态环境的状态。我们采用去中心化部分可观测马尔可夫决策过程（Decentralized Partially Observable Markov Decision Process, Dec-POMDP）[15] 对此进行了形式化建模。这种双控制设定旨在准确表征真实世界的协作场景，并暴露出在用户自主性受限的评测中所缺失的关键智能体协调与沟通挑战。实验表明，最先进的 LLM 在该领域中面临显著困难（例如，在新任务上，`gpt-4.1` [16] 的 `pass^1` 为 34%，`o4-mini` [17] 为 42%，`claude-3.7-sonnet` [2] 为 49%）。
 
 **组合式任务生成器（Compositional task generator）。** $\tau^{2}$-bench 集成了一个程序化任务生成器，能够从一小套原子基础场景（由初始化函数、求解函数和断言函数定义）自动组合生成海量且多样化的可验证任务。该方法确保了任务的可证明正确性，提供了完整的领域覆盖，允许对任务复杂度进行显式控制（例如按求解步骤数或问题类型控制），并消除了手工构建任务集所需的人力成本及潜在脆弱性。
 
-**可靠的用户模拟器（Reliable user simulator）。** 我们通过将用户模拟器与环境紧密耦合来提升用户模拟的可靠性。用户行为受到可用工具和环境可观测状态的约束，从而产生更加可预测且一致的交互。该方法显著降低了通过复杂自然语言提示词来引导用户模拟器的需求，并带来了大幅提升的可靠性（例如，`telecom` 领域的用户模拟器错误率为 16%，其中关键错误为 6%；相比之下，$\tau$-bench 中 `retail` 领域的错误率为 40%，其中关键错误为 12%）。
+**可靠的用户模拟器（Reliable user simulator）。** 我们通过将用户模拟器与环境紧密耦合来提升用户模拟的可靠性。用户行为受到可用工具和环境可观测状态的约束，从而产生更加可预测且一致的交互。该方法显著降低了通过复杂自然语言提示词来引导用户模拟器的需求，并带来了大幅提升的可靠性（例如，`telecom` 领域的用户模拟器错误率为 16%，关键错误占全部对话的 6%；相比之下，$\tau$-bench 中 `retail` 领域的错误率为 40%，关键错误占全部对话的 12%）。
 
-**对智能体失败的细粒度诊断。** $\tau^{2}$-bench 通过在不同模式下评估任务成功率，实现了对智能体性能的分解式诊断：（i）完全自主模式（“no-user mode”），其中智能体控制所有工具，从而孤立评估其推理能力；以及（ii）标准双控制模式，引入了沟通与协调需求。我们的研究结果表明，当智能体必须从自主操作转向引导用户时，其性能会大幅下降（`pass` $\hat{}$ `1` 下降约 20%）。这清晰地区分了纯粹的推理失败与由沟通和去中心化控制引发的失败，将后者定位为当前智能体的一个关键瓶颈。
+**对智能体失败的细粒度诊断。** $\tau^{2}$-bench 通过在不同模式下评估任务成功率，实现了对智能体性能的分解式诊断：（i）完全自主模式（“no-user mode”），其中智能体控制所有工具，从而孤立评估其推理能力；以及（ii）标准双控制模式，引入了沟通与协调需求。我们的研究结果表明，当智能体必须从自主操作转向引导用户时，其性能会大幅下降（`pass^1` 下降约 20 个百分点）。这清晰地区分了纯粹的推理失败与由沟通和去中心化控制引发的失败，将后者定位为当前智能体的一个关键瓶颈。
 
 ### 2 相关工作
 
 ###### 对话式 AI 智能体基准测试。
 
-沿着语言智能体 [25, 27, 10, 13, 21]、LLM 工具使用 [24, 20, 9] 以及任务导向对话 [5, 4, 1, 22, 6, 7, 8] 的长期研究脉络，$\tau$-bench [26] 是近期提出的一个基准测试，用于衡量语言智能体在多轮任务导向对话（如客服工作流）中遵守领域规则的同时所表现出的可靠性。$\tau$-bench 中的每个任务都会在用户模拟器与语言智能体之间实例化一段实时对话，任务分布在两个领域——`retail` 和 `airline`。为量化可靠性，该论文引入了 `pass` $\hat{}$ `k` 指标：即 $k$ 次独立运行全部成功的比例。
+沿着语言智能体 [25, 27, 10, 13, 21]、LLM 工具使用 [24, 20, 9] 以及任务导向对话 [5, 4, 1, 22, 6, 7, 8] 的长期研究脉络，$\tau$-bench [26] 是近期提出的一个基准测试，用于衡量语言智能体在多轮任务导向对话（如客服工作流）中遵守领域规则的同时所表现出的可靠性。$\tau$-bench 中的每个任务都会在用户模拟器与语言智能体之间实例化一段实时对话，任务分布在两个领域——`retail` 和 `airline`。为量化可靠性，该论文引入了 `pass^k` 指标：对每个任务估计 $k$ 次独立运行全部成功的概率，再对任务取平均。
 
-$\tau$-bench 的多项后续研究探索了基础设定的各种变体。FlowBench [23] 通过使用自然语言、类 Python 伪代码或 Mermaid 流程图向提示词中注入显式工作流知识，将工具使用智能体的规划步骤孤立出来进行研究。IntellAgent [12] 提供了一个评估流水线，能够基于编码了领域规则及其共现统计信息的结构化策略图，以程序化方式构建合成测试集。IntellAgent 明确将 $\tau$-bench 作为外部黄金标准，报告了两者分数分布之间的高 Spearman 相关性，并将其作为快速的合成代理任务。APIGen-MT [19] 探索了针对 $\tau$-bench 微调工具调用智能体的思路：他们首先创建由相互依赖的工具调用序列构成的对话蓝图（conversation blueprints），再基于每个蓝图模拟对话轨迹以生成数据。ToolSandbox [14] 则专注于构建有状态工具（stateful tools），以便以更细粒度的方式评估智能体的任务进展。
+$\tau$-bench 的多项后续研究探索了基础设定的各种变体。FlowBench [23] 通过使用自然语言、类 Python 伪代码或 Mermaid 流程图向提示词中注入显式工作流知识，将工具使用智能体的规划步骤孤立出来进行研究。IntellAgent [12] 提供了一个评估流水线，能够基于编码了领域规则及其共现统计信息的结构化策略图，以程序化方式构建合成测试集。IntellAgent 明确将 $\tau$-bench 作为外部黄金标准，报告了两者分数分布之间的高 Spearman 相关性，IntellAgent 本身可用作快速的合成代理任务。APIGen-MT [19] 探索了针对 $\tau$-bench 微调工具调用智能体的思路：他们首先创建由相互依赖的工具调用序列构成的对话蓝图（conversation blueprints），再基于每个蓝图模拟对话轨迹以生成数据。ToolSandbox [14] 则专注于构建有状态工具（stateful tools），以便以更细粒度的方式评估智能体的任务进展。
 
 我们的工作扩展了 $\tau$-bench 范式，并将其泛化为允许用户和智能体双方都能（通过工具调用）在共享世界中具备改变状态的能力。如实验结果所示，这使我们能够构建更复杂的领域来测试对话式智能体，同时也为细粒度分析智能体可改进的失败点提供了契机。
 
@@ -119,6 +120,13 @@ Dec-POMDP 形式化方法为模拟复杂的交互式场景提供了关键优势�
 
 #### 3.2 领域与任务构建
 
+| 维度 | `retail` | `airline` | `telecom` |
+| --- | --- | --- | --- |
+| 智能体数据库（Agent Databases） | 500 users, 50 products, 1,000 orders | 500 users, 300 flights, 2,000 reservations | 5 plans, 9 lines, 4 customers |
+| 智能体工具（Agent Tools） | 7 write, 6 read | 6 write, 6 read | 6 write, 7 read |
+| 用户工具（User Tools） | - | - | 15 write, 15 read |
+| 任务数（Tasks） | 115 | 50 | 114（完整集：2285） |
+
 *表 1：$\tau^{2}$-bench 各领域的关键统计数据。*
 
 与 $\tau$-bench 类似，我们采用多阶段构建流程来为新领域制作特定领域素材。下面以 `telecom` 领域为例说明这一流程，共包含以下阶段：
@@ -155,7 +163,7 @@ Dec-POMDP 形式化方法为模拟复杂的交互式场景提供了关键优势�
 
 #### 4.1 智能体设置
 
-所有 LLM API 调用均通过 `Litellm` 软件包 [3] 实现。我们评估了四个大语言模型：`gpt-4.1-mini-2025-04-14`、`gpt-4.1-2025-04-14`、`o4-mini-2025-04-16` 和 `claude-3-7-sonnet-20250219`。用户模拟器使用 `gpt-4.1-2025-04-14` 实现。每个任务运行四次，并保持 LLM 温度（temperature）一致设为 0，以促进确定性输出。智能体和用户模拟器均实现为函数调用（function-calling）智能体。所有工具均采用 OpenAI tools 格式提供给 LLM。智能体提示词包含通用指南以及特定领域策略；类似地，用户提示词包含通用指南并辅以特定任务指令。领域策略和提示词均见附录 D 和附录 C。
+所有 LLM API 调用均通过 `LiteLLM` 软件包 [3] 实现。我们评估了四个大语言模型：`gpt-4.1-mini-2025-04-14`、`gpt-4.1-2025-04-14`、`o4-mini-2025-04-16` 和 `claude-3-7-sonnet-20250219`。用户模拟器使用 `gpt-4.1-2025-04-14` 实现。每个任务运行四次，并保持 LLM 温度（temperature）一致设为 0，以促进确定性输出。智能体和用户模拟器均实现为函数调用（function-calling）智能体。所有工具均采用 OpenAI tools 格式提供给 LLM。智能体提示词包含通用指南以及特定领域策略；类似地，用户提示词包含通用指南并辅以特定任务指令。领域策略和提示词均见附录 D 和附录 C。
 
 当 `gpt-4.1-2025-04-14` 智能体与 `gpt-4.1-2025-04-14` 用户模拟器配对运行时，每个任务的平均智能体/用户模拟成本分别为 \$0.086 和 \$0.059。在所有领域上为每个任务运行 1 次试验的总成本约为 \$40。
 
@@ -164,28 +172,28 @@ Dec-POMDP 形式化方法为模拟复杂的交互式场景提供了关键优势�
 ###### Pass^k 分数。
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_k_metrics_default_all_domains_gpt-4.1-2025-04-14.svg" alt="图 3" />
+  <img src="./assets/2506.07982/pass_k_metrics_default_all_domains_gpt-4.1-2025-04-14.svg" alt="图 3，第 1 幅" />
 </p>
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_k_metrics_default_all_domains_o4-mini-2025-04-16.svg" alt="图 4" />
+  <img src="./assets/2506.07982/pass_k_metrics_default_all_domains_o4-mini-2025-04-16.svg" alt="图 3，第 2 幅" />
 </p>
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_k_metrics_default_all_domains_gpt-4.1-mini-2025-04-14.svg" alt="图 5" />
+  <img src="./assets/2506.07982/pass_k_metrics_default_all_domains_gpt-4.1-mini-2025-04-14.svg" alt="图 3，第 3 幅" />
 </p>
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_k_metrics_default_all_domains_claude-3-7-sonnet-20250219.svg" alt="图 6" />
+  <img src="./assets/2506.07982/pass_k_metrics_default_all_domains_claude-3-7-sonnet-20250219.svg" alt="图 3，第 4 幅" />
 </p>
 
 <div align="center">
 
-*图 3：在所有评估领域（`airline`、`retail`、`telecom`）上的 `pass` $\hat{}$ `k` 指标。**左上**：`gpt-4.1`，**右上**：`o4-mini`，**左下**：`gpt-4.1-mini`，**右下**：`claude-3.7-sonnet`。*
+*图 3：在所有评估领域（`airline`、`retail`、`telecom`）上的 `pass^k` 指标。**第1幅**：`gpt-4.1`，**第2幅**：`o4-mini`，**第3幅**：`gpt-4.1-mini`，**第4幅**：`claude-3.7-sonnet`。*
 
 </div>
 
-我们在经过验证的 $\tau^{2}$-bench 领域（`retail` 和 `airline`）以及全新的 `telecom` 领域上计算了性能指标（见图 3）。我们的结果表明，`telecom` 领域构成了更大的挑战，与其他领域相比呈现出整体更低的成功率。`gpt-4.1` 的 `pass` $\hat{}$ `1` 从 `retail` 的 74% 和 `airline` 的 56% 下降至 `telecom` 的 34%。`gpt-4.1-mini`、`o4-mini` 和 `claude-3.7-sonnet` 表现相对更好，在 `telecom` 上的 `pass` $\hat{}$ `1` 约为 50%。对于 `claude-3.7-sonnet`，其在 `telecom` 上的 `pass` $\hat{}$ `1` 分数（49%）与 `airline` 持平。然而，随着 $k$ 的增大，与 `airline` 相比，`telecom` 上的 `pass` $\hat{}$ `k` 分数下降得更快，表明模型在 `telecom` 领域上的性能一致性较差。
+我们在经过验证的 $\tau^{2}$-bench 领域（`retail` 和 `airline`）以及全新的 `telecom` 领域上计算了性能指标（见图 3）。我们的结果表明，`telecom` 领域构成了更大的挑战，与其他领域相比呈现出整体更低的成功率。`gpt-4.1` 的 `pass^1` 从 `retail` 的 74% 和 `airline` 的 56% 下降至 `telecom` 的 34%。`gpt-4.1-mini`、`o4-mini` 和 `claude-3.7-sonnet` 表现相对更好，在 `telecom` 上的 `pass^1` 约为 50%。对于 `claude-3.7-sonnet`，其在 `telecom` 上的 `pass^1` 分数（49%）与 `airline` 持平。然而，随着 $k$ 的增大，与 `airline` 相比，`telecom` 上的 `pass^k` 分数下降得更快，表明模型在 `telecom` 领域上的性能一致性较差。
 
 ###### 消融分析。
 
@@ -195,45 +203,45 @@ Dec-POMDP 形式化方法为模拟复杂的交互式场景提供了关键优势�
 - **No-User**：向智能体提供一份工单，概述用户的问题及成功标准。智能体控制所有工具（包括通常由用户操作的工具），并独自负责解决问题。该设定在脱离与用户交互能力的情况下，独立测试智能体的推理与工具调用能力。
 - **Oracle Plan**：向智能体提供解决问题所需的完整工具调用序列，涵盖智能体和用户双方的动作。该设定减轻了智能体的推理负担，重点考察其与用户协作执行已知计划的能力。
 
-图 4（左）展示了 `gpt-4.1` 和 `o4-mini` 在这些设定下的性能，揭示了若干关键洞见。`Oracle Plan` 与 `Default` 配置之间的差异凸显了推理负担对智能体性能的影响。不出所料，提供真实求解方案（ground truth）带来的性能优于 `Default` 设定。但值得注意的是，这一效应在 `o4-mini` 上比在 `gpt-4.1` 上更为显著，表明 `o4-mini` 更善于利用真实方案信息。
+图 4（第一幅）展示了 `gpt-4.1` 和 `o4-mini` 在这些设定下的性能，揭示了若干关键洞见。`Oracle Plan` 与 `Default` 配置之间的差异凸显了推理负担对智能体性能的影响。不出所料，提供真实求解方案（ground truth）带来的性能优于 `Default` 设定。但值得注意的是，这一效应在 `o4-mini` 上比在 `gpt-4.1` 上更为显著，表明 `o4-mini` 更善于利用真实方案信息。
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_one_metrics_telecom_bar.svg" alt="图 7" />
+  <img src="./assets/2506.07982/pass_one_metrics_telecom_bar.svg" alt="图 4，第 1 幅" />
 </p>
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_one_metrics_telecom-workflow_bar.svg" alt="图 8" />
+  <img src="./assets/2506.07982/pass_one_metrics_telecom-workflow_bar.svg" alt="图 4，第 2 幅" />
 </p>
 
 <div align="center">
 
-*图 4：使用默认用户模拟时，`telecom` 领域在不同运行模式（`Default`、`No-User`、`Oracle Plan`）下的 `pass` $\hat{}$ `1` 指标。**左**：原始策略。**右**：基于工作流的策略。该图展示了推理负担和去中心化控制对智能体性能的影响。*
+*图 4：使用默认用户模拟时，`telecom` 领域在不同运行模式（`Default`、`No-User`、`Oracle Plan`）下的 `pass^1` 指标。**第一幅**：原始策略。**第二幅**：基于工作流的策略。该图展示了推理负担和去中心化控制对智能体性能的影响。*
 
 </div>
 
-`No-User` 与 `Default` 模式之间的对比揭示了双控制及其伴随的沟通开销对智能体错误率和整体成功率的影响。对于两个模型而言，从无用户操作（`No-User`）转向智能体必须引导用户的协作设定（`Default`），都会导致 `pass` $\hat{}$ `1` 出现大幅下降（`gpt-4.1` 下降 18%，`o4-mini` 下降 25%）。这凸显出 LLM 在与共享环境控制权的主动用户协同解决问题时，仍面临重大挑战。
+`No-User` 与 `Default` 模式之间的对比揭示了双控制及其伴随的沟通开销对智能体错误率和整体成功率的影响。对于两个模型而言，从无用户操作（`No-User`）转向智能体必须引导用户的协作设定（`Default`），都会导致 `pass^1` 出现大幅下降（`gpt-4.1` 下降约 18 个百分点，`o4-mini` 下降约 25 个百分点）。这凸显出 LLM 在与共享环境控制权的主动用户协同解决问题时，仍面临重大挑战。
 
 ###### 策略文档对性能的影响。
 
-图 4 还使我们能够分析策略文档对任务成功率的影响。具体而言，我们创建了一份替代策略文档，提供了解决各类任务所需工作流的更具体细节，其出发点是拥有明确的工作流能为智能体提供更具操作性的指导（见第 D.2.2 节和第 D.2.3 节）。我们观察到情况确实如此：在 `Default` 和 `No-User` 模式下，使用工作流策略（右）相比原始策略（左）略微提升了智能体性能。令人惊讶的是，工作流策略文档在 `Oracle Plan` 模式下反而损害了 `gpt-4.1` 和 `o4-mini` 的性能。我们的假设是，由于智能体已经拥有了真实的动作序列，额外提供工作流可能会导致混淆，反而降低而非提升其性能。
+图 4 还使我们能够分析策略文档对任务成功率的影响。具体而言，我们创建了一份替代策略文档，提供了解决各类任务所需工作流的更具体细节，其出发点是拥有明确的工作流能为智能体提供更具操作性的指导（见第 D.2.2 节和第 D.2.3 节）。我们观察到情况确实如此：在 `Default` 和 `No-User` 模式下，使用工作流策略（第二幅）相比原始策略（第一幅）略微提升了智能体性能。令人惊讶的是，工作流策略文档在 `Oracle Plan` 模式下反而损害了 `gpt-4.1` 和 `o4-mini` 的性能。我们的假设是，由于智能体已经拥有了真实的动作序列，额外提供工作流可能会导致混淆，反而降低而非提升其性能。
 
 ###### 动作数量与子任务数量的影响。
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_k_vs_num_actions_telecom_all_modes_llm_comparison.svg" alt="图 9" />
+  <img src="./assets/2506.07982/pass_k_vs_num_actions_telecom_all_modes_llm_comparison.svg" alt="图 5，第 1 幅" />
 </p>
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_k_vs_num_issues_telecom_all_modes_llm_comparison.svg" alt="图 10" />
+  <img src="./assets/2506.07982/pass_k_vs_num_issues_telecom_all_modes_llm_comparison.svg" alt="图 5，第 2 幅" />
 </p>
 
 <div align="center">
 
-*图 5：`telecom` 领域中各类任务的 `pass` $\hat{}$ `1` 分数，按解决问题所需的动作数量（左）或需要处理的不同问题数量（右）分箱统计。`transfer` 指需要转接人工、无法由智能体独立解决的特殊任务情况。（灰色柱状图表示落入该分箱的任务占比。）*
+*图 5：`telecom` 领域中各类任务的 `pass^1` 分数，按解决问题所需的动作数量（第一幅）或需要处理的不同问题数量（第二幅）分箱统计。`transfer` 指需要转接人工、无法由智能体独立解决的特殊任务情况。（灰色柱状图表示落入该分箱的任务占比。）*
 
 </div>
 
-图 5 按解决任务所需的动作数量（左）或需要处理的不同子任务数量（右）对 `telecom` 中各类任务的 `pass` $\hat{}$ `1` 分数进行了细分。*transfer* 指需要转接人工、无法由智能体独立解决的特殊任务情况。
+图 5 按解决任务所需的动作数量（第一幅）或需要处理的不同子任务数量（第二幅）对 `telecom` 中各类任务的 `pass^1` 分数进行了细分。*transfer* 指需要转接人工、无法由智能体独立解决的特殊任务情况。
 
 正如预期，无论基础模型是 `gpt-4.1` 还是 `o4-mini`，智能体性能均随着动作数量的增加而下降，在 `Default` 模式下，当动作数 $>7$ 时性能接近于零。`No-User` 模式总体上得分更高，不过随着动作数量的增加，两者的差距有所缩小（从约 0.3–0.4 缩小至 $<0.2$）。这暗示在较长时域（longer-horizon）任务上保持可靠性在两种设定下都仍是挑战，与用户的沟通并非唯一的瓶颈。有趣的是，在 `No-User` 模式下，`gpt-4.1` 在长尾部分（10 个及以上动作）的表现优于 `o4-mini`。
 
@@ -242,48 +250,48 @@ Dec-POMDP 形式化方法为模拟复杂的交互式场景提供了关键优势�
 **问题类型的影响。** `telecom` 领域围绕三种主要用户意图组织，反映了可能遇到的三种不同问题：`service_issue`、`mobile_data_issue` 和 `mms_issue`，每种问题在领域策略中都规定了具体的处理流程。这些问题类型被设计为具有内在的难度层级。例如，`service_issue` 任务通常可以通过直接的动作序列独立解决。相比之下，成功解决 `mobile_data_issue` 或 `mms_issue` 往往需要先检查并可能解决底层的 `service_issue` 问题。这种依赖关系形成了自然的任务难度排序：`service_issue` 最简单，而 `mobile_data_issue` 和 `mms_issue` 则代表更复杂的多阶段问题。
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_k_vs_k_per_intent_telecom_gpt-4.1-2025-04-14.svg" alt="图 11" />
+  <img src="./assets/2506.07982/pass_k_vs_k_per_intent_telecom_gpt-4.1-2025-04-14.svg" alt="图 6，第 1 幅" />
 </p>
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_k_vs_k_per_intent_telecom_o4-mini-2025-04-16.svg" alt="图 12" />
+  <img src="./assets/2506.07982/pass_k_vs_k_per_intent_telecom_o4-mini-2025-04-16.svg" alt="图 6，第 2 幅" />
 </p>
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_k_vs_k_per_intent_telecom_gpt-4.1-mini-2025-04-14.svg" alt="图 13" />
+  <img src="./assets/2506.07982/pass_k_vs_k_per_intent_telecom_gpt-4.1-mini-2025-04-14.svg" alt="图 6，第 3 幅" />
 </p>
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_k_vs_k_per_intent_telecom_claude-3-7-sonnet-20250219.svg" alt="图 14" />
+  <img src="./assets/2506.07982/pass_k_vs_k_per_intent_telecom_claude-3-7-sonnet-20250219.svg" alt="图 6，第 4 幅" />
 </p>
 
 <div align="center">
 
-*图 6：`gpt-4.1`（左上）、`o4-mini`（右上）、`gpt-4.1-mini`（左下）和 `claude-3.7-sonnet`（右下）在 `telecom` 领域中按问题类型划分的 `pass` $\hat{}$ `k` 分数。图中展示了 `service_issue`、`mobile_data_issue` 和 `mms_issue` 三种问题类型的性能，凸显了不同问题类型对成功率的影响。*
+*图 6：`gpt-4.1`（第1幅）、`o4-mini`（第2幅）、`gpt-4.1-mini`（第3幅）和 `claude-3.7-sonnet`（第4幅）在 `telecom` 领域中按问题类型划分的 `pass^k` 分数。图中展示了 `service_issue`、`mobile_data_issue` 和 `mms_issue` 三种问题类型的性能，凸显了不同问题类型对成功率的影响。*
 
 </div>
 
-图 6 提供了按问题类型划分的性能细分分析。我们观察到，所有 LLM（`gpt-4.1`、`o4-mini`、`claude-3.7-sonnet`、`gpt-4.1-mini`）的 `pass` $\hat{}$ `k` 分数都受到更复杂问题类型（`mobile_data_issue` 和 `mms_issue`）上较高失败率的拖累。这表明，较难问题类型所需的多阶段推理和条件逻辑对智能体构成了实质性挑战。我们还注意到，不同模型在各类问题上的表现跨度略有差异。例如，`claude-3.7-sonnet` 在 `mobile_data_issue` 上优于 `o4-mini`，但在 `service_issue` 上表现不如后者。
+图 6 提供了按问题类型划分的性能细分分析。我们观察到，所有 LLM（`gpt-4.1`、`o4-mini`、`claude-3.7-sonnet`、`gpt-4.1-mini`）的 `pass^k` 分数都受到更复杂问题类型（`mobile_data_issue` 和 `mms_issue`）上较高失败率的拖累。这表明，较难问题类型所需的多阶段推理和条件逻辑对智能体构成了实质性挑战。我们还注意到，不同模型在各类问题上的表现跨度略有差异。例如，`claude-3.7-sonnet` 在 `mobile_data_issue` 上优于 `o4-mini`，但在 `service_issue` 上表现不如后者。
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_k_vs_k_per_persona_telecom_gpt-4.1-2025-04-14.svg" alt="图 15" />
+  <img src="./assets/2506.07982/pass_k_vs_k_per_persona_telecom_gpt-4.1-2025-04-14.svg" alt="图 7，第 1 幅" />
 </p>
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_k_vs_k_per_persona_telecom_o4-mini-2025-04-16.svg" alt="图 16" />
+  <img src="./assets/2506.07982/pass_k_vs_k_per_persona_telecom_o4-mini-2025-04-16.svg" alt="图 7，第 2 幅" />
 </p>
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_k_vs_k_per_persona_telecom_gpt-4.1-mini-2025-04-14.svg" alt="图 17" />
+  <img src="./assets/2506.07982/pass_k_vs_k_per_persona_telecom_gpt-4.1-mini-2025-04-14.svg" alt="图 7，第 3 幅" />
 </p>
 
 <p align="center">
-  <img src="./assets/2506.07982/pass_k_vs_k_per_persona_telecom_claude-3-7-sonnet-20250219.svg" alt="图 18" />
+  <img src="./assets/2506.07982/pass_k_vs_k_per_persona_telecom_claude-3-7-sonnet-20250219.svg" alt="图 7，第 4 幅" />
 </p>
 
 <div align="center">
 
-*图 7：`gpt-4.1`（左上）、`o4-mini`（右上）、`gpt-4.1-mini`（左下）和 `claude-3.7-sonnet`（右下）在 `telecom` 领域中按用户画像类型划分的 `pass` $\hat{}$ `k` 分数。图中展示了不同用户画像类型下的性能，凸显了不同用户特征对成功率的影响。*
+*图 7：`gpt-4.1`（第1幅）、`o4-mini`（第2幅）、`gpt-4.1-mini`（第3幅）和 `claude-3.7-sonnet`（第4幅）在 `telecom` 领域中按用户画像类型划分的 `pass^k` 分数。图中展示了不同用户画像类型下的性能，凸显了不同用户特征对成功率的影响。*
 
 </div>
 
@@ -305,9 +313,17 @@ Dec-POMDP 形式化方法为模拟复杂的交互式场景提供了关键优势�
 
 ###### 用户模拟器的可靠性。
 
+| 领域（Domain） | 对话数（Num Conversations） | 关键错误（Critical Errors） | 良性错误（Benign Errors） | 总错误（Total Errors） |
+| --- | ---: | ---: | ---: | ---: |
+| `airline` | 100 | 13 (13%) | 34 (34%) | 47 (47%) |
+| `retail` | 50 | 6 (12%) | 14 (28%) | 20 (40%) |
+| `telecom` | 50 | 3 (6%) | 5 (10%) | 8 (16%) |
+
 *表 2：各领域中用户模拟器的错误次数（错误率）。只有关键用户错误会阻碍智能体解决任务，而良性错误不会影响任务完成。新的 `telecom` 领域展现出低得多的错误率，且未报告关键错误。（更多细节见附录 E）。*
 
-如表 2 所示，我们对用户模拟器行为的分析表明，新的 `telecom` 领域在可靠性方面取得了显著提升。在 `retail` 和 `airline` 领域中，我们记录到的用户模拟器错误率分别为 40% 和 47%（其中 12% 和 13% 为阻碍任务完成的关键错误）；而在 `telecom` 领域中，这一错误率要低得多，仅为 16%，且报告的关键错误仅为 6%。这一显著的可靠性提升归功于领域设计——它通过环境和可用的可供性来塑造并严格约束用户行为。`telecom` 领域不再重度依赖自然语言规范来引导行为，其结构化接口和清晰的动作空间自然地引导用户模拟器走向正确的交互，从而产生了更加一致且可预测的行为。
+> **译者注**：原论文表 2 图注声称新的 `telecom` 领域“未报告关键错误（no critical errors were reported）”，但表 2 中 `telecom` 行数据与下文正文统计均显示关键错误为 3/50（6%）、良性错误为 5/50（10%）、总错误为 8/50（16%）。此处忠实保留原论文表题与数据，特此说明。
+
+如表 2 所示，我们对用户模拟器行为的分析表明，新的 `telecom` 领域在可靠性方面取得了显著提升。在 `retail` 和 `airline` 领域中，我们记录到的用户模拟器错误率分别为 40% 和 47%（阻碍任务完成的关键错误分别占各领域全部对话的 12% 和 13%）；而在 `telecom` 领域中，这一错误率要低得多，仅为 16%，且报告的关键错误仅为 6%。这一显著的可靠性提升归功于领域设计——它通过环境和可执行的操作来塑造并严格约束用户行为。`telecom` 领域不再重度依赖自然语言规范来引导行为，其结构化接口和清晰的动作空间自然地引导用户模拟器走向正确的交互，从而产生了更加一致且可预测的行为。
 
 ### 5 结论
 
@@ -322,3 +338,7 @@ $\tau^{2}$-bench 的一个重要局限在于，它未能显式建模大多数客
 ### 致谢
 
 我们感谢 Noah Shinn、Dongxu Zhou、Ola Zytek 和 Keshav Dhandhania 提供的富有成效的讨论与反馈，使本项工作得以加强；感谢 Kevin Gao、Nate White 和 Kimberly Patron 协助配置实验所需的不同 LLM API；并感谢 Clay Bavor 坚定不移的支持。
+
+### 原文脚注
+
+[^1]: [代码与数据](https://github.com/sierra-research/tau2-bench)

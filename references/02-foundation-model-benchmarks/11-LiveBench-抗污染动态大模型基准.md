@@ -1,7 +1,7 @@
 # LiveBench：具有挑战性的抗污染动态大语言模型基准
 
 - **英文原标题**：LiveBench: A Challenging, Contamination-Limited LLM Benchmark
-- **作者 / 机构**：Colin White, Samuel Dooley, Yann LeCun, Tom Goldstein, Micah Goldblum 等（Abacus.AI / NYU / UMD / USC）
+- **作者 / 机构**：Colin White, Samuel Dooley, Yann LeCun, Tom Goldstein, Micah Goldblum 等（Abacus.AI / NYU / UMD / USC / Columbia / Nvidia）
 - **发布日期**：2024-06-27
 - **原文链接**：https://arxiv.org/abs/2406.19314
 - **原文 HTML 链接**：[https://arxiv.org/html/2406.19314](https://arxiv.org/html/2406.19314)
@@ -19,20 +19,20 @@
 2. **完全依据客观标准答案（Ground-Truth）自动评分，不依赖 LLM 裁判**；
 3. **覆盖广泛且极具挑战性的 6 大类任务**：数学、编程、逻辑推理、语言理解、指令遵循与数据分析。
 
-为实现上述目标，LiveBench 的题目取材于最新发布的数学竞赛、arXiv 论文、新闻报道与数据集，并包含来自 Big-Bench Hard、AMPS 与 IFEval 等经典基准的更难、抗污染重制版本。我们对众多主流闭源模型以及数十个参数量从 0.5B 到 405B 的开源模型进行了全面评测。LiveBench 极具难度，当时顶尖模型准确率仍低于 70%。我们开源了全部题目、代码与模型输出，并坚持**按月持续新增与更新题目**，同时不断推出新任务与更高难度版本，确保 LiveBench 能够长期有效区分不断进步的前沿 LLM 能力。
+为实现上述目标，LiveBench 的题目取材于最新发布的数学竞赛、arXiv 论文、新闻报道与数据集，并包含来自 Big-Bench Hard、AMPS 与 IFEval 等经典基准的更难、抗污染重制版本。我们对众多主流闭源模型以及数十个参数量从 0.5B 到 405B 的开源模型进行了全面评测。LiveBench 极具难度，当时顶尖模型准确率仍低于 70%。我们开源了全部题目、代码与模型输出，并坚持**按月持续新增与更新题目**，同时不断推出新任务与更高难度版本，以便在模型不断进步的过程中继续区分其能力。我们欢迎社区参与合作，扩充基准中的任务和模型。
 
 ---
 
 ## 二、核心设计启示
 
-- **抗污染评测三大铁律**：① 题源带时间戳且按月动态滚动更新；② 答案客观可程序化校验（彻底剔除 LLM Judge 偏好噪声）；③ 随模型进步持续抬升题库难度防止过早饱和。
+- **抗污染评测三大实践原则**：① 题源带时间戳且按月动态滚动更新；② 答案依据客观标准答案自动校验（避免引入 LLM Judge 偏好噪声）；③ 随模型进步持续抬升题库难度以减缓过早饱和。
 - 企业内部也可借鉴 LiveBench 机制：按月从最新线上流量滚动抽取新题加入 **Holdout 盲测集**，防止团队在固定旧测试集上“刷题过拟合”。
 
 ---
 
-## 三、原文正文逐句完整翻译
+## 三、原文正文中文译文
 
-> 说明：以下为原论文 HTML 正文（[https://arxiv.org/html/2406.19314](https://arxiv.org/html/2406.19314)）逐句完整中译，完整保留原文结构、居中原图、数据表格与数学公式。
+> 说明：以下为原论文 arXiv HTML 正文（[https://arxiv.org/html/2406.19314](https://arxiv.org/html/2406.19314)）中文译文，保留原文结构、插图、数据表格与数学公式；前文导读与文中“译者注”均独立于原文。
 
 ### 1 引言
 
@@ -41,11 +41,11 @@
 为了减轻数据集污染，采用 LLM 或人类进行出题与评判的基准测试变得越来越流行 (Jain et al., 2024; Chiang et al., 2024; Zheng et al., 2024; Li et al., 2024)。然而，使用这些技术伴随着显著的弊端。尽管 LLM 裁判（LLM judges）具有诸多优势，例如速度快以及能够评估开放式问题，但它们容易出错，并且可能存在多种偏见 (Li et al., 2024)。此外，LLM 往往更偏好自己生成的答案而非其他 LLM 的答案，并且倾向于偏好更冗长的回答 (Li et al., 2024; Dubois et al., 2024; Li et al., 2023b)。同样，依赖人类对 LLM 进行评估也会引入偏见，例如受到输出格式和写作语气的影响 (Chiang et al., 2024)。使用人类来编写题目同样存在局限性：人类参与者提出的问题可能缺乏多样性，可能偏向某些无法检验模型通用能力的主题，或者构造的提示词（prompt）质量不佳 (Zheng et al., 2024)。
 
 <p align="center">
-  <img src="./assets/2406.19314/livebench.svg" alt="图 1" />
+  <img src="./assets/2406.19314/livebench.svg" alt="图 1（左）" />
 </p>
 
 <p align="center">
-  <img src="./assets/2406.19314/livebench_radar.svg" alt="图 2" />
+  <img src="./assets/2406.19314/livebench_radar.svg" alt="图 1（右）" />
 </p>
 
 <div align="center">
@@ -54,7 +54,7 @@
 
 </div>
 
-在本研究中，我们提出了一种用于评估 LLM 的基准测试框架，旨在最大限度地减少测试集污染以及 LLM 评判和人类众包带来的缺陷。我们利用该框架构建了 `LiveBench`，这是首个同时满足以下三项核心要求（desiderata）的基准测试：*(1)* `LiveBench` 包含基于近期信息来源、定期更新的题目；*(2)* `LiveBench` 依据客观标准答案（objective ground truth）进行自动评分，无需使用 LLM 裁判；*(3)* `LiveBench` 的题目涵盖六个多样化的类别。我们通过仅收录具有客观唯一正确答案的题目来确保第 *(2)* 点。`LiveBench` 的题目极具*挑战性*：目前没有任何模型能够取得超过 70% 的准确率。题目按月新增和更新，并且随着时间的推移，我们会持续发布新任务及更高难度的任务版本，从而使 `LiveBench` 能够在未来模型能力不断提升的过程中持续区分各 LLM 之间的水平。
+在本研究中，我们提出了一种用于评估 LLM 的基准测试框架，旨在最大限度地减少测试集污染以及 LLM 评判和人类众包带来的缺陷。我们利用该框架构建了 `LiveBench`，这是首个同时满足以下三项核心要求（desiderata）的基准测试：*(1)* `LiveBench` 包含基于近期信息来源、定期更新的题目；*(2)* `LiveBench` 依据客观标准答案（objective ground truth）进行自动评分，无需使用 LLM 裁判；*(3)* `LiveBench` 的题目涵盖六个多样化的类别。我们通过仅收录具有客观正确答案的题目来确保第 *(2)* 点。`LiveBench` 的题目极具*挑战性*：当时参评的模型中没有任何一个能够取得超过 70% 的准确率。题目按月新增和更新，并且随着时间的推移，我们会持续发布新任务及更高难度的任务版本，从而使 `LiveBench` 能够在未来模型能力不断提升的过程中持续区分各 LLM 之间的水平。
 
 ###### 任务概览。
 
@@ -64,10 +64,12 @@
 - **编程（Coding）：**来自近期 Leetcode 和 AtCoder 题目的代码生成题（通过 LiveCodeBench (Jain et al., 2024) 获取），以及一项全新的代码补全任务
 - **推理（Reasoning）：**改编自 Big-Bench Hard (Suzgun et al., 2023) 的更高难度版 Web of Lies，以及全新的斑马谜题（Zebra Puzzles，例如 (Jeremy, 2009)）和空间推理题
 - **语言理解（Language Comprehension）：**Connections 词汇联想谜题、拼写纠错任务，以及针对 IMDb 和 Wikipedia 上近期电影的剧情简介重组任务
-- **指令遵循（Instruction Following）：**针对《卫报》（The Guardian）(Guardian Media Group, 1821) 近期新闻文章的改写、简化、摘要或故事生成等四项任务，并附带一项或多项约束指令（如字数限制或在回答中包含特定元素）
+- **指令遵循（Instruction Following）：**针对《卫报》（The Guardian）(Guardian Media Group, 1821) 近期新闻文章的改写、简化、摘要或故事生成等四项任务，并附带一项或多项约束指令（如词数限制或在回答中包含特定元素）
 - **数据分析（Data Analysis）：**基于 Kaggle 和 Socrata 近期数据集的三项任务，具体包括表格格式转换（在 JSON、JSONL、Markdown、CSV、TSV 和 HTML 之间转换）、预测可用于连接两张表的列，以及预测正确的列类型标注
 
 我们评估了数十个模型，既包括闭源商业模型，也包括参数规模从 0.5B 到 8x22B 不等的开源模型。我们公开发布了所有题目、代码和模型回答，并欢迎社区的参与和协作。我们的代码库地址为 `https://github.com/livebench/livebench`，排行榜地址为 `https://livebench.ai`。
+
+> 译者注：v2 引言仍写作 0.5B 到 8×22B。摘要和第 3 节已列入 405B 模型。
 
 ### 2 LiveBench 介绍
 
@@ -99,7 +101,19 @@ LLM 的编程能力是受到最广泛研究和追捧的核心技能之一 (Mnih 
 
 最后，我们收录了 `Zebra Puzzles`（斑马谜题），这是一项广为人知的推理任务 (Jeremy, 2009)，旨在测试模型遵循一组设定约束条件的陈述并逻辑推导出目标信息的能力。我们基于一个现有的斑马谜题程序化生成代码库 (quint t, 2023) 进行了构建。下面给出了 `Zebra Puzzles` 任务的一道示例题目。
 
-> **`Zebra Puzzle` 任务示例题目。** 有 3 个人站成一排，从左到右编号为 1 到 3。每个人都有一组属性：食物（Food）、国籍（Nationality）、爱好（Hobby）。各属性的可能取值如下：- 食物：nectarine（油桃）、garlic（大蒜）、cucumber（黄瓜）- 国籍：chinese（中国）、japanese（日本）、thai（泰国）- 爱好：magic-tricks（魔术）、filmmaking（电影制作）、puzzles（拼图），且队列中恰好只有一个人拥有某一属性的特定取值。已知关于这排人的以下前提条件：- 喜欢 garlic 的人在最左边 - 国籍为 thai 的人在喜欢 magic-tricks 的人右侧某处 - 国籍为 chinese 的人在喜欢 cucumber 的人和喜欢 puzzles 的人之间的某处。请回答以下问题：国籍为 thai 的人的爱好是什么？请以单个词的形式返回你的答案，格式如下：**X**，其中 X 为答案。
+> **`Zebra Puzzle` 任务示例题目。** 有 3 个人站成一排，从左到右编号为 1 到 3。每个人都有一组属性：食物（Food）、国籍（Nationality）、爱好（Hobby）。各属性的可能取值如下：
+>
+> - 食物：nectarine（油桃）、garlic（大蒜）、cucumber（黄瓜）
+> - 国籍：chinese（中国）、japanese（日本）、thai（泰国）
+> - 爱好：magic-tricks（魔术）、filmmaking（电影制作）、puzzles（解谜）
+>
+> 每个属性的每个取值都恰好对应一个人。已知关于这排人的以下前提条件：
+>
+> - 喜欢 garlic 的人在最左边
+> - 国籍为 thai 的人在喜欢 magic-tricks 的人右侧某处
+> - 国籍为 chinese 的人在喜欢 cucumber 的人和喜欢 puzzles 的人之间的某处。
+>
+> 请回答以下问题：国籍为 thai 的人的爱好是什么？请以单个词的形式返回你的答案，格式如下：`**X**`，其中 X 为答案。
 
 #### 2.4 数据分析类别
 
@@ -123,13 +137,15 @@ LiveBench 包含三项面向 LLM 辅助数据分析或数据科学的实用任�
 
 其次，我们收录了 `Typos`（拼写纠错）任务。该任务的构想来源于 LLM 的一个常见使用场景：用户要求 LLM 找出一段书面文本中的打字错误和拼写错误，同时保持文本的其他方面不做改动。我们从近期 arXiv 论文摘要中构建该任务的题目——在确保原始摘要没有任何拼写错误后，通过程序化方式向文本中注入常见的人类拼写错误。下面给出了 `Typos` 任务的一道示例题目。
 
-> **`Typos` 任务示例题目。** 请输出这段完全相同的文本，除了修正拼写错误之外不要做任何其他改动。请将所有其他风格选择（例如逗号以及美式与英式拼写）保持与原文一致。We inctroduce a Bayesian estimation approach forther passive localization of an accoustic source in shallow water using a single mobile receiver. The proposed probablistic focalization method estimates the timne-varying source location inther presense of measurement-origin uncertainty. In particular, probabilistic data assocation is performed to match tiome-differences-of-arival (TDOA) observations extracted from the acoustic signal to TDOA predicitons provded by the statistical modle. The performence of our approach is evaluated useing rela acoustic data recorded by a single mobile reciever.
+> **`Typos` 任务示例题目。** 请输出这段完全相同的文本，除了修正拼写错误之外不要做任何其他改动。请将所有其他风格选择（例如逗号以及美式与英式拼写）保持与原文一致。
+>
+> We inctroduce a Bayesian estimation approach forther passive localization of an accoustic source in shallow water using a single mobile receiver. The proposed probablistic focalization method estimates the timne-varying source location inther presense of measurement-origin uncertainty. In particular, probabilistic data assocation is performed to match tiome-differences-of-arival (TDOA) observations extracted from the acoustic signal to TDOA predicitons provded by the statistical modle. The performence of our approach is evaluated useing rela acoustic data recorded by a single mobile reciever.
 
 最后，我们收录了 `Plot Unscrambling`（剧情重组）任务，该任务选取来自 IMDb 或 Wikipedia 的近期上映电影的剧情简介。我们随机打乱简介中各句子的顺序，然后要求 LLM 仅需将这些句子重新排列还原为原始剧情。我们发现这项任务对 LLM 而言极具挑战性，因为它衡量了模型对合理事件序列进行推理的能力。
 
 #### 2.7 LiveBench 的更新与维护计划
 
-维护一个受污染程度极低的基准测试要求我们随时间不断更新题库。迄今为止，我们已经发布了两次更新，并计划持续发布更新以加入新题目并移除过时题目。在每次更新中，我们平均替换 $\nicefrac{{1}}{{6}}$ 的题目，从而使整个基准大约每 6 个月完成一次全面刷新。未来，我们可能会根据社区对 `LiveBench` 的关注度加快题目的轮换频率。每个月，我们都会将新题目延迟一个月再公开发布，从而确保公开排行榜上始终保留 $\nicefrac{{1}}{{6}}$ 的私有题目。我们主要依据两个因素来选择待更新的任务：*(1)* 最陈旧的任务，以及 *(2)* 当前最简单的任务。通过这种方式，`LiveBench` 中的题目将始终保持新颖，并持续对最顶尖的 LLM 构成挑战。关于更多细节以及对不同形式数据污染的深入讨论，请参见第 A.6 节。
+要限制基准测试受到污染的程度，我们需要随时间不断更新题库。迄今为止，我们已经发布了两次更新，并计划持续发布更新以加入新题目并移除过时题目。在每次更新中，我们平均替换 $\frac{1}{6}$ 的题目，从而使整个基准大约每 6 个月完成一次全面刷新。未来，我们可能会根据社区对 `LiveBench` 的关注度加快题目的轮换频率。每个月，我们都会将新题目延迟一个月再公开发布，从而确保公开排行榜上始终保留 $\frac{1}{6}$ 的私有题目。我们主要依据两个因素来选择待更新的任务：*(1)* 最陈旧的任务，以及 *(2)* 当前最简单的任务。通过这种方式，`LiveBench` 中的题目将始终保持新颖，并持续对最顶尖的 LLM 构成挑战。关于更多细节以及对不同形式数据污染的深入讨论，请参见第 A.6 节。
 
 ###### 可持续性方案
 
@@ -145,9 +161,8 @@ LiveBench 包含三项面向 LLM 辅助数据分析或数据科学的实用任�
 
 在本节中，我们首先介绍实验设置，并展示 40 个 LLM 在 `LiveBench` 全部 18 项任务上的完整结果。接着，我们将 `LiveBench` 与现有的主流 LLM 基准测试进行实证对比，最后呈现消融研究。
 
-| Model | LiveBench | Coding | Data | Instruction | Language | Math | Reasoning |
+| 模型 | LiveBench 总分 | 编程 | 数据分析 | 指令遵循 | 语言 | 数学 | 推理 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | Score |  | Analysis | Following |  |  |  |
 | o1-preview-2024-09-12 | 64.7 | 50.8 | **64.0** | 74.6 | **68.7** | **62.9** | 67.4 |
 | claude-3-5-sonnet-20241022 | 58.5 | **67.1** | 52.8 | 69.3 | 53.8 | 51.3 | 56.7 |
 | claude-3-5-sonnet-20240620 | 58.2 | 60.8 | 56.7 | 68.0 | 53.2 | 53.3 | 57.2 |
@@ -178,6 +193,8 @@ LiveBench 包含三项面向 LLM 辅助数据分析或数据科学的实用任�
 
 我们按照上述实验设置，在 `LiveBench` 上对全部 40 个模型进行了对比（见表 1 和表 2）。我们发现，`o1-preview-2024-09-12` 的整体表现最为出色，领先所有其他模型 6%。`o1-preview-2024-09-12` 在数据分析、语言和数学三个类别中大幅领先于所有其他模型。排名第二的模型是 `claude-3-5-sonnet-20240620`，它在编程类别中遥遥领先于所有其他模型（尽管 `o1-mini` 在代码生成上优于 `claude-3.5`，但 `claude-3.5` 在代码补全方面占据优势）。`o1-mini-2024-09-12` 总体排名第三，且在推理类别中显著优于所有其他模型。
 
+> 译者注：上段保留 v2 正文的排名。按本版表 1，总分前四名依次为 o1-preview（64.7）、Claude 3.5 Sonnet 20241022（58.5）、Claude 3.5 Sonnet 20240620（58.2）和 o1-mini（56.7）。第一名领先第二名 6.2 分，编程列最高分 67.1 属于 20241022 版。
+
 表现最好的开源模型是 `llama-3.1-405b-instruct` 和 `qwen2.5-72b-instruct`，二者几乎打成平手，并且均超越了 `gpt-4-turbo`。表现最好的小型开源模型是 `phi-3.5-moe-instruct`（见表 2）：尽管其激活参数量仅为 6.6B，但它的表现超过了 `gpt-3.5`，并与 `mixtral-8x22b` 不相上下。
 
 #### 3.2 相关性分析
@@ -187,11 +204,11 @@ LiveBench 包含三项面向 LLM 辅助数据分析或数据科学的实用任�
 接下来，为了观察每个模型的优势与短板，我们绘制了各模型在 `LiveBench` 上的整体表现与单个类别或任务表现的散点图（图 3）。通过绘制最佳拟合线并计算每个模型的残差，我们可以识别出在特定类别中表现突出的异常值（outliers）——即相对于最佳拟合线在某一类别中具有不成比例优势的模型。我们可以看到，`o1` 和 `phi` 系列模型在推理方面属于正向异常值（图 3，左图），而部分 `Llama`、`gemini` 和 `command-r` 模型在指令遵循方面属于正向异常值。我们在第 A.1 节中提供了更多细节，包括列出每个模型相对最佳和最差任务（按最高和最低残差计算）的表格。
 
 <p align="center">
-  <img src="./assets/2406.19314/correlation_groups.png" alt="图 3" />
+  <img src="./assets/2406.19314/correlation_groups.png" alt="图 2（左）" />
 </p>
 
 <p align="center">
-  <img src="./assets/2406.19314/correlation_tasks.png" alt="图 4" />
+  <img src="./assets/2406.19314/correlation_tasks.png" alt="图 2（右）" />
 </p>
 
 <div align="center">
@@ -201,11 +218,11 @@ LiveBench 包含三项面向 LLM 辅助数据分析或数据科学的实用任�
 </div>
 
 <p align="center">
-  <img src="./assets/2406.19314/reasoning_vs_average.svg" alt="图 5" />
+  <img src="./assets/2406.19314/reasoning_vs_average.svg" alt="图 3（左）" />
 </p>
 
 <p align="center">
-  <img src="./assets/2406.19314/if_vs_average.svg" alt="图 6" />
+  <img src="./assets/2406.19314/if_vs_average.svg" alt="图 3（右）" />
 </p>
 
 <div align="center">
@@ -215,11 +232,11 @@ LiveBench 包含三项面向 LLM 辅助数据分析或数据科学的实用任�
 </div>
 
 <p align="center">
-  <img src="./assets/2406.19314/scaled_bar_livebench_chatbot.svg" alt="图 7" />
+  <img src="./assets/2406.19314/scaled_bar_livebench_chatbot.svg" alt="图 4（左）" />
 </p>
 
 <p align="center">
-  <img src="./assets/2406.19314/bar_livebench_arena_hard.svg" alt="图 8" />
+  <img src="./assets/2406.19314/bar_livebench_arena_hard.svg" alt="图 4（右）" />
 </p>
 
 <div align="center">

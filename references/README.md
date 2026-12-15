@@ -98,10 +98,10 @@
 | 编号 | 中文译注文档 | 原文链接 | 对应章节 |
 | :-: | :--- | :--- | :--- |
 | 53 | [Anthropic：构建高效的 AI 智能体（工作流 vs 智能体 & ACI）](./06-frontier-labs-and-ai-leaders/53-Anthropic-Building-Effective-Agents-构建高效AI智能体架构与评测指南.md) | https://www.anthropic.com/research/building-effective-agents | Ch 01, Ch 10–15 |
-| 54 | [Anthropic：评测 AI 系统的深层挑战](./06-frontier-labs-and-ai-leaders/54-Anthropic-Challenges-in-Evaluating-AI-Systems-AI系统评测的系统性挑战.md) | https://www.anthropic.com/news/challenges-in-evaluating-ai-systems | Ch 01, Ch 03, Ch 17 |
-| 55 | [Hamel Husain & Shreya Shankar：AI 评测高频 FAQ 与产品提效手册](./06-frontier-labs-and-ai-leaders/55-Hamel-Husain-AI-Evals-FAQ-and-Field-Guide-评测高频疑难与产品提效手册.md) | https://hamel.dev/blog/posts/evals-faq/ | Ch 05, Ch 06, Ch 07 |
+| 54 | [Anthropic：评测 AI 系统的深层挑战](./06-frontier-labs-and-ai-leaders/54-Anthropic-Challenges-in-Evaluating-AI-Systems-AI系统评测的系统性挑战.md) | https://www.anthropic.com/research/evaluating-ai-systems | Ch 01, Ch 03, Ch 17 |
+| 55 | [Hamel Husain & Shreya Shankar：AI 评测常见问题（附产品提效手册链接）](./06-frontier-labs-and-ai-leaders/55-Hamel-Husain-AI-Evals-FAQ-and-Field-Guide-评测高频疑难与产品提效手册.md) | https://hamel.dev/blog/posts/evals-faq/ | Ch 05, Ch 06, Ch 07 |
 | 56 | [Chip Huyen：智能体失效模式与生成式 AI 生产避坑指南](./06-frontier-labs-and-ai-leaders/56-Chip-Huyen-Agents-and-GenAI-Pitfalls-智能体与生成式AI生产避坑指南.md) | https://huyenchip.com/2025/01/07/agents.html | Ch 01, Ch 06, Ch 10–15 |
 | 57 | [Jason Liu：系统化提升 RAG 的六维评测飞轮](./06-frontier-labs-and-ai-leaders/57-Jason-Liu-Systematically-Improving-RAG-系统化提升RAG的六维评测飞轮.md) | https://jxnl.co/writing/2024/05/22/systematically-improving-your-rag/ | Ch 05, Ch 12 |
-| 58 | [Martin Fowler / Thoughtworks：非确定性 AI 测试与 Harness 工程](./06-frontier-labs-and-ai-leaders/58-Martin-Fowler-GenAI-Patterns-and-Harness-Engineering-非确定性AI测试与Harness工程.md) | https://martinfowler.com/articles/gen-ai-patterns.html | Ch 01, Ch 11, Ch 18 |
+| 58 | [Bharani Subramaniam、Martin Fowler：构建生成式 AI 产品时浮现的设计模式](./06-frontier-labs-and-ai-leaders/58-Martin-Fowler-GenAI-Patterns-and-Harness-Engineering-非确定性AI测试与Harness工程.md) | https://martinfowler.com/articles/gen-ai-patterns/ | Ch 01, Ch 11, Ch 18 |
 | 59 | [Hugging Face：开源大模型评测红宝书（Evaluation Guidebook）](./06-frontier-labs-and-ai-leaders/59-HuggingFace-Evaluation-Guidebook-开源大模型评测红宝书.md) | https://github.com/huggingface/evaluation-guidebook | Ch 03, Ch 08, Ch 18 |
 | 60 | [Google ML Test Score & LangSmith / 大厂三层轨迹评测实践](./06-frontier-labs-and-ai-leaders/60-Google-ML-Test-Score-and-LangSmith-Agent-Eval-大厂生产就绪度与三层轨迹评估.md) | https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/ | Ch 01, Ch 15, Ch 18–19 |

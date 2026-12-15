@@ -1,51 +1,52 @@
 # 你的 AI 产品需要评测体系（Hamel Husain 实战指南中文精译）
 
 - **英文原标题**：Your AI Product Needs Evals
-- **作者**：Hamel Husain（知名 AI 工程顾问，与 Shreya Shankar 联合开设行业标杆 AI Evals 课程）
+- **作者**：Hamel Husain
+- **发布日期**：2024-03-29
 - **原文链接**：https://hamel.dev/blog/posts/evals/
 - **对应教程章节**：Ch 05（Error Analysis 与黄金集）、Ch 06–07（Judge 校准与三层评测闭环）
 
 ---
 
-## 一、核心论断：为什么绝大多数 AI 产品折戟于缺乏评测
+## 一、从产品失败案例看评测的作用
 
-Hamel Husain 基于大量企业级 LLM 项目咨询经验指出：**未能建立贴合业务的评测体系，是 LLM 产品从惊艳 Demo 走向生产失败的头号根因**。AI 产品的核心竞争力本质上是**迭代速度**，而快速高质量迭代的唯一引擎就是：
+Hamel Husain 讨论了如何通过评测加快产品迭代。下面将这一思路整理为课程中的操作流程。
 
 > **评测（发现问题）→ 查日志排障（定位根因）→ 改进系统（改 Prompt/检索/工具/微调）→ 再次评测验证**
 
-许多团队之所以反复原地打转，是因为沉迷于“改两句 Prompt、手动问三五个问题看一眼觉得不错（Vibe Check）”，或者盲目迷信通用第三方评分工具给出的“黑盒 0–1 分数”。
+只试几个问题，很难判断修改提示词后是否引入了新的失败。通用评分器给出的总分也需要结合具体失败样本解读。
 
 ---
 
-## 二、核心实战方法论（中文精译）
+## 二、实战方法（课程导读）
 
-### 1. 第一步永远是“看数据”与错误分析（Error Analysis）
-- **拒绝拍脑袋造测试题**：不要凭空幻想用户会怎么问，直接打开早期日志/Trace，亲自逐条阅读 30–100 条真实交互记录。
-- **Open Coding → Axial Coding**：先逐条随手写下失败原因，再归类合并成清晰的失败模式分类表，用最朴素的频次统计找出占 80% 痛点的 Top 3 问题。
+### 1. 从用户任务设计测试
+
+有真实轨迹时，阅读日志并记录失败模式。产品上线前也可以根据预期用法合成输入，再用早期用户的反馈调整场景。
 
 ### 2. 三层评测漏斗（Level 1 / Level 2 / Level 3）
 - **Level 1：单元测试断言（Unit Tests / Code Assertions）**
   - 像写 `pytest` 一样，针对每个业务特性与核心场景编写快速、便宜的确定性断言，每次代码或 Prompt 变更即刻在 CI 中运行。
 - **Level 2：经人工校准的自动化评测（Human + Model Eval）**
-  - 针对无法用规则穷举的语义问题，采用 **二分类（Pass / Fail）+ 强制文字理由（Critique）**，避免 1–5 分制带来的尺度混乱；
-  - 必须拿 50–100 条由领域专家（或首席产品负责人，“Benevolent Dictator”确保口径一致）标注的样本反复校准 LLM Judge，直到其真阳性率/真阴性率与人类专家高度对齐。
+  - 对难以用规则判断的语义问题，可先试用通过与失败两类标签，并记录简短理由。
+  - 文中的同事每次审阅 25–50 条样本。类别不平衡时，作者建议分别报告精确率和召回率，避免只看总体一致率。
 - **Level 3：线上 A/B 测试与业务指标（Online A/B Testing）**
-  - 在离线 L1/L2 过关后，最终通过线上真实用户的行为与商业指标完成终极检验。
+  - 产品适合向真实用户开放后，再检验改动对用户行为与业务结果的影响。
 
 ### 3. 警惕“开箱即用通用评分器”的虚假安全感
-- 市面上的通用幻觉分、通用相关性分往往与你企业的具体业务逻辑脱节，容易营造“分数一片飘绿、用户疯狂吐槽”的假象。**好的评测集和评分器一定是领域高度定制化的**。
+- 通用基准不能直接回答用户的任务是否完成。例如，房源查找器需要核对结果数量，还要检查回复是否泄露内部标识。
 
 ---
 
 ## 三、对教程的直接价值
 
-- Hamel Husain 的三步闭环（Error Analysis → 二分类 Critique Judge 校准 → 持续数据飞轮）是本教程 **模块二（Ch 05–Ch 07）** 工程实操的核心骨架。
+- 本教程模块二用失败分析设计断言、用人工评语校准裁判，再把核实过的案例加入评测集。
 
 ---
 
-## 四、原文正文逐句完整翻译
+## 四、原文正文中文译文
 
-> 说明：以下为原论文 HTML 正文（[https://hamel.dev/blog/posts/evals/](https://hamel.dev/blog/posts/evals/)）逐句完整中译，完整保留原文结构、居中原图、数据表格与数学公式。
+> 说明：以下为 Hamel Husain 技术博客文章（[https://hamel.dev/blog/posts/evals/](https://hamel.dev/blog/posts/evals/)）中文译文，保留原文结构、插图、表格与公式；前文导读与文中“译者注”均独立于原文。
 
 #### 动机
 
@@ -63,7 +64,7 @@ Hamel Husain 基于大量企业级 LLM 项目咨询经验指出：**未能建立
 2. 调试问题（例如：日志记录与数据检查）。
 3. 改变系统行为（提示词工程 prompt engineering、微调 fine-tuning、编写代码）。
 
-**许多人只专注于上面的第 3 点，这使他们的 LLM 产品始终停留在 Demo 阶段，无法更进一步。**[1] 只有把这三项工作都做好，才能形成良性循环，将卓越的 AI 产品与平庸的 AI 产品区分开来（见下方的循环示意图）。
+**许多人只专注于上面的第 3 点，这使他们的 LLM 产品始终停留在 Demo 阶段，无法更进一步。**[^1] 只有把这三项工作都做好，才能形成良性循环，将卓越的 AI 产品与平庸的 AI 产品区分开来（见下方的循环示意图）。
 
 如果你理顺了评测流程，其他所有工作都会变得轻而易举。这与软件工程中的测试非常相似——尽管需要前期投入，但从长远来看会带来巨大的回报。
 
@@ -101,7 +102,7 @@ Hamel Husain 基于大量企业级 LLM 项目咨询经验指出：**未能建立
 - Level 2：模型与人工评测（Model & Human Eval，包含调试）
 - Level 3：A/B 测试（A/B testing）
 
-成本上满足 Level 3 > Level 2 > Level 1。这决定了你执行它们的频率和方式。例如，我通常在每次代码变更时运行 Level 1 评测，按固定周期运行 Level 2 评测，并且只在重大产品变更后才运行 Level 3 评测。在进入基于模型的测试之前，先攻克相当一部分 Level 1 测试也很有帮助，因为前者需要更多的工作量和执行时间。
+成本上满足 Level 3 > Level 2 > Level 1。这决定了你执行它们的频率和方式。例如，我通常在每次代码变更时运行 Level 1 评测，按固定周期运行 Level 2 评测，并且只在重大产品变更后才运行 Level 3 评测。在进入基于模型的测试之前，先攻克相当一部分 Level 1 测试也很有帮助，因为基于模型的测试需要更多的工作量和执行时间。
 
 何时引入每一层测试并没有死板的公式。你需要在快速获取用户反馈、管理用户预期以及 AI 产品目标之间取得平衡。这与你在更广泛的产品开发中必须做的权衡并无太大区别。
 
@@ -115,7 +116,7 @@ LLM 的单元测试本质上就是断言（assertions，就像你在 [pytest](ht
 
 **功能：房源查找器（Listing Finder）**
 
-待测功能是一个函数调用（function call），用于响应用户查找房地产房源的请求。例如：“Please find listings with more than 3 bedrooms less than $2M in San Jose, CA”（请帮我找加州圣何塞市 3 间以上卧室、价格低于 200 万美元的房源）。
+待测功能是一个函数调用（function call），用于响应用户查找房地产房源的请求。例如：“Please find listings with more than 3 bedrooms less than $2M in San Jose, CA”（请帮我找加州圣何塞市 至少有 4 间卧室、价格低于 200 万美元的房源）。
 
 LLM 会将这句话转换为一条在 CRM 中执行的查询。随后，断言会验证返回的结果数量是否符合预期。在我们的测试套件中，有三条用户输入分别触发下表中的各个场景，并执行对应的断言（为了便于说明，这是一个高度简化的示例）：
 
@@ -155,29 +156,31 @@ For each of the instructions, you need to generate a second instruction which ca
 . The results should be a JSON code block with only one string as the instruction like the following:
 
 [
-  ["Create a contact for John (johndoe@apple.com)", 
+  ["Create a contact for John (johndoe@apple.com)",
   "What's the email address of John Smith?"]
 ]
 ```
 
+> 译者注：原提示示例创建的是 John，查找的是 John Smith。复现时应统一姓名。下方为原文节选，含单引号和省略号，不能直接作为 JSON 解析。
+
 使用上述提示词，我们可以生成如下所示的测试用例：
 
 ```
-[ 
+[
     [
-        'Create a contact for John Smith (johndoe@apple.com) with phone number 123-456-7890 and address 123 Apple St.', 
+        'Create a contact for John Smith (johndoe@apple.com) with phone number 123-456-7890 and address 123 Apple St.',
         'What\'s the email address of John Smith?'
     ],
     [
-        'Add Emily Johnson with phone 987-654-3210, email emilyj@email.com, and company ABC Inc.', 
+        'Add Emily Johnson with phone 987-654-3210, email emilyj@email.com, and company ABC Inc.',
         'What\'s the phone number for Emily Johnson?'
     ],
     [
-        'Create a contact for Tom Williams with birthday 10/20/1985, company XYZ Ltd, and job title Manager.', 
+        'Create a contact for Tom Williams with birthday 10/20/1985, company XYZ Ltd, and job title Manager.',
         'What\'s Tom Williams\' job title?'
     ],
     [
-        'Add a contact for Susan Brown with partner name James Brown, and email susanb@email.com.', 
+        'Add a contact for Susan Brown with partner name James Brown, and email susanb@email.com.',
     'What\'s the partner name of Susan Brown?'
     ],
 …
@@ -212,7 +215,7 @@ For each of the instructions, you need to generate a second instruction which ca
 
 Trace（轨迹）是软件工程中早已存在的概念，它记录了一连串事件，例如用户会话或请求在分布式系统中的流转路径。换句话说，tracing 是日志的逻辑分组。在 LLM 的语境下，trace 通常指你与 LLM 之间的对话。例如，一条用户消息，紧接着一条 AI 回复，再紧接着另一条用户消息，就构成了一个 trace。
 
-目前用于记录 LLM trace 的解决方案越来越多。[2] Rechat 使用的是 [LangSmith](https://www.langchain.com/langsmith)，它既能记录 trace，又能让你以人类易读的方式查看它们，并提供一个交互式 playground 来迭代提示词。有时记录 trace 需要你对代码进行埋点；在这个案例中，Rechat 使用了 [LangChain](https://www.langchain.com/)，它会自动将 trace 事件记录到 LangSmith 中。下面是一张效果截图：
+目前用于记录 LLM trace 的解决方案越来越多。[^2] Rechat 使用的是 [LangSmith](https://www.langchain.com/langsmith)，它既能记录 trace，又能让你以人类易读的方式查看它们，并提供一个交互式 playground 来迭代提示词。有时记录 trace 需要你对代码进行埋点；在这个案例中，Rechat 使用了 [LangChain](https://www.langchain.com/)，它会自动将 trace 事件记录到 LangSmith 中。下面是一张效果截图：
 
 <p align="center">
  <img src="./assets/36-hamel-your-ai-product-needs-evals/fig_03_1f70ffe9.png" alt="图 3" />
@@ -245,7 +248,7 @@ Trace（轨迹）是软件工程中早已存在的概念，它记录了一连串
 
 ###### 你应该看多少数据？
 
-经常有人问我应该检查多少数据。在起步阶段，你应该尽可能多地检查数据。作为底线，我通常会通读**所有**测试用例生成的 trace 以及用户生成的 trace。**你永远不能停止看数据——世上没有免费的午餐。** 不过，随着时间推移，你可以更多地采用抽样方式来减轻负担。[3]
+经常有人问我应该检查多少数据。在起步阶段，你应该尽可能多地检查数据。作为底线，我通常会通读**所有**测试用例生成的 trace 以及用户生成的 trace。**你永远不能停止看数据——世上没有免费的午餐。** 不过，随着时间推移，你可以更多地采用抽样方式来减轻负担。[^3]
 
 ##### 基于 LLM 的自动化评测
 
@@ -301,7 +304,7 @@ Trace（轨迹）是软件工程中早已存在的概念，它记录了一连串
 
 Rechat 通过微调解决了许多单靠提示词工程无法克服的失败模式。**微调最擅长学习语法、风格和规则，而像 RAG 这样的技术则用于为模型提供上下文或最新事实。**
 
-微调工作中 99% 的精力都花在收集覆盖 AI 产品功能面的高质量数据上。然而，如果你已经像 Rechat 一样建立了一套扎实的评测体系，你就已经拥有了一个强大的数据生成与整理引擎！我将在未来的文章中更详细地展开微调流程。[4]
+微调工作中 99% 的精力都花在收集覆盖 AI 产品功能面的高质量数据上。然而，如果你已经像 Rechat 一样建立了一套扎实的评测体系，你就已经拥有了一个强大的数据生成与整理引擎！我将在未来的文章中更详细地展开微调流程。[^4]
 
 ##### 数据合成与整理
 
@@ -353,9 +356,9 @@ Output should be a JSON code block array. Example:
 
 *本文改编自我与 Emil Sedgh 和 Hugo Browne-Anderson 在 [Vanishing Gradients 播客](https://vanishinggradients.fireside.fm/)中的[这次对谈](https://www.youtube.com/watch?v=B_DMMlDuJB0)。感谢 Jeremy Howard、Eugene Yan、Shreya Shankar、Jeremy Lewi 和 Joseph Gleasure 对本文的审阅。*
 
-#### 脚注
+### 原文脚注
 
-1. 这并不是说人们偷懒。很多人只是不知道如何搭建评测体系，因此跳过了这些步骤。↩︎
-2. 一些例子包括 [arize](https://arize.com/)、[human loop](https://humanloop.com/)、[openllmetry](https://github.com/traceloop/openllmetry) 和 [honeyhive](https://www.honeyhive.ai/)。↩︎
-3. 一个合理的经验法则是：一直读日志，直到你觉得自己再也学不到任何新东西为止。↩︎
-4. 如果你等不及，我很快将开设[这门关于微调的课程](https://maven.com/parlance-labs/fine-tuning)。↩︎
+[^1]: 这并不是说人们偷懒。很多人只是不知道如何搭建评测体系，因此跳过了这些步骤。
+[^2]: 一些例子包括 [arize](https://arize.com/)、[human loop](https://humanloop.com/)、[openllmetry](https://github.com/traceloop/openllmetry) 和 [honeyhive](https://www.honeyhive.ai/)。
+[^3]: 一个合理的经验法则是：一直读日志，直到你觉得自己再也学不到任何新东西为止。
+[^4]: 如果你等不及，我很快将开设[这门关于微调的课程](https://maven.com/parlance-labs/fine-tuning)。

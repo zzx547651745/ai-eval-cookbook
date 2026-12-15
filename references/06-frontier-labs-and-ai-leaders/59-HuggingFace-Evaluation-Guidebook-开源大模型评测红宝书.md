@@ -1,6 +1,6 @@
 # Hugging Face 开源大模型评测红宝书（Evaluation Guidebook 中文精译导读）
 
-- **英文原标题**：The Evaluation Guidebook（Hugging Face Open LLM Leaderboard 团队著）
+- **英文原标题**：The LLM Evaluation guidebook ⚖️
 - **发布机构**：Hugging Face（Clémentine Fourrier 等）
 - **原文链接**：https://github.com/huggingface/evaluation-guidebook
 - **对应教程章节**：Ch 03（评测可复现性与统计偏差）、Ch 08（开源模型跑分实战）、Ch 18（评测工具链）
@@ -9,43 +9,43 @@
 
 ## 一、资料定位与权威背景
 
-《Evaluation Guidebook》由全球最具影响力的 **Open LLM Leaderboard** 维护团队（Hugging Face Evaluation Team，同时也是 `lighteval` 与 GAIA 核心作者）编写并完全开源。它把团队在评测数万个开源大模型过程中踩过的深坑、理论推演与工程标准毫无保留地整理成册，是开源模型评测领域最扎实的实战手册之一。
+这份指南由 Clémentine Fourrier 与 Hugging Face 社区编写，介绍如何选择评测任务、运行评测和解释结果。原 GitHub 仓库已停止维护，作者在 README 中提供了新版入口。
 
 ---
 
-## 二、核心精华章节中文精译
+## 二、核心精华章节导读
 
-### 1. 为什么同一模型在不同评测代码里会差出 10 个点？
-- **Prompt 模板与格式极其敏感**：微小的空格、换行、Few-shot 拼接方式甚至选项字母（`A/B/C/D` vs `1/2/3/4`）都会显著影响得分。
+### 1. 为什么同一模型在不同评测实现中得分会不同？
+- **提示模板与格式**：微小的空格、换行、Few-shot 拼接方式甚至选项字母（`A/B/C/D` vs `1/2/3/4`）都可能影响得分。
 - **评测方式本质不同（Log-likelihood vs. Generative Parsing）**：
-  - *对数似然打分（Logprobs / Multiple-Choice）*：比较各选项文本的条件概率（常见于基础模型评测，但不同长度归一化方式会导致截然不同的排名）；
-  - *生成式提取（Generative Eval）*：让模型自由生成再正则抽取答案（更贴近真实对话体验，但极度依赖解析器鲁棒性）。
-- **结论**：绝不要直接拿两份不同评测框架跑出的分数跨表横比！公平对比必须在**同一套 Harness、同一份 Prompt 模板、同一套解析逻辑**下重跑。
+  - *对数似然打分（Logprobs / Multiple-Choice）*：比较各选项文本的条件概率（常见于基础模型评测，但长度归一化方式可能改变排名）；
+  - *生成式提取（Generative Eval）*：让模型自由生成再正则抽取答案（更贴近真实对话体验，但需要检查答案解析器的可靠性）。
+- **比较分数前核对运行条件**。至少检查题集版本、提示模板、解码参数和评分规则。若这些条件不同，应先复跑共同基线，估计框架差异的影响。
 
 ### 2. 如何科学设计一套高质量私有基准
 - **从真实任务出发并做难度分层**：避免所有题都过难（全得 0 分无区分度）或过易（全得 100% 饱和）；
 - **警惕数据污染与泄题**：公开基准要查 N-gram 重叠与时间戳切分，企业私有集务必保留严格保密的 Holdout 子集；
-- **系统评估方差与置信区间**：单次运行分数不可靠，报告均值时必须附带标准误与样本量，并考虑对多项选择做选项乱序（Permutation）测试。
+- **系统评估方差与置信区间**：区分题目抽样和重复生成带来的波动。报告样本量，按抽样设计估计标准误或置信区间。选择题还可打乱选项顺序，检查位置偏差。
 
 ### 3. 工程工具与实践推荐
-- 团队重点介绍并对比了开源生态主流评测引擎（`lighteval`、`lm-evaluation-harness`、`Inspect AI` 等），并给出从单卡评测、分布式加速（vLLM/TGI 后端）到结果可审计归档的完整落地指南。
+- 课程练习可选用 `lighteval`、`lm-evaluation-harness` 或 `Inspect AI`。在两个框架中复跑同一组样例，比较送入模型的提示、返回的文本和最终判分。
 
 ---
 
-## 三、原文正文逐句完整翻译
+## 三、仓库 README 译文与章节索引
 
-> 说明：以下为原论文 HTML 正文（[https://github.com/huggingface/evaluation-guidebook](https://github.com/huggingface/evaluation-guidebook)）逐句完整中译，完整保留原文结构、居中原图、数据表格与数学公式。
+> 说明：以下为 Hugging Face Evaluation Guidebook 仓库 README 与章节索引（[https://github.com/huggingface/evaluation-guidebook](https://github.com/huggingface/evaluation-guidebook)）中文译文；前文第一至第二节为编者导读，独立于原文。下方目录中的章节链接均指向官方 GitHub 仓库的英文原版分章文档，供延伸阅读。
 
 ### 大语言模型评估指南（The LLM Evaluation guidebook）⚖️
 
-!! 本指南已不再维护。截至 2025 年 12 月，本指南最新且最完整的版本位于此处：[https://huggingface.co/spaces/OpenEvals/evaluation-guidebook](https://huggingface.co/spaces/OpenEvals/evaluation-guidebook)
+!! 本指南已不再维护。截至 2025 年 12 月，本指南最新版本位于此处：[https://huggingface.co/spaces/OpenEvals/evaluation-guidebook](https://huggingface.co/spaces/OpenEvals/evaluation-guidebook)
 
 -------------------------------
 
 如果你曾思考过如何确保大语言模型（LLM）在你的特定任务上表现出色，那么本指南正是为你准备的！
 它涵盖了评估模型的不同方法、设计自定义评估的指南，以及来自实践经验的技巧与窍门。
 
-无论你是使用生产环境模型的工程师、研究人员还是技术爱好者，我都希望你能在这里找到所需的内容；如果没有找到，欢迎提交 issue（提出改进建议或补充缺失的资源），我会持续完善这份指南！
+无论你是在生产环境中使用模型的人、研究人员还是技术爱好者，我都希望你能在这里找到所需的内容；如果没有找到，欢迎提交 issue（提出改进建议或补充缺失的资源），我会持续完善这份指南！
 
 #### 如何阅读本指南
 - **初学者**：
@@ -59,12 +59,15 @@
 在正文中，带有 ⭐ 前缀的链接是我非常喜欢并强烈推荐阅读的资料。
 
 #### 目录
+
+> 延伸阅读说明：以下各分章链接均跳转至官方 GitHub 仓库中的英文原版 Markdown 文档（本文件仅翻译仓库 README 概览与目录标题）。
+
 如果你想先了解该主题的入门介绍，可以阅读这篇关于我们如何以及为何进行模型评估的[博客文章](https://huggingface.co/blog/clefourrier/llm-evaluation)！
 
 ##### 自动化基准测试（Automatic benchmarks）
 - [基础（Basics）](https://github.com/huggingface/evaluation-guidebook/blob/main/contents/automated-benchmarks/basics.md)
 - [设计你的自动化评估（Designing your automatic evaluation）](https://github.com/huggingface/evaluation-guidebook/blob/main/contents/automated-benchmarks/designing-your-automatic-evaluation.md)
-- [常用评估数据集（Some evaluation datasets）](https://github.com/huggingface/evaluation-guidebook/blob/main/contents/automated-benchmarks/some-evaluation-datasets.md)
+- [一些评估数据集（Some evaluation datasets）](https://github.com/huggingface/evaluation-guidebook/blob/main/contents/automated-benchmarks/some-evaluation-datasets.md)
 - [实用技巧（Tips and tricks）](https://github.com/huggingface/evaluation-guidebook/blob/main/contents/automated-benchmarks/tips-and-tricks.md)
 
 ##### 人工评估（Human evaluation）
@@ -81,7 +84,7 @@
 - [实用技巧（Tips and tricks）](https://github.com/huggingface/evaluation-guidebook/blob/main/contents/model-as-a-judge/tips-and-tricks.md)
 
 ##### 故障排查（Troubleshooting）
-本指南中实践干货最密集的部分。
+本章集中了全书最丰富的实践建议。
 - [推理故障排查（Troubleshooting inference）](https://github.com/huggingface/evaluation-guidebook/blob/main/contents/troubleshooting/troubleshooting-inference.md)
 - [可复现性故障排查（Troubleshooting reproducibility）](https://github.com/huggingface/evaluation-guidebook/blob/main/contents/troubleshooting/troubleshooting-reproducibility.md)
 
@@ -118,6 +121,9 @@
 当然，还要感谢所有的贡献者 :)
 
 #### 引用（Citation）
+
+> 译者注：原 README 的 BibTeX 条目用右圆括号结束 URL 字段。下方已改为配对的右花括号，方便复制。
+
 [![CC BY-NC-SA 4.0][cc-by-nc-sa-image]][cc-by-nc-sa]
 
 [cc-by-nc-sa]: http://creativecommons.org/licenses/by-nc-sa/4.0/
@@ -130,6 +136,6 @@
   title = {LLM Evaluation Guidebook},
   year = {2024},
   journal = {GitHub repository},
-  url = {https://github.com/huggingface/evaluation-guidebook)
+  url = {https://github.com/huggingface/evaluation-guidebook}
 }
 ```

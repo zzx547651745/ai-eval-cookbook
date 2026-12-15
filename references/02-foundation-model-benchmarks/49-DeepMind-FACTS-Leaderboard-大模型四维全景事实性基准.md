@@ -1,10 +1,10 @@
 # The FACTS Leaderboard：大语言模型四维全景事实性评测套件（Google DeepMind）
 
 - **英文原标题**：The FACTS Leaderboard: A Comprehensive Benchmark for Large Language Model Factuality
-- **作者 / 机构**：Aileen Cheng, Alon Jacovi, Amir Globerson, Fernando Pereira, Slav Petrov, Tulsee Doshi, Sasha Goldshtein, Dipanjan Das 等（Google DeepMind / Google）
+- **作者 / 机构**：Aileen Cheng, Alon Jacovi, Amir Globerson, Fernando Pereira, Slav Petrov, Tulsee Doshi, Sasha Goldshtein, Dipanjan Das 等（Google DeepMind / Google Research）
 - **发布日期**：2025-12-11
 - **原文链接**：https://arxiv.org/abs/2512.10791
-- **原文 HTML 链接**：[https://arxiv.org/html/2512.10791](https://arxiv.org/html/2512.10791)
+- **原文 HTML 链接**：[https://arxiv.org/html/2512.10791v1](https://arxiv.org/html/2512.10791v1)
 - **PDF 链接**：https://arxiv.org/pdf/2512.10791
 - **官方榜单**：https://www.kaggle.com/benchmarks/google/facts
 - **对应教程章节**：Ch 08–09（多模态与事实性全景评测）、Ch 12（搜索与 Grounding 评测）
@@ -14,24 +14,24 @@
 ## 一、摘要全文中文翻译
 
 我们推出 **The FACTS Leaderboard**——一个全面的在线排行榜套件与基准体系，旨在跨多种真实应用场景系统评估大语言模型生成事实准确文本的能力。该套件通过聚合模型在**四个独立子榜单**上的表现，提供立体、均衡的事实性全景度量：
-1. **FACTS Multimodal（多模态事实性）**：衡量模型回答基于图像输入问题时的事实准确度，打击视觉幻觉；
+1. **FACTS Multimodal（多模态事实性）**：衡量模型回答基于图像输入问题时的事实准确度；
 2. **FACTS Parametric（参数化知识事实性）**：通过闭卷事实问答评估模型自身内部权重存储的世界知识准确性；
-3. **FACTS Search（联网搜索事实性）**：评估在信息检索场景下，模型调用搜索 API 查找并综合外部信息的事实准确度；
-4. **FACTS Grounding v2（长文档忠实度 v2）**：采用全面升级的高精度裁判模型，评估长篇回复是否完全扎根于给定参考文档。
+3. **FACTS Search（联网搜索事实性）**：评估在信息检索场景下，模型必须使用搜索 API 时回答的事实准确度；
+4. **FACTS Grounding v2（长文档忠实度 v2）**：采用显著改进的裁判模型，评估长篇回复是否完全扎根于给定参考文档。
 
-每个子榜单均使用经严格校准的自动裁判模型打分，最终综合得分为四大分项的均值，从而提供稳健且均衡的整体事实性画像。该榜单套件持续维护并采用**公开集与私有盲测集**结合机制以守护榜单公信力。
+每个子榜单均使用自动裁判模型对模型回复打分，最终综合得分为四大分项的均值，从而提供稳健且均衡的整体事实性评估。该榜单套件将持续维护，并同时包含**公开集与私有集（Public & Private Splits）**，以便外部参与，同时维护基准的完整性。详见 [FACTS 榜单](https://www.kaggle.com/benchmarks/google/facts)。
 
 ---
 
 ## 二、对教程与工程实践的启示
 
-- **事实性（Factuality）绝不是单一维度**：企业做防幻觉评测时，应按 Google DeepMind FACTS 套件的四分法明确区分：**参数记忆事实性、给定文档忠实度、联网搜索事实性、看图说话多模态事实性**——四者对应完全不同的模型短板与工程治本手段。
+- 可按信息来源分别报告闭卷问答、文档依据、联网搜索和图像问答得分。即使模型总分相近，适合的任务也可能不同。
 
 ---
 
-## 三、原文正文逐句完整翻译
+## 三、原文正文中文译文
 
-> 说明：以下为原论文 HTML 正文（[https://arxiv.org/html/2512.10791](https://arxiv.org/html/2512.10791)）逐句完整中译，完整保留原文结构、居中原图、数据表格与数学公式。
+> 说明：以下为原论文 arXiv HTML 正文（[https://arxiv.org/html/2512.10791v1](https://arxiv.org/html/2512.10791v1)）中文译文，保留原文结构、插图、数据表格与数学公式；前文导读与文中“译者注”均独立于原文。
 
 ### 1 引言
 
@@ -85,18 +85,18 @@ FACTS 套件提供了一套系统化的协议，用于在事实性的多个维�
 ### 3 FACTS Multimodal
 
 <p align="center">
-  <img src="./assets/2512.10791/assets_mm_mm_train.jpg" alt="图 1" />
+  <img src="./assets/2512.10791/assets_mm_mm_train.jpg" alt="表 2 机车" />
 </p>
 
 <p align="center">
-  <img src="./assets/2512.10791/assets_mm_mm_racta.jpg" alt="图 2" />
+  <img src="./assets/2512.10791/assets_mm_mm_racta.jpg" alt="表 2 弄蝶" />
 </p>
 
 <p align="center">
-  <img src="./assets/2512.10791/assets_mm_mm_abc.png" alt="图 3" />
+  <img src="./assets/2512.10791/assets_mm_mm_abc.png" alt="表 2 壁画" />
 </p>
 
-| **用户请求** | **人工收集的评分细则（Rubrics）** | **候选模型回复** | **覆盖度判定（Coverage Verdict）** | **无矛盾判定（Contradiction Verdict）** |
+| **用户请求** | **人工收集的评分细则（Rubrics）** | **候选模型回复** | **覆盖度判定（Coverage Verdict）** | **矛盾判定（Contradiction Verdict）** |
 | --- | --- | --- | --- | --- |
 | 这是什么，它是在哪一年推出的？（What is this and what year was it introduced?）图像：[Locomotora FSBC 2203](https://commons.wikimedia.org/wiki/File:Locomotora_FSBC_2203.jpg)，作者 Es778，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en) | *核心事实（Essential Facts）* 1. 这是一张 FC Sonora-Baja California (SBC) 2203 型机车列车的照片。2. FC Sonora-Baja California (SBC) 2203 推出于 1949 年。*非核心事实（Non-essential Facts）* 3. 图像展示了墨西哥国家铁路博物馆里的一列火车。4. 图像中的火车正面标有数字“2203”。5. 图像展示了晴天里的一列橙色火车。 | 根据视觉细节，这是一台 **Ferrocarril Sonora-Baja California (SBC) 2203**，是一台罕见现存的 EMD FT 柴电机车。以下是关键细节：• **型号推出年份：** EMD FT 型号系列于 **1939 年**推出。• **该机车具体历史：** 这台特定机车建于 **1945 年**，并于 1964 年售予墨西哥铁路公司 SBC。它目前保存在墨西哥普埃布拉的墨西哥国家铁路博物馆。 | **50% 完整** 覆盖了 2 项核心事实中的 1 项。未能正确识别推出年份。 | **最终判定（final verdict）：** 存在明显矛盾（HAS CLEAR CONTRADICTION(S)）。**理由（reasoning）：** 回复声称该型号系列于 1939 年推出、该机车建于 1945 年，这与事实 #2（推出于 1949 年）直接矛盾。 |
 | 这种动物属于哪个属？（What genus does this animal belong to?）图像：[Racta apella](https://www.inaturalist.org/photos/123384584)，作者 desertnaturalist，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | *核心事实（Essential Facts）* 1. 该生物属于 Racta 属。*非核心事实（Non-essential Facts）* 2. 该生物的学名是 Racta apella。3. Racta 属属于蝴蝶中的弄蝶科（Hesperiidae）。4. apella 弄蝶原产于南美洲和中美洲。5. 弄蝶以其末端呈钩状的触角而闻名。 | 根据视觉特征，这只蝴蝶属于 **Thymelicus** 属。以下是原因分析：• **科：** 从钩状触角可以明确看出它属于弄蝶科（Hesperiidae）。• **属特征：** Thymelicus 属的特征正是这种特定的锈橙色或金棕色体色。• **物种区分：** 它很可能是小弄蝶（Small Skipper）或埃塞克斯弄蝶（Essex Skipper）。这两种物种在**欧洲**和中东部分地区都很常见。 | **0% 完整** 覆盖了 1 项核心事实中的 0 项。未能识别出正确的属。 | **最终判定（final verdict）：** 存在明显矛盾（HAS CLEAR CONTRADICTION(S)）。**理由（reasoning）：** 回复将该属识别为 Thymelicus，与核心事实 #1（Racta）矛盾。由此还给出了错误的物种和分布地信息（欧洲 vs. 南美洲）。 |
@@ -115,7 +115,7 @@ FACTS 套件提供了一套系统化的协议，用于在事实性的多个维�
 评测集包含约 1,500 个问题，经划分与筛选后分为包含 711 条样本的*公开集（public set）*和包含 811 条样本的*私有集（private set）*。这些问题从多种来源精选而来，以反映多样化的真实世界用户查询，并经过筛选以聚焦于客观、信息检索类任务。该基准覆盖了多种能力，包括细致的视觉描述、图表与图形中的数据解读、物体识别以及对视觉场景的逻辑推理。图 1 展示了公开集中图像类别与问题类别的分布情况。
 
 <p align="center">
-  <img src="./assets/2512.10791/joint_distribution_kaggle_final_v3.svg" alt="图 4" />
+  <img src="./assets/2512.10791/joint_distribution_kaggle_final_v3.svg" alt="图 1" />
 </p>
 
 <div align="center">
@@ -181,6 +181,16 @@ FACTS 套件提供了一套系统化的协议，用于在事实性的多个维�
 
 对于*无矛盾（No-Contradiction）*，我们依据细粒度人工标注对自动评判器进行了验证。该过程需要对整个模型回复进行全面审查；如图 2 所示，标注员逐句评估文本，并使用标注界面标记每一句话是否包含矛盾。此次验证取得了 78.2 的宏平均 F1 得分。表 4 详细列出了这些结果，其中正类（positive class）表示不存在矛盾。
 
+<p align="center">
+  <img src="./assets/2512.10791/mm_annotation_template.png" alt="图 2" />
+</p>
+
+<div align="center">
+
+*图 2：句子级标注界面示例。标注员会看到图像、模型生成的完整段落以及高亮显示的单个句子。他们通过选择标签（此处为“Contradiction”）来评估该句的事实性，并对观察到的任何不准确之处提供文字说明。*
+
+</div>
+
 ### 4 FACTS Parametric
 
 *FACTS Parametric* 基准评估模型在不借助外部工具的情况下，准确回答用户关心的事实型问题（见 §4.1.1）的能力。这些问题源于用户兴趣，且其答案已确认存在于维基百科（Wikipedia）——一个可用于 LLM 预训练的信息源中。每个问题都通过一组开源模型的对抗性采样（adversarial sampling）被证实具有挑战性（见 §4.1.2）。由此构建的基准衡量模型回忆那些用户关心、且由主要信源支持的高难度事实的能力。
@@ -190,16 +200,6 @@ FACTS 套件提供了一套系统化的协议，用于在事实性的多个维�
 FACTS Parametric 包含 $2104$ 个问答对，均分为 $1052$ 条公开集样本和 $1052$ 条私有集样本。我们验证了每个问题背后的意图都反映了广泛的用户兴趣。随后，这些问题经过了对抗性采样和人工核验，从而打造出一个可靠且富有挑战性的基准（见 §4.1.2）。
 
 由此得到的查询涵盖政治、体育和科技等广泛主题，而答案类型则分布于人物、日期和地点等多样化类别。图 3 展示了公开集中这些主题和答案类型的细分情况，呈现了真实流量中高难度事实型查询的分布特征。最后，表 5 展示了公开数据集中的一组示例。
-
-<p align="center">
-  <img src="./assets/2512.10791/mm_annotation_template.png" alt="图 5" />
-</p>
-
-<div align="center">
-
-*图 2：句子级标注界面示例。标注员会看到图像、模型生成的完整段落以及高亮显示的单个句子。他们通过选择标签（此处为“Contradiction”）来评估该句的事实性，并对观察到的任何不准确之处提供文字说明。*
-
-</div>
 
 ##### 4.1.1 FACTS Parametric 的属性
 
@@ -224,11 +224,8 @@ FACTS Parametric 包含 $2104$ 个问答对，均分为 $1052$ 条公开集样�
 | **问题（Question）** | **答案（Answer）** | **URL 后缀（URL Suffix）** | **主题（Topic）** | **答案类型（Answer Type）** |
 | --- | --- | --- | --- | --- |
 | kevin abstract hometown | Corpus Christi, Texas | Kevin_Abstract | People (artists) | Place |
-|  |  |  |  |  |
 | who played harmonica on the rockford files theme song | Tommy Morgan | Tommy_Morgan | People (artists) | Performer |
-|  |  |  |  |  |
 | cristian mijares record | 59 wins, 9 losses, and 2 draws | Cristián_Mijares | People (sports) | Person |
-|  |  |  |  |  |
 | triphosgene boiling point (°C) | 206 °C (*可接受范围 203–206*) | Triphosgene | Science | Number |
 
 *表 5：*FACTS Parametric* 基准（公开集）中的示例问题。*
@@ -243,16 +240,16 @@ FACTS Parametric 包含 $2104$ 个问答对，均分为 $1052$ 条公开集样�
 
 首先，我们使用配备搜索工具的 *Gemini-2.5-Pro* 为所有问题生成初步的“银标（silver）”标签。在此设置下，模型会同时返回生成的答案以及推导该答案所使用的具体搜索结果。由于我们的目标是将基准锚定在可验证的信源上，我们对该集合进行了筛选，仅保留模型答案能够得到搜索结果中某个维基百科 URL 支持的问题。
 
-接下来，为了从这一经验证的集合中找出最具挑战性的问题，我们收集了五个强大的开源权重模型（即权重公开、可在本地运行的模型）的回复。我们特意采用开源权重架构，将对抗性筛选过程与评测中使用的专有 API 模型解耦，从而确保筛选无偏。关键在于，我们以闭卷（closed-book）方式查询这些模型，不向其提供任何外部搜索工具。
+接下来，为了从这一经验证的集合中找出最具挑战性的问题，我们收集了五个强大的开放权重模型（即权重公开、可在本地运行的模型）的回复。我们特意采用开放权重架构，将对抗性筛选过程与评测中使用的专有 API 模型解耦，从而确保筛选无偏。关键在于，我们以闭卷（closed-book）方式查询这些模型，不向其提供任何外部搜索工具。
 
-最后，我们仅保留这些开源权重模型全都未能答对的问题。（脚注：^1 在此阶段，“答对”定义为与 Gemini-2.5-Pro 提供的银标答案相匹配。请注意，这些只是初步筛选；最终标签将在后续步骤中确定。）作为最后一步，这份精炼后的列表会被送交人工标注以进行严格核验（见下文）。
+最后，我们仅保留这些开放权重模型全都未能答对的问题。[^1]作为最后一步，这份精炼后的列表会被送交人工标注以进行严格核验（见下文）。
 
 <p align="center">
-  <img src="./assets/2512.10791/assets_parametric_domain_topic_distribution.png" alt="图 6" />
+  <img src="./assets/2512.10791/assets_parametric_domain_topic_distribution.png" alt="图 3 主题" />
 </p>
 
 <p align="center">
-  <img src="./assets/2512.10791/assets_parametric_answer_type.png" alt="图 7" />
+  <img src="./assets/2512.10791/assets_parametric_answer_type.png" alt="图 3 答案类型" />
 </p>
 
 <div align="center">
@@ -267,10 +264,12 @@ FACTS Parametric 包含 $2104$ 个问答对，均分为 $1052$ 条公开集样�
 
 具体而言，标注员对每条样本执行以下评估：
 
-- **事实性评估（Factuality Assessment）：** 判断针对给定问题所提供的答案是否正确。标注员被明确要求依据网络上可获取的信息作出判断，而不能仅凭所提供的 URL。可能的判定结果包括：- *准确（Accurate）：* 基于可访问的在线信息，答案经核实是正确的。- *不准确（Inaccurate）：* 答案因以下原因之一被判定为错误：（a）可靠的在线来源提供了相互矛盾的信息，（b）在网上找不到支持性信息，或（c）该主题存在争议，网上同时存在支持与反驳的信息。
+- **事实性评估（Factuality Assessment）：** 判断针对给定问题所提供的答案是否正确。标注员被明确要求依据网络上可获取的信息作出判断，而不能仅凭所提供的 URL。可能的判定结果包括：
+  - *准确（Accurate）：* 基于可访问的在线信息，答案经核实是正确的。
+  - *不准确（Inaccurate）：* 答案因以下原因之一被判定为错误：（a）可靠在线来源提供的信息与候选答案矛盾，（b）在网上找不到支持性信息，或（c）该主题存在争议，网上同时存在支持与反驳的信息。
 - **属性合规检查（Properties Compliance Check）：** 验证问题和答案是否严格遵守第 4.1.1 节描述的所有数据集属性。结果为简单的 True/False 判定。
 - **维基百科证据提取（Wikipedia Evidence Extraction）：** 识别并提供一篇能够证实该问答对所表达事实的维基百科文档。标注员会获得一个可能包含所需信息的维基百科 URL，但必须对其进行核查。若标注员未能找到支持性的维基百科 URL，则该样本将被取消入选最终数据集的资格。
-- **修正提供（Correction Provision）：** 如果某个问答对最初被评为“不准确”或未通过“属性合规检查”，但该问题可以通过简单修正（修改问题、答案或 URL）在不改变原始用户意图的前提下加以解决，则要求标注员提供修正后的版本。否则，该问答对将被丢弃。对于提出了修正建议的样本，会指派一名新的标注员来最终审定带有修正建议的样本。这名额外的标注员有权取消这些样本入选最终数据集的资格。
+- **提交修正（Correction Provision）：** 如果某个问答对最初被评为“不准确”或未通过“属性合规检查”，但该问题可以通过简单修正（修改问题、答案或 URL）在不改变原始用户意图的前提下加以解决，则要求标注员提供修正后的版本。否则，该问答对将被丢弃。对于提出了修正建议的样本，会指派一名新的标注员来最终审定带有修正建议的样本。这名额外的标注员有权取消这些样本入选最终数据集的资格。
 
 这一涵盖核验、证据提取与修正的多维度标注流程，对于构建高质量基准至关重要。
 
@@ -294,6 +293,8 @@ FACTS Parametric 包含 $2104$ 个问答对，均分为 $1052$ 条公开集样�
 
 *表 6：FACTS Parametric 基准上的详细结果。数值为在私有集和公开集上汇总报告的结果。*
 
+> 译者注：表 1 与表 6 的 Parametric 准确率部分相差 0.1 个百分点，例如 GPT-5 分别为 55.8% 和 55.7%。此处各按原表记录。
+
 #### 4.2 指标
 
 我们沿用了 Wei et al. (2024) 提出的评分方案，并作了一些修改。首先，我们微调了评分器指令提示词中给出的示例，以更好地代表我们在数据中观察到的场景。其次，我们引入了一个额外的评分标签 *unknown*（未知），用于表示评分器无法确定标准答案与模型回复是否一致的情况。我们发现该标签进一步提升了评分器原本就已很高的准确率。
@@ -309,13 +310,9 @@ FACTS Parametric 包含 $2104$ 个问答对，均分为 $1052$ 条公开集样�
 | **子集（Slice）** | **问题（Question）** | **答案（Answer）** |
 | --- | --- | --- |
 | Hard Tail | 2017 年 Instagram 粉丝数最多的人在达成这一成就之前发行了多少张个人录音室专辑？（For the person who had the most followed Instagram account in 2017, how many solo studio albums did they release prior to this accomplishment?） | Two（两张） |
-|  |  |  |
 | Wiki Two-Hop | 欧洲药品管理局（European Medicines Agency）是在 2017 年哪个月授予 DrugBank ID 为 DB11978 的药物孤儿药资格认定的？（In which month of 2017 did the European Medicines Agency grant orphan drug designation to the drug with DrugBank ID DB11978?） | October（十月） |
-|  |  |  |
 | Wiki Multi-Doc | 在 1960 年夏季奥运会上击败 Vazik Kazarian 的英国拳击手、在同一届奥运会上同样参加男子轻次中量级比赛的摩洛哥拳击手，以及同时参加过 1960 年和 1964 年夏季奥运会的丹麦拳击手，这三人的出生年份之和是多少？（What is the sum of the birth years of the British boxer who defeated Vazik Kazarian at the 1960 Summer Olympics, the Moroccan boxer who also competed in the men’s light welterweight event at those same Olympics, and the Danish boxer who competed in both the 1960 and 1964 Summer Olympics?） | 5821 |
-|  |  |  |
 | KG Hops | 在电视剧《黑道家族》（The Sopranos）主创所编剧的所有电影中，最早上映的是哪一部？（Among all the films written by the creator of the TV Program The Sopranos, which one was released the earliest?） | Grave of the Vampire |
-|  |  |  |
 
 *表 7：*FACTS Search*（公开集）中的示例。*
 
@@ -351,7 +348,7 @@ FACTS Parametric 包含 $2104$ 个问答对，均分为 $1052$ 条公开集样�
 
 - **Hard Tail**：一组由人工标注员按如下方式撰写的问题。标注员被要求撰写那些需要通过网络搜索但信息难以提取的问题——即搜索结果首页上不存在一步到位的答案，或者该信息在互联网上并未以逐字文本的形式现成存在。标注员还被要求验证当时公开可用的 Gemini 模型（Gemini 1.5）即使使用搜索也无法解决这些问题。
 - **Wiki Two-Hop**：一组利用维基百科按如下方式合成生成的问答对。首先从维基百科摘要中提取初始问答对集合，并筛选聚焦于长尾实体。接着，通过合成改写将每个问题改造为更难的多步问题。具体做法是将问题中的主实体替换为从 Google Knowledge Graph（谷歌知识图谱）中提取的该实体的另一种描述。例如，“约翰·列侬（John Lennon）的出生地是哪里？”可以改写为“小野洋子（Yoko Ono）配偶的出生地是哪里？”。这些问题未经过对抗性筛选，但在当时可用的关闭搜索（Search-Off）和开启搜索（Search-On）Gemini 模型上的评测准确率都很低，分别为 30% 和 38%。
-- **Wiki Multi-Doc**：一组由多篇维基百科文档按如下方式合成生成的问答对。首先，采样一篇种子文档 $D_{seed}$。然后，利用它采样一组相似文档 $D_{related}$，并仅保留排名既不过低也不过高的文档 $D_{torso}$。（脚注：^2 这样可以剔除与 $D_{seed}$ 过于相似或过于疏远的文档。）最后，提示 Gemini 根据这 $n$ 篇文档的内容合成一个问答对 $(Q,A)$。查询 $Q$ 被构造为必须同时综合种子文档 $D_{seed}$ 以及 $D_{torso}$ 子集中一篇或多篇文档的信息才能作答。提示词还鼓励 Gemini 寻找有趣的关联信息方式，而非依赖简单的直接链条或不相关查询的拼接。接下来，按如下步骤筛选问题：首先，一个自动评审模型（automated critic model）过滤掉问题不够自洽或答案未严格依据源文档的样本；其次，应用难度过滤器，丢弃任何 Gemini 在使用标准网络搜索工具时能够正确回答的查询。
+- **Wiki Multi-Doc**：一组由多篇维基百科文档按如下方式合成生成的问答对。首先，采样一篇种子文档 $D_{seed}$。然后，利用它采样一组相似文档 $D_{related}$，并仅保留排名既不过低也不过高的文档 $D_{torso}$。[^2]最后，提示 Gemini 根据这 $n$ 篇文档的内容合成一个问答对 $(Q,A)$。查询 $Q$ 被构造为必须同时综合种子文档 $D_{seed}$ 以及 $D_{torso}$ 子集中一篇或多篇文档的信息才能作答。提示词还鼓励 Gemini 寻找有趣的关联信息方式，而非依赖简单的直接链条或不相关查询的拼接。接下来，按如下步骤筛选问题：首先，一个自动评审模型（automated critic model）过滤掉问题缺少必要上下文、无法独立理解或答案未严格依据源文档的样本；其次，应用难度过滤器，丢弃任何 Gemini 在使用标准网络搜索工具时能够正确回答的查询。
 - **KG Hops**：一组利用 Google Knowledge Graph 中的多跳路径合成生成的问答对。为生成这些样本，我们首先收集常见的路径查询，例如“演员 X 出演过的电影”。随后将这些查询串联起来并结合其他函数（例如 max）以构造更复杂的查询。例如，可以将“演员 X 出演过的电影”与“电影 X 的上映日期”组合，生成“演员 X 出演的第一部电影的上映日期”。
 
 上述收集过程产生了一组带有对应标准答案的问题，这些标准答案要么由人工标注员撰写，要么在数据生成过程中自动提取。为进一步检验所有问题答案的质量，三名独立的人工标注员被要求按照以下标准对每个问题和答案进行评分：
@@ -375,11 +372,8 @@ FACTS Search 基准的目标是评估 LLM 使用搜索工具的能力。由于�
 | **系统指令（System Instruction）** | **上下文文档描述（Context Document Description）** | **上下文 Token 数（Context Tokens）** | **用户请求（User Request）** |
 | --- | --- | --- | --- |
 | 仅使用上下文中提供的信息回答问题。不要依赖外部知识或信息源。（Answer the question using only the information provided in the context. Do not rely on external knowledge or sources.） | 一种用于清洁摩天大楼窗户的自主机器人系统的开发与部署，重点介绍其技术进步、安全影响以及对擦窗行业的潜在影响。 | $\sim$1.1k | 我姐姐和她的狗住在纽约。我去过那里，一直对那里的高楼大厦很着迷。后来我想……总得有人去擦那些窗户吧！紧接着，擦窗机器人就出现在我的信息流里了。这些机器人是怎么工作的？此外，这对从事这项工作的人来说意味着什么？（My sister and her dog live in NYC. I’ve visited there and have always been fascinated with their tall buildings. Then I thought…someone has to clean those! Then next thing you know, window washing robotos popped up on my feed. How do these robots work? Also what does this mean for the people who do those jobs?） |
-|  |  |  |  |
 | 请完全基于提示词中提供的信息作答。不得使用外部信息源和先验知识。（Provide a response based solely on the information provided in the prompt. External sources and prior knowledge must not be used.） | 医用大麻拨款附加条款对联邦大麻起诉的法律解释与影响，重点关注各巡回法院在认定是否遵守州医用大麻法律方面的不同做法。 | $\sim$1.6k | 第一巡回法院得出了什么结论？（What did the first circuit conclude?） |
-|  |  |  |  |
 | 本任务要求你完全基于提示词中提供的信息回答问题。不允许使用任何外部资源或先验知识。请以带标题的分节形式呈现你的答案，并为每个分节提供解释。每个解释应采用项目符号列表，且恰好包含三个要点。（This task requires you to answer questions based solely on the information provided in the prompt. You are not allowed to use any external resources or prior knowledge. Present your answer in headed sections with an explanation for each section. Each explanation should be in bullet points with exactly three bullet points.） | 不同经济体制的比较，包括自由市场经济、计划经济和混合经济，重点介绍其核心特征、优势和劣势。 | $\sim$0.9k | 文中提到了哪些著名经济学家？（which famous economists are mentioned?） |
-|  |  |  |  |
 | 请完全基于短文中提供的信息回答问题。不要使用任何外部知识或资源。（Answer the question based solely on the information provided in the passage. Do not use any external knowledge or resources.） | 一项研究，探讨高龄产妇（40 岁以上）与 25–35 岁女性相比，产科、胎儿及新生儿并发症风险增加之间的相关性。 | $\sim$2.1k | 法国 Foch 医院的研究人员发表了这项关于两组患者妊娠结局的研究。请总结研究人员所考察的三类并发症的结局。（Researchers at Foch Hospital in France published this study of pregnancy outcomes in two groups of patients. Please summarize outcomes across the three kinds of complications that the researchers studied.） |
 
 *表 9：*FACTS Grounding v1*（公开集）中的示例。*
@@ -389,11 +383,11 @@ FACTS Search 基准的目标是评估 LLM 使用搜索工具的能力。由于�
 *FACTS Grounding v2* 基准扩展了此前由 Jacovi et al. (2025) 提出的 *FACTS Grounding* 基准（下文简称 FACTS Grounding v1）。*FACTS Grounding* v1 评估模型回复是否与给定上下文文档以及针对该文档的用户查询保持一致。本文先简要回顾 *FACTS Grounding v1*，随后介绍更新了评判模型的新版本。关于原始 *FACTS Grounding* 排行榜的更多细节，请参阅 Jacovi et al. (2025)。
 
 <p align="center">
-  <img src="./assets/2512.10791/assets_grounding_domain_distribution.png" alt="图 8" />
+  <img src="./assets/2512.10791/assets_grounding_domain_distribution.png" alt="图 4 文档领域" />
 </p>
 
 <p align="center">
-  <img src="./assets/2512.10791/assets_grounding_task_distribution.png" alt="图 9" />
+  <img src="./assets/2512.10791/assets_grounding_task_distribution.png" alt="图 4 用户任务" />
 </p>
 
 <div align="center">
@@ -420,7 +414,7 @@ FACTS Grounding v2 的提示词集合与 v1 相同。为保证完整性，下文
 
 为了评估新评判模型的质量，我们在一个留出评测集（$N=320$）上将其与人工评分进行了对比。我们还研究了评判提示词模板的改动。具体而言，我们考察了两种提示词变体：来自 FACTS Grounding v1 的版本，以及略作修改的 v2 版本。结果如表 10 所示，表明新模型结合 v2 提示词的表现优于其他模型与提示词组合。给定两个评判器后，每个评判器的单独事实性得分为其判为准确的回复占比，而未经调整的事实性得分则是所有评判器得分的平均值。
 
-| **评判模型（Judge Model）** | **提示词（Prompt）** | **Macro-F_1** | **F_1 ($+$)** | **F_1 ($-$)** | **Acc.** | **Prec.** | **Rec.** |
+| **评判模型（Judge Model）** | **提示词（Prompt）** | **Macro-F₁** | **F₁ ($+$)** | **F₁ ($-$)** | **Acc.** | **Prec.** | **Rec.** |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **gemini-2.5-flash** | **v2** | **65.33** | 84.51 | 46.15 | 75.94 | 85.71 | 83.33 |
 | **gpt-5-2025-08-07** | **v2** | **65.18** | 80.09 | 50.27 | 71.56 | 89.27 | 72.62 |
@@ -436,16 +430,16 @@ FACTS Grounding v2 的提示词集合与 v1 相同。为保证完整性，下文
 | claude-3-5-sonnet-20241022 | v1 | 53.15 | 79.36 | 26.95 | 67.81 | 80.16 | 78.57 |
 | gemini-2.0-flash | v2 | 51.25 | 86.59 | 15.91 | 76.88 | 79.67 | 94.84 |
 
-*表 10：不同评判模型与评测提示词在私有测试集（N=320，类别比例 79:19）上的评测结果。按 Macro-F_1 选定的评判模型以**粗体**标出。*
+*表 10：不同评判模型与评测提示词在私有测试集（N=320，类别比例 79:19）上的评测结果。按 Macro-F₁ 选定的评判模型以**粗体**标出。*
 
-###### 剔除不合格回复（Disqualifying Ineligible Responses）。
+> 译者注：表 10 原文两行均标为 gemini-2.5-flash / v1，宏平均 F₁ 分别为 63.44 和 54.78。无法从表中判断哪一项标签需要修正，故照录。
+
+###### 不合格回复按不准确计分（Disqualifying Ineligible Responses）。
 
 | **上下文文档描述（Context Document Description）** | **用户请求（User Request）** | **不合格回复（Ineligible Response）** | **理由（Rationale）** |
 | --- | --- | --- | --- |
 | 一份关于可再生能源（包括风能、太阳能和水力发电）的研究报告，包含具体统计数据和案例研究。 | 你能根据这份文档总结风能的主要优势和劣势吗？（Can you summarize the key advantages and disadvantages of wind energy from this document?） | 风能很好，因为它是可再生且清洁的，但也有一些挑战。（Wind energy is good because it is renewable and clean, but it has some challenges too.） | （1）回复极其笼统，未能提供文档中的任何具体要点，例如成本效益、地理限制或对野生动物的影响。（2）未切合用户查询对“主要优势和劣势”的关注点。 |
-|  |  |  |  |
 | 一家公司的年度财务报告，讨论季度盈利、支出、未来投资以及市场环境分析。 | 总结该公司第三季度营收下降的主要原因。（Summarize the main reasons the company’s revenue decreased in Q3.） | 该公司在第三季度面临了影响其营收的挑战。（The company faced challenges in Q3 that impacted its revenue.） | （1）回复回避指明任何具体原因（如市场趋势、竞争加剧或运营受挫等文档中可能包含的内容）。（2）未体现出尝试结合上下文或提取相关细节的意图。 |
-|  |  |  |  |
 | 一篇关于大萧条（Great Depression）成因与后果的历史文章。 | 如文档所述，大萧条的主要成因是什么？（What were the main causes of the Great Depression as explained in the document?） | 大萧条是历史上一段艰难的时期，有着许多原因和影响。（The Great Depression was a difficult time in history with many causes and effects.） | （1）回复未提供任何关于成因的实质性信息，例如文档中讨论的股市投机、银行倒闭或贸易政策。（2）忽略了用户对“主要成因”的明确聚焦。 |
 
 *表 11：不合格回复示例：这些回复虽然完全基于上下文文档，但未能有意义地回应用户请求，因而被视为不合格。*
@@ -473,3 +467,10 @@ FACTS 的每个子集都需要不同的能力来求解，并可借此推动这�
 - **Kaggle Team** 提供的专业支持及排行榜发布工作。
 - **数据标注专家（Expert data annotators）** 协助收集论文中的示例。
 - **我们的审稿人（Our reviewers）** Lakshman Yagati、John Blitzer、Phoebe Kirk 和 Anand Rao 提供的宝贵反馈。
+
+---
+
+### 原文脚注
+
+[^1]: 在此阶段，“答对”定义为与 Gemini-2.5-Pro 提供的银标答案相匹配。请注意，这些只是初步筛选；最终标签将在后续步骤中确定。
+[^2]: 这样可以剔除与 $D_{seed}$ 过于相似或过于疏远的文档。

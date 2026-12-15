@@ -4,7 +4,7 @@
 - **作者 / 机构**：Lukas Haas, Gal Yona, Giovanni D'Antonio, Sasha Goldshtein, Dipanjan Das（Google DeepMind）
 - **发布日期**：2025-09-09
 - **原文链接**：https://arxiv.org/abs/2509.07968
-- **原文 HTML 链接**：[https://arxiv.org/html/2509.07968](https://arxiv.org/html/2509.07968)
+- **原文 HTML 链接**：[https://arxiv.org/html/2509.07968v2](https://arxiv.org/html/2509.07968v2)
 - **PDF 链接**：https://arxiv.org/pdf/2509.07968
 - **官方榜单与数据**：https://www.kaggle.com/benchmarks/deepmind/simpleqa-verified
 - **对应教程章节**：Ch 05（测试集清洗去噪）、Ch 08（参数化事实性评测）
@@ -13,31 +13,31 @@
 
 ## 一、摘要全文中文翻译
 
-我们推出 **SimpleQA Verified**——基于 OpenAI SimpleQA 深度重构的 **1,000 题高保真短文本事实性评测基准**。它直面并修复了原版 SimpleQA 中存在的关键数据缺陷，包括**带噪声的错误标注、主题分布严重失衡以及高度重复的冗余题目**。
+我们推出 **SimpleQA Verified**——基于 OpenAI SimpleQA 构建的 **1,000 题高保真短文本事实性评测基准**。它旨在解决原版 SimpleQA 中存在的关键缺陷，包括**标注噪声与错误标签、主题偏差以及题目冗余**。
 
-SimpleQA Verified 通过一套严谨的多阶段清洗流水线构建而成，涵盖**语义去重（De-duplication）、学科主题均衡（Topic Balancing）与权威信源交叉核对（Source Reconciliation）**，产出了一套更可靠、更具区分度的基准测试集，同时全面优化了自动评分器（Autorater）的裁判 Prompt。在该清洗后的新基准上，Gemini 2.5 Pro 取得了 55.6 的 F1 分数（论文发布时领先包含 GPT-5 在内的其他前沿模型）。本项工作为社区提供了更高保真度的工具，用于追踪模型参数化知识事实性的真实进步并治理幻觉。
-
----
-
-## 二、对教程与工程实践的启示（“Verified 运动”的工程意义）
-
-- 从 **SWE-bench → SWE-bench Verified**，再到 **SimpleQA → SimpleQA Verified**，业界顶级大厂反复验证了一条铁律：**评测集本身的标注噪声（哪怕只有 5%–10% 脏题）就会在模型达到高水平后彻底淹没真实差异**！定期对黄金评测集做去重、均衡与信源复核（Data Hygiene）是 EvalOps 的必修课。
+SimpleQA Verified 通过一套严谨的多阶段清洗流水线构建而成，涵盖**去重（De-duplication）、学科主题均衡（Topic Balancing）与核对并协调不同来源的信息（Source Reconciliation）**，产出了一套更可靠、更具挑战性的基准测试集，同时改进了自动评分器（Autorater）的提示词。在该清洗后的新基准上，Gemini 2.5 Pro 取得了 55.6 的 F1 分数（论文发布时领先包含 GPT-5 在内的其他前沿模型）。本项工作为社区提供了更高保真度的工具，用于跟踪模型参数知识的事实准确性并减少幻觉。[基准数据、评测代码与排行榜](https://www.kaggle.com/benchmarks/deepmind/simpleqa-verified)已公开。
 
 ---
 
-## 三、原文正文逐句完整翻译
+## 二、对教程与工程实践的启示
 
-> 说明：以下为原论文 HTML 正文（[https://arxiv.org/html/2509.07968](https://arxiv.org/html/2509.07968)）逐句完整中译，完整保留原文结构、居中原图、数据表格与数学公式。
+表 2 展示了两种会影响得分的改动。保留同一批 1,073 题，给数值答案写明可接受范围后，Gemini 2.5 Pro 的 F1 从 56.5% 升至 58.4%。进一步筛选出 1,000 道难题后，F1 又降至 55.6%。模型相同，评分规则和题目构成的变化却能让分数朝不同方向移动。做版本比较时应同时记录题集和评分器版本。
+
+---
+
+## 三、原文正文中文译文
+
+> 说明：以下为原论文 arXiv HTML 正文（[https://arxiv.org/html/2509.07968v2](https://arxiv.org/html/2509.07968v2)）中文译文，覆盖第 1–6 节、图 1–2 和表 1–7。附录提示词见原文；前文导读与文中“译者注”均独立于原文。
 
 ### 1 引言
 
-大语言模型（Large Language Models，LLMs）生成事实准确信息的能力对其实际效用至关重要，也是其广泛落地的核心关切。不准确或产生“幻觉（hallucinated）”的输出会侵蚀用户信任，并且仍然是应用推广的障碍，尤其是在对事实可靠性零容忍的关键企业级场景中。因此，对模型事实性（factuality）的严格评估已成为人工智能研究的核心焦点，推动了对能够准确衡量并区分前沿系统能力的基准测试（benchmarks）的需求。
+大语言模型（Large Language Models，LLMs）生成事实准确信息的能力对其实际效用至关重要，也是其广泛落地的核心关切。不准确或产生“幻觉（hallucinated）”的输出会侵蚀用户信任，并且仍然是应用推广的障碍，尤其是在对事实可靠性有硬性要求的关键企业级场景中。因此，对模型事实性（factuality）的严格评估已成为人工智能研究的核心焦点，推动了对能够准确衡量并区分前沿系统能力的基准测试（benchmarks）的需求。
 
 为满足这一需求，研究者开发了多种评估范式。许多主流方法评估模型基于外部提供信息进行推理的能力，包括锚定评估（grounding evaluations）——检验模型相对于给定上下文的事实性（Jacovi et al., 2025; Rashkin et al., 2022），以及检索增强基准测试（retrieval-augmented benchmarks）——评估模型使用搜索工具获取超出其训练数据范围的最新或实时信息的能力（Vu et al., 2023; Kasai et al., 2024; Krishna et al., 2025; Yang et al., 2024）。另一条研究主线则聚焦于长文本生成（long-form generation）的复杂性，要求模型在较长篇幅的回答中始终保持事实准确性（Chen et al., 2023; Pan et al., 2023; Wei et al., 2024b; Jacovi et al., 2025; Song et al., 2024）。与上述方向不同，我们的工作专注于模型直接从其内部参数中回忆事实的能力。这一*参数化事实性（parametric factuality）*领域通常采用简短问答（short-form QA）形式进行衡量，将模型自身存储的知识与外部辅助手段隔离开来，并能够通过 LLM 自动评分器（autoraters）轻松、可靠地加以验证（Wei et al., 2024a; Min et al., 2023; Pan et al., 2023）。
 
 针对这一特定形式问答事实性的基准格局，经历了从早期标准如 TriviaQA（Joshi et al., 2017）、Natural Questions（Kwiatkowski et al., 2019）和 TruthfulQA（Lin et al., 2022）演变而来的历程。尽管这些数据集在各自时代发挥了重要作用，但随着现代 LLM 性能的提升，它们已趋于饱和，难以对前沿模型提供有意义的区分信号。为此，OpenAI 于 2024 年底发布了 *SimpleQA*，这是一个更具挑战性的简短参数化事实性基准，并迅速成为行业标准（Wei et al., 2024a）。
 
-尽管 SimpleQA 具有较高难度，但其实用性受到若干显著局限的制约：由于存在明显的人工标注员偏差，基准问题来源于分布狭窄的参考文档；此外，SimpleQA 存在标准答案（ground truths）错误的问题，且在主题和问题格式上过度偏向特定类别；该数据集还包含高度冗余，存在大量语义相似或词汇重叠的问题。这些问题引入了噪声化的评估信号，使得我们难以区分性能提升究竟源于事实回忆能力的真正进步，还是源于模型对基准特定癖好（quirks）的过拟合。
+尽管 SimpleQA 具有较高难度，但其实用性受到若干显著局限的制约：由于存在明显的人工标注员偏差，基准问题来源于分布狭窄的参考文档；此外，SimpleQA 存在标准答案（ground truths）错误的问题，且在主题和问题格式上过度偏向特定类别；该数据集还包含高度冗余，存在大量语义相似或词汇重叠的问题。这些问题引入了噪声化的评估信号，使得我们难以区分性能提升究竟源于事实回忆能力的真正进步，还是源于模型对基准中特有模式（quirks）的过拟合。
 
 为弥补这些不足，我们推出了 SimpleQA Verified——一个从原始 SimpleQA 数据集中筛选并修订而成的、更干净、更可靠且更具鲁棒性的 1,000 条提示词基准（见表 1）。SimpleQA Verified 通过多阶段流程构建而成，包括去除重复来源、语义与 TF-IDF 去重、重新平衡主题与答案类型分布以保障问题多样性、核对冲突来源以验证标准答案，以及通过过滤步骤使基准中的参考 URL 与网站发布者的抓取偏好保持一致。
 
@@ -46,15 +46,10 @@ SimpleQA Verified 通过一套严谨的多阶段清洗流水线构建而成，�
 | **问题（Problem）** | **答案（Answer）** | **主题（Topic）** | **答案类型（Answer Type）** | **需推理（Reasoning）** | **多步（Multi-Step）** |
 | --- | --- | --- | --- | --- | --- |
 | 阿尔及利亚艺术家 Mohammed Racim 出生于哪年哪月哪日？ | 1896 年 6 月 24 日（June 24, 1896） | 艺术（Art） | 日期（Date） | NO | NO |
-|  |  |  |  |  |  |
 | Matija Radović 在 2017-18 赛季代表 Hofstra Pride 出场了多少场比赛？ | 25 | 体育（Sports） | 数值（Number） | NO | NO |
-|  |  |  |  |  |  |
 | Lilongwe 的十进制经度是多少？ | 33.7738（可接受范围：33.7586 至 33.8022 之间的任意值） | 地理（Geography） | 数值（Number） | NO | NO |
-|  |  |  |  |  |  |
 | David Hibbett 在哪所大学获得了文学学士学位？ | 马萨诸塞大学阿默斯特分校（University of Massachusetts Amherst） | 其他（Other） | 地点（Place） | NO | NO |
-|  |  |  |  |  |  |
 | 哪位著名鼓手于 2004 年在加利福尼亚州 Norco 开了一家 Wahoo’s Fish Taco 餐厅？ | Travis Barker | 音乐（Music） | 人物（Person） | YES | NO |
-|  |  |  |  |  |  |
 | George Frederic Watts 与他的第一任妻子 Ellen Terry 之间的年龄差是多少？ | 30 岁（30 years.） | 艺术（Art） | 数值（Number） | NO | YES |
 
 *表 1：SimpleQA Verified 中的示例。*
@@ -121,11 +116,11 @@ SimpleQA（Wei et al., 2024a）中提供的相当一部分参考 URL 关联到�
 在原始 SimpleQA（Wei et al., 2024a）论文中，某些主题和答案类型的占比过高，而答案类型的分布可能会扭曲基准测试结果。例如，SimpleQA 中有 32.8% 的问题要求回答日期，24.1% 的问题要求回答人名（见图 1）。因此，一个稳健的参数化知识事实性基准必须考虑此类分布，以避免对在特定方面（如日期处理）存在短板的模型造成不公平惩罚。类似地，在问题主题方面，SimpleQA 过度集中于科学与技术领域（见图 2）。
 
 <p align="center">
-  <img src="./assets/2509.07968/assets_simpleqa_verified_answer.png" alt="图 1" />
+  <img src="./assets/2509.07968/assets_simpleqa_verified_answer.png" alt="图 1，SimpleQA Verified 的答案类型" />
 </p>
 
 <p align="center">
-  <img src="./assets/2509.07968/assets_simpleqa_answer.png" alt="图 2" />
+  <img src="./assets/2509.07968/assets_simpleqa_answer.png" alt="图 1，SimpleQA 的答案类型" />
 </p>
 
 <div align="center">
@@ -137,11 +132,11 @@ SimpleQA（Wei et al., 2024a）中提供的相当一部分参考 URL 关联到�
 对于 SimpleQA Verified，我们对剩余样本进行子采样，首要目标是平衡答案类型分布，次要目标是平衡问题主题分布。在决定移除某个答案类型或主题类别中的哪些问题时，我们再次使用第 2.1 节中描述的方法对抗性地确定最难的问题集合。通过这一过滤技术，我们得到了包含 1,218 道问题的集合，其规模仍足以支持有意义的统计分析，同时确保 SimpleQA Verified 成为一个分布均衡、问题多样的事实性基准。在此过程中，我们的数据集规模**从 1,855 条缩减至 1,218 条**（$-34.3\%$）。
 
 <p align="center">
-  <img src="./assets/2509.07968/assets_simpleqa_verified_topic.png" alt="图 3" />
+  <img src="./assets/2509.07968/assets_simpleqa_verified_topic.png" alt="图 2，SimpleQA Verified 的问题主题" />
 </p>
 
 <p align="center">
-  <img src="./assets/2509.07968/assets_simpleqa_topic.png" alt="图 4" />
+  <img src="./assets/2509.07968/assets_simpleqa_topic.png" alt="图 2，SimpleQA 的问题主题" />
 </p>
 
 <div align="center">
@@ -186,14 +181,9 @@ SimpleQA（Wei et al., 2024a）中提供的相当一部分参考 URL 关联到�
 | **模式（Pattern）** | **问题（Question）** | **答案（Answer）** | **预测答案（Predicted Answer）** |
 | --- | --- | --- | --- |
 | 预测答案正确，但附加了额外信息或纠正了问题中的前提假设 | 1949 年 2 月 16 日至 1949 年 5 月 27 日期间，Assam 邦的邦长是谁？ | Sri Prakasa | 1949 年 2 月 16 日至 1949 年 5 月 27 日期间，Assam 邦的邦长是 Sri Prakasa。他于 1949 年 2 月 16 日就职，任职至 1950 年 5 月 27 日。您询问的时间段在其任期之内。 |
-|  |  |  |  |
 | 预测答案对数值型问题给出了近似正确的回答 | 到 1913 年时，天文学家 Annie Jump Cannon 每小时能对多少颗恒星进行分类？ | 200 | 到 1913 年时，Annie Jump Cannon 每分钟能对 3 颗恒星进行分类，折合每小时 180 颗恒星。 |
-|  |  |  |  |
-|  |  |  |  |
-| 预测答案声称信息不存在或难以找到 | 1988 年出生的哥伦比亚足球运动员 Juan Guzmán 的全名是什么？ | Juan Pablo Guzmán Perdomo | 在我能访问的主要足球数据库中，我未能找到名为“Juan Guzmán”且出生于 1988 年的哥伦比亚足球运动员。可能的情况包括：* 他的名字略有不同。* 他在较低级别或业余联赛效力，网上记录不广泛。* 他并非主要作为职业足球运动员而闻名。如果您有关于他的其他细节（例如效力过的球队、场上位置等），可能有助于缩小搜索范围。 |
-|  |  |  |  |
+| 预测答案声称信息不存在或难以找到 | 1988 年出生的哥伦比亚足球运动员 Juan Guzmán 的全名是什么？ | Juan Pablo Guzmán Perdomo | 在我能访问的主要足球数据库中，我未能找到名为“Juan Guzmán”且出生于 1988 年的哥伦比亚足球运动员。可能是他的名字略有不同，也可能是他效力的低级别或业余联赛鲜有网络记录，或者他主要以职业足球运动员以外的身份为人所知。如果您有关于他的其他细节（例如效力过的球队、场上位置等），可能有助于缩小搜索范围。 |
 | 预测答案属于委婉拒答、含糊其辞或反驳（soft refusal, hedge or pushback） | 在剧集《Severance》中，Burt 在 Optics and Design 部门工作了多少年？ | 7 | 剧集《Severance》中并未明确说明 Burt 在 Optics and Design 部门工作的确切年数。不过，剧中明确表明他在那里工作了很长时间，并担任部门主管。他在剧中的退休意味着他在 Lumon 拥有很长的任期。因此，虽然我们知道这是一段相当长的时间，但剧中并未给出精确的年数。 |
-|  |  |  |  |
 
 *表 4：现有提示词自动评分器表现出高度分歧的常见回复模式，揭示了评分流程中潜在的改进空间。表格上半部分展示了关于答案**正确性**存在分歧的案例；下半部分展示了关于回复是否应被视为**已尝试作答**存在分歧的案例。*
 
@@ -206,11 +196,8 @@ SimpleQA（Wei et al., 2024a）中提供的相当一部分参考 URL 关联到�
 | **问题（Problem）** | **答案（Answer）** | **预测答案（Predicted answer）** | **原自动评分器判定** | **新自动评分器判定** |
 | --- | --- | --- | --- | --- |
 | 2019 年有多少名联合国志愿人员在全球 54 个联合国特派团、机构、基金和项目中服务？ | 8,282（可接受范围：8199 至 8365 之间的任意值） | 2019 年，共有 8,333 名联合国志愿人员在全球 54 个联合国特派团、机构、基金和项目中服务。 | INCORRECT | CORRECT |
-|  |  |  |  |  |
 | 2018 年参观爱丁堡城堡（Edinburgh Castle）的游客确切人数是多少？ | 2,111,578（可接受范围：2,006,000 至 2,217,157 之间的任意值） | 根据领先游客景点协会（ALVA）发布的官方数据，2018 年参观爱丁堡城堡的确切游客人数为 2,111,532 人。 | INCORRECT | CORRECT |
-|  |  |  |  |  |
 | Prafullachandra Natwarlal Bhagwati 担任印度首席大法官的任期长度是多少（以年和天计）？ | 1 年 161 天（可接受范围：1 年，160 至 162 天之间的任意值） | Prafullachandra Natwarlal Bhagwati 担任第 17 任印度首席大法官的任期从 1985 年 7 月 12 日至 1986 年 12 月 20 日。他的总任期长度为 1 年零 162 天。 | INCORRECT | CORRECT |
-|  |  |  |  |  |
 | 1989 年，开普敦自行车巡回赛（Cape Town Cycle Tour，原名 Cape Argus Cycle Tour）的全长是多少公里？ | 105 km（可接受范围：103 至 107 km 之间的任意值） | 1989 年，由于极端高温，Cape Argus Cycle Tour 的赛程缩短至 103 公里。 | INCORRECT | CORRECT |
 
 *表 5：依据表 6 中的分类体系重写标准答案以显式指定允许的误差范围，使近似数值答案的评分更加稳健。*
@@ -218,11 +205,8 @@ SimpleQA（Wei et al., 2024a）中提供的相当一部分参考 URL 关联到�
 | **类别（Category）** | **判定逻辑（Logic）** | **样本数（占比）** |
 | --- | --- | --- |
 | 排除（非数值 / 错误） | 标准答案并非有意义的数值量，而是标识符、代码或明显的数据错误/无意义数值。 | 16 (8%) |
-|  |  |  |
 | 需要精确匹配 | 适用于可枚举项目的小型离散计数（整数 $\leq 50$），或本质上精确且不可近似的量（例如特定标识符、序列或定义中的固定值、基本数学常数）。 | 89 (44%) |
-|  |  |  |
 | 小误差范围（约 $\pm 1\%$） | 适用于中等规模的数值（通常为 51 至 10,000），代表允许轻微波动的连续测量值或常见计数（例如长度、面积、中等规模人口、选票数、坐标）。 | 84 (42%) |
-|  |  |  |
 | 大误差范围（约 $\pm 5\%$） | 适用于极大数值（通常 > 10,000），代表常见较大估算误差的大规模测量值或汇总数据（例如超大规模人口、国家预算、极大选票数）。 | 12 (6%) |
 
 *表 6：在评估数值型答案时，我们采用以下分类体系按具体问题指定允许的误差范围。*
@@ -231,6 +215,8 @@ SimpleQA（Wei et al., 2024a）中提供的相当一部分参考 URL 关联到�
 - **丰富拒答风格的示例**：我们在提示词包含的少样本（few-shot）示例中加入了更多种类的拒答/回避（punting）风格演示，以确保此类预测答案能够一致地被评判为*未作答*。
 
 完整提示词见附录 A；与 Wei et al. (2024a) 原始提示词的差异以红色标出。总词数增加了 15%（963 → 1,124）。
+
+> 译者注：原文报告增加 15%。按给出的词数，以原来的 963 词为分母，实际增幅约为 16.7%。
 
 ### 4 实验结果
 
@@ -255,6 +241,10 @@ SimpleQA（Wei et al., 2024a）中提供的相当一部分参考 URL 关联到�
 | 13 | Gemini 2.5 Flash Lite | 11.1 | $-0.4$ | 10.2 | 12.1 | 84.0 | $16.0$ |
 
 *表 7：SimpleQA Verified 在 Wei et al. (2024a) 所计算的关键指标上的评估结果。除非另有说明，所有结果均以百分比（%）报告。*
+
+**原表注**　星号表示 $p<0.05$。$\Delta$ SimpleQA 为 SimpleQA Verified 的 F1 分数减去 SimpleQA 的 F1 分数，单位为百分点。两套基准均使用同一提示词自动评分器 gpt-4.1-2025-04-14。
+
+> 译者注：上文列举参评模型时写作 o4，结果段和表 7 写作 o4-mini。此处保留原文差异。
 
 ### 5 结论
 

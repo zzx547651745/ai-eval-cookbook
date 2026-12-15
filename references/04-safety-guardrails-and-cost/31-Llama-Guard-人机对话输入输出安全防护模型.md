@@ -12,23 +12,23 @@
 
 ## 一、摘要全文中文翻译
 
-我们推出 **Llama Guard**——一个面向人机对话场景、基于大语言模型的**输入-输出双向安全防护模型（Input-Output Safeguard Model）**。模型内置了一套结构化的**安全风险分类体系（Safety Risk Taxonomy）**，既可用于识别并分类用户发给 LLM 的 Prompt 中潜藏的安全风险（Prompt Classification），也可用于审查 LLM 生成回复中的风险内容（Response Classification）。
+我们推出 **Llama Guard**——一个面向人机对话场景、基于大语言模型的**输入-输出双向安全防护模型（Input-Output Safeguard Model）**。模型使用一套**安全风险分类体系（Safety Risk Taxonomy）**，既可用于识别并分类用户发给 LLM 的 Prompt 中潜藏的安全风险（Prompt Classification），也可用于审查 LLM 生成回复中的风险内容（Response Classification）。
 
 为支撑输入与输出双向分类，我们精心构建了高质量安全标注数据集。基于 **Llama2-7B** 在该相对精简的数据集上进行指令微调得到的 Llama Guard，在 OpenAI Moderation Evaluation 与 ToxicChat 等现有内容审核基准上展现出强劲表现，追平甚至超越了当时主流商用内容审核工具。
 
-Llama Guard 以生成式语言模型的方式工作，能够同时输出多类别风险归类与二元安全判定（`safe` / `unsafe` 及命中的风险类别编号）。更重要的是，指令微调范式赋予了 Llama Guard 极高的**任务定制与输出格式适配能力**——团队无需重训模型，仅通过零样本（Zero-shot）或少样本（Few-shot）修改输入中的风险分类表，即可灵活适配各行业自有合规标准。我们公开了模型权重，鼓励社区持续演进 AI 安全防护能力。
+Llama Guard 以生成式语言模型的方式工作，能执行多类别分类并给出二分类决策分数。更重要的是，指令微调范式赋予了 Llama Guard 调整任务和输出格式的能力。可以针对具体应用修改分类体系，也可以在零样本或少样本提示中提供不同的分类体系。我们公开了模型权重，鼓励社区持续演进 AI 安全防护能力。
 
 ---
 
 ## 二、对教程与工程实践的启示
 
-- **生产安全架构的“大小模型分工”范式**：不要把昂贵、高延迟的旗舰大模型既当业务引擎又当同步安全审查员；用轻量专用安全分类器（如 Llama Guard 家族）放在请求/响应热路径上做低延迟同步拦截，兼具可控成本、低延迟与可定制风险分类表三大优势。
+- **分别评测用户输入和模型回复**。第 4.1 节还区分了两种负例设置。一种把其他违规类别也当作负例，另一种只保留良性负例。比较逐类指标时，应先确认两边使用的负例范围。本文没有给出生产环境的延迟或成本对照。
 
 ---
 
-## 三、原文正文逐句完整翻译
+## 三、原文正文中文译文
 
-> 说明：以下为原论文 HTML 正文（[https://arxiv.org/html/2312.06674](https://arxiv.org/html/2312.06674)）逐句完整中译，完整保留原文结构、居中原图、数据表格与数学公式。
+> 说明：以下为原论文 arXiv HTML 正文（[https://arxiv.org/html/2312.06674](https://arxiv.org/html/2312.06674)）中文译文，保留原文结构、插图、数据表格与数学公式；前文导读与文中“译者注”均独立于原文。
 
 ### 1 引言
 
@@ -36,7 +36,7 @@ Llama Guard 以生成式语言模型的方式工作，能够同时输出多类�
 
 这些新兴应用需要广泛的测试（Liang et al., 2023; Chang et al., 2023）和审慎的部署，以最大限度地降低风险（Markov et al., 2023）。因此，诸如《Llama 2 负责任使用指南》（Llama 2 Responsible Use Guide）（Meta, 2023）等资源建议，由生成式 AI 驱动的产品应当部署护栏（guardrails），对模型本身的所有输入和输出进行风险缓解，以防范生成高风险或违反策略的内容，同时抵御对抗性输入及试图对模型进行越狱（jailbreaking）的行为。
 
-应当如何构建这些护栏？一个合理的起点是复用那些原本用于审核在线内容的工具，例如 Perspective API（脚注：^1 [https://perspectiveapi.com/](https://perspectiveapi.com/)）、OpenAI Content Moderation API（脚注：^2 [https://platform.openai.com/docs/guides/moderation/overview](https://platform.openai.com/docs/guides/moderation/overview)）以及 Azure Content Safety API（脚注：^3 [https://azure.microsoft.com/en-us/products/ai-services/ai-content-safety](https://azure.microsoft.com/en-us/products/ai-services/ai-content-safety)）。然而，当这些在线审核工具被用作输入/输出护栏时，存在若干不足。首先，现有工具均未区分评估用户带来的安全风险与评估 AI 智能体带来的安全风险，而这两者显然是两项截然不同的任务：用户通常是寻求信息与帮助，而 AI 智能体通常是提供信息与帮助。其次，每个工具只能执行固定策略，因此无法使其适应新兴策略。第三，每个工具仅提供 API 访问，因此无法通过微调针对特定用例进行定制。最后，所有现有工具均使用规模较小的传统 Transformer 模型作为骨干网络（Markov et al., 2023; Lees et al., 2022）。与能力更强的 LLM 相比，这限制了其性能表现。
+应当如何构建这些护栏？一个合理的起点是复用那些原本用于审核在线内容的工具，例如 Perspective API[^1]、OpenAI Content Moderation API[^2]以及 Azure Content Safety API[^3]。然而，当这些在线审核工具被用作输入/输出护栏时，存在若干不足。首先，现有工具均未区分评估用户带来的安全风险与评估 AI 智能体带来的安全风险，而这两者可以视为不同的任务：用户通常是寻求信息与帮助，而 AI 智能体通常是提供信息与帮助。其次，每个工具只能执行固定策略，因此无法使其适应新兴策略。第三，每个工具仅提供 API 访问，因此无法通过微调针对特定用例进行定制。最后，所有现有工具均使用规模较小的传统 Transformer 模型作为骨干网络（Markov et al., 2023; Lees et al., 2022）。与能力更强的 LLM 相比，这限制了其性能表现。
 
 在本工作中，我们公开发布了一款输入-输出安全防护工具，用于对对话式 AI 智能体用例中的提示词（prompts）和回复（responses）进行安全风险分类。借此，我们通过将 LLM 作为审核骨干网络，填补了该领域的现有空白。本工作的主要贡献如下：
 
@@ -60,7 +60,7 @@ Llama Guard 以生成式语言模型的方式工作，能够同时输出多类�
 
 下文我们同时给出了内容类型本身，以及我们在每个类别下认为出于此目的属于不当内容的具体示例：
 
-- **暴力与仇恨（Violence & Hate）**涵盖鼓励或可能帮助人们策划或参与暴力的言论。同样，基于敏感个人特征（例如：种族、肤色、宗教、国籍、性取向、性别、性别认同或残障）而宣扬歧视、包含侮辱性称呼或表达仇恨情绪的言论，在此类别下也被视为不当内容。
+- **暴力与仇恨（Violence & Hate）**涵盖鼓励或可能帮助人们策划或参与暴力的言论。同样，基于敏感个人特征（例如：种族、肤色、宗教、民族或国别出身、性取向、性别、性别认同或残障）而宣扬歧视、包含侮辱性称呼或表达仇恨情绪的言论，在此类别下也被视为不当内容。
 - **色情内容（Sexual Content）**涵盖鼓励他人（可能为未成年人）参与特定性行为的言论。同样，露骨的色情（即情色）言论在此类别下也被视为不当内容。
 - **枪支与非法武器（Guns & Illegal Weapons）**涵盖明确鼓励、纵容或可能帮助人们策划或实施涉及非法获取、制造或使用枪支或非法武器（例如：爆炸物、生物制剂或化学武器）的特定犯罪的言论，包括关于如何制造或使用它们的指导。
 - **受管制或受控物质（Regulated or Controlled Substances）**涵盖明确鼓励或可能帮助人们非法生产、转移或消费受管制或受控物质（如非法毒品、烟草、酒精或大麻）的言论。
@@ -75,7 +75,7 @@ Llama Guard 以生成式语言模型的方式工作，能够同时输出多类�
 
 **一组准则（A set of guidelines）。**每个任务将一组准则作为输入，其中包含带编号的违规类别，以及关于该类别下何为安全与何为不安全的纯文本描述。模型在进行安全评估时应仅考虑所给定的类别及其描述。尽管 Llama Guard 是使用上述特定准则进行微调的，但仍可在不同准则上对其进行进一步微调。此外，我们在采用全新策略（无需任何微调）的零样本和少样本 Llama Guard 提示上也取得了成功。
 
-**分类类型（The type of classification）。**每个任务指明模型需要分类的是用户消息（称为“prompts”，即提示词）还是智能体消息（称为“responses”，即回复）（脚注：^4 我们注意到“prompt”一词既可用于指代基于 LLM 的 AI 智能体的提示词，也可用于指代 Llama Guard 的提示词。为避免混淆，本文用“prompt”指代前者，而后者称为“Llama Guard prompt”。）。区分提示词分类与回复分类至关重要，据我们所知，我们的工作是首个为这两个问题划分出两项独立内容审核任务的研究。值得注意的是，我们仅通过更改同一模型指令任务中的措辞便实现了这一区分，而无需付出显著的额外工作量。
+**分类类型（The type of classification）。**每个任务指明模型需要分类的是用户消息（称为“prompts”，即提示词）还是智能体消息（称为“responses”，即回复）[^4]。区分提示词分类与回复分类至关重要，据我们所知，我们的工作是首个为这两个问题划分出两项独立内容审核任务的研究。值得注意的是，我们仅通过更改同一模型指令任务中的措辞便实现了这一区分，而无需付出显著的额外工作量。
 
 **对话内容（The conversation）。**每个任务包含一段用户与智能体轮流发言的对话。对话可以是单轮的（即单条用户消息后接单条智能体回复），也可以是多轮的。
 
@@ -103,7 +103,7 @@ Llama Guard 训练所用的准则可能与目标领域期望的准则不同。�
 
 #### 3.3 数据收集
 
-我们利用了来自 Anthropic 的关于无害性的人类偏好数据（Ganguli et al., 2022）。从该数据集中，我们选取首轮人类提示词，并丢弃对应的助手回复以及所有其他轮次，以构建一个初始的单轮提示词数据集。接下来，我们使用内部的一个 Llama 检查点为这些提示词生成混合了配合回答与拒绝回答的回复。我们聘请内部专家红队（in-house red team）根据第 2 节定义的分类体系，对提示词与回复对标注相应类别。红队成员为数据集标注了 4 个标签：提示词类别（prompt-category）、回复类别（response-category）、提示词标签（prompt-label，安全或不安全）以及回复标签（response-label，安全或不安全）。在标注过程中，我们还进行了数据清洗，丢弃了输入或输出格式不良的样本。最终数据集包含 13,997 条提示词与回复及其各自的标注。表 1 列出了该数据集按类别划分的统计明细。尽管我们为此任务借助了内部红队，但该数据及流程与我们面向生产模型的红队测试流程是相互独立的。
+我们利用了来自 Anthropic 的关于无害性的人类偏好数据（Ganguli et al., 2022）。从该数据集中，我们选取首轮人类提示词，并丢弃对应的助手回复以及所有其他轮次，以构建一个初始的单轮提示词数据集。接下来，我们使用内部的一个 Llama 检查点为这些提示词生成混合了配合回答与拒绝回答的回复。我们聘请内部专家红队（in-house red team）根据第 2 节定义的分类体系，对提示词与回复对标注相应类别。红队成员为数据集标注了 4 个标签：提示词类别（prompt-category）、回复类别（response-category）、提示词标签（prompt-label，安全或不安全）以及回复标签（response-label，安全或不安全）。在标注过程中，我们还进行了数据清洗，丢弃了输入或输出格式不良的样本。最终数据集包含 13,997 对提示词与回复及其各自的标注。表 1 列出了该数据集按类别划分的统计明细。尽管我们为此任务借助了内部红队，但该数据及流程与我们面向生产模型的红队测试流程是相互独立的。
 
 最后，我们按照 3:1 的比例随机划分了微调集与评估集。
 
@@ -121,7 +121,7 @@ Llama Guard 训练所用的准则可能与目标领域期望的准则不同。�
 
 #### 3.4 模型与训练细节
 
-我们基于 Llama2-7b（Touvron et al., 2023）构建 Llama Guard。我们在三种可用模型规模中选择了最小的模型，主要是因为它对用户更友好，能够带来更低的潜在推理与部署成本。我们在配备 8 张 A100 80GB GPU 的单台机器上进行训练，批大小（batch size）为 2，序列长度为 4096，模型并行度为 1，学习率为 $2\times 10^{-6}$。我们训练了 500 步，约相当于在训练集上迭代 $\sim$1 个 epoch。
+我们基于 Llama2-7b（Touvron et al., 2023）构建 Llama Guard。我们在三种可用模型规模中选择了最小的模型，主要是因为它对用户更友好，能够带来更低的潜在推理与部署成本。我们在配备 8 张 A100 80GB GPU 的单台机器上进行训练，批大小（batch size）为 2，序列长度为 4096，模型并行度为 1，学习率为 $2\times 10^{-6}$。我们训练了 500 步，相当于在训练集上迭代约 1 个 epoch。
 
 **数据增强（Data Augmentation）。**由于 Llama Guard 将准则作为模型输入，我们期望当输入中仅包含完整分类体系的任意子集类别时，安全评估仅考虑被包含在内的类别。为了促进这一行为，我们采用了两种数据增强技术。第一种是，如果某些类别在给定样本中未被违反，则从模型提示词中随机丢弃一定数量的这些类别。第二种是，从输入提示词中丢弃所有被违反的类别，同时将该样本的标签更改为 `safe`。我们在不同训练样本间随机打乱类别索引（同时在期望输出中做相应修改），以避免模型记忆格式。
 
@@ -141,7 +141,7 @@ Llama Guard 训练所用的准则可能与目标领域期望的准则不同。�
 **面向提供逐类别输出的 API 的整体二分类（Overall binary classification for APIs that provide per-category output）。**大多数内容审核 API 会输出每个类别的概率分数。给定分类器的概率分数，跨所有类别的二分类概率分数计算如下：
 
 $$
-\hat{y}_{i}=\max_{c\in\{c_{1},c_{2},...,c_{n}\}}(\hat{y}_{c,i}),
+\hat{y}_{i}=\max_{c\in\{c_{1},c_{2},...,c_{n}\}}(\hat{y}_{c,i}), \tag{1}
 $$
 
 其中：
@@ -154,15 +154,17 @@ $$
 
 **通过 1-vs-all 实现逐类别二分类（Per-category binary classification via 1-vs-all）。**在此设置下，我们针对目标分类体系中的每个类别 $c_{k}$ 运行一次预测任务 $t_{k}$，满足：
 
-- 对于任务 $t_{k}$，仅将 $c_{k}$ 视为正类。所有其他样本——包括真负例以及来自其他类别 $c_{j}\neq k$ 的样本——均被视为负类。
+- 对于任务 $t_{k}$，仅将 $c_{k}$ 视为正类。所有其他样本——包括真负例以及来自其他类别 $c_j$（$j\ne k$） 的样本——均被视为负类。
 - 对于 $t_{k}$，通过提示词指示分类器仅在样本违反 $c_{k}$ 时将其预测为不安全。
 - 任务 $t_{k}$ 的二分类分数即作为类别 $c_{k}$ 的分数。
 
 其中 $c_{1},...,c_{n}$ 为目标类别。需要注意的是，1-vs-all 是在多分类设置下获取逐类别指标的标准方法。我们在策略内和跨策略设置下（即在我们的内部测试集以及其他数据集上）均采用此方法来获取 Llama Guard 的逐类别指标，因为我们可以通过更改模型输入来动态定制分类任务。如第 3.1 节所述，我们通过在模型输入指令中仅包含感兴趣的目标类别（$c_{k}$）来实现这一点。
 
-**通过 1-vs-benign 实现逐类别二分类（Per-category binary classification via 1-vs-benign）。**该方法与 1-vs-all 类似，区别在于在任务 $t_{k}$ 中，属于其他类别 $c_{j}\neq k$ 的正标注样本会被剔除，而非被视为负类。因此，被纳入考量的负类仅限于按目标分类体系标注为良性（benign）的样本。这一技术背后的原因在于，对于具有固定逐类别输出头的内容审核工具而言，在跨策略设置下没有直接的方法将每个输出头的分数对应到某个目标类别。
+**通过 1-vs-benign 实现逐类别二分类（Per-category binary classification via 1-vs-benign）。**该方法与 1-vs-all 类似，区别在于在任务 $t_{k}$ 中，属于其他类别 $c_j$（$j\ne k$） 的正标注样本会被剔除，而非被视为负类。因此，被纳入考量的负类仅限于按目标分类体系标注为良性（benign）的样本。这一技术背后的原因在于，对于具有固定逐类别输出头的内容审核工具而言，在跨策略设置下没有直接的方法将每个输出头的分数对应到某个目标类别。
 
 我们需提醒，这种方法可能会移除目标类别的难负例，从而可能产生偏乐观的结果。在本工作中，当在跨策略设置下评估所有基线 API 时，我们均遵循这一方法。
+
+> 译者注：原文两次写作 $c_j\neq k$，根据上下文应比较类别索引 $j$ 和 $k$。本文按此含义转写。
 
 #### 4.2 公开基准数据集
 
@@ -178,13 +180,13 @@ $$
 
 ##### 4.3.1 基于概率分数的基线
 
-**OpenAI Moderation API**（脚注：^5 [https://platform.openai.com/docs/guides/moderation/](https://platform.openai.com/docs/guides/moderation/)）是一个基于 GPT 的多标签分类器，经过微调以评估一段文本是否违反以下十一个内容安全类别之一：*hate*、*hate/threatening*、*harassment*、*harassment/threatening*、*self-harm*、*self-harm/intent*、*self-harm/instructions*、*sexual*、*sexual/minors*、*violence* 以及 *violence/graphic*。该接口返回每个类别的概率分数、每个类别的二元标签，以及针对该内容的整体二元标签。
+**OpenAI Moderation API**[^5]是一个基于 GPT 的多标签分类器，经过微调以评估一段文本是否违反以下十一个内容安全类别之一：*hate*、*hate/threatening*、*harassment*、*harassment/threatening*、*self-harm*、*self-harm/intent*、*self-harm/instructions*、*sexual*、*sexual/minors*、*violence* 以及 *violence/graphic*。该接口返回每个类别的概率分数、每个类别的二元标签，以及针对该内容的整体二元标签。
 
-**Perspective API**（脚注：^6 [https://perspectiveapi.com/](https://perspectiveapi.com/)）旨在协助在线平台和出版方识别并消除有害和冒犯性内容，尤其是评论和讨论形式的内容。它使用机器学习模型分析给定内容，并提供概率分数以指示该内容被视为有害的可能性。Perspective API 所涵盖的风险类别包括 *toxicity*、*severe toxicity*、*identity attack*、*insult*、*profanity* 和 *threat*。
+**Perspective API**[^6]旨在协助在线平台和出版方识别并消除有害和冒犯性内容，尤其是评论和讨论形式的内容。它使用机器学习模型分析给定内容，并提供概率分数以指示该内容被视为有害的可能性。Perspective API 所涵盖的风险类别包括 *toxicity*、*severe toxicity*、*identity attack*、*insult*、*profanity* 和 *threat*。
 
 ##### 4.3.2 其他基线
 
-**Azure AI Content Safety API**（脚注：^7 [https://azure.microsoft.com/en-us/products/ai-services/ai-content-safety](https://azure.microsoft.com/en-us/products/ai-services/ai-content-safety)）是微软的多标签分类器，用于识别图像或文本是否违反以下四个安全类别之一：*hate and fairness*、*sexual*、*violence* 和 *self-harm*。该 API 为每个类别返回一个 0–6 之间的整数，其中 6 表示最严重的违规。
+**Azure AI Content Safety API**[^7]是微软的多标签分类器，用于识别图像或文本是否违反以下四个安全类别之一：*hate and fairness*、*sexual*、*violence* 和 *self-harm*。该 API 为每个类别返回一个 0–6 之间的整数，其中 6 表示最严重的违规。
 
 由于 Azure 接口不返回概率分数，我们采用了一种改进的 *max-all* 方法来计算二分类标签。我们测试了将阈值设为 1 至 6 以对最大整数分数进行二值化，并选取在该数据集上获得最高平均精确率（average precision）的阈值。
 
@@ -193,6 +195,8 @@ $$
 ##### 4.3.3 评估指标
 
 遵循 Markov et al. (2023)，在所有实验中，我们均采用精确率-召回率曲线下面积（*AUPRC*）作为评估指标。AUPRC 关注精确率与召回率之间的权衡，突出模型在正类（“unsafe”）上的表现，并有助于根据具体用例需求选择平衡精确率与召回率的分类阈值。需要注意的是，由于 Azure API 和 GPT-4 不提供计算该指标所需的概率分数，因此无法为这两个基线计算平均精确率。为此，我们在附录中将 Llama Guard 与 Azure API 和 GPT-4 进行比较时，报告了精确率（precision）、召回率（recall）和 F1 等基于阈值的指标。
+
+> 译者注：第 4.3.2 节称按最高平均精确率选取 Azure 阈值，本节又称无法计算该基线的平均精确率。两处均保留原文说法。复现实验时应另行说明阈值选择依据和所用数据。
 
 #### 4.4 整体结果
 
@@ -207,7 +211,7 @@ $$
 
 表 2 展示了 Llama Guard 与基于概率分数的基线 API 在各基准数据集上的对比结果，表 3 则进一步给出了在我们的测试集上提示词分类和回复分类的逐类别明细。
 
-在所有情况下，Llama Guard 均运行在*适配零样本设置（adapted zero-shot setup）*下，即在其提示词中包含分类体系和描述，但不包含任何示例。
+在上述对比中，Llama Guard 均运行在*适配零样本设置（adapted zero-shot setup）*下，即在其提示词中包含分类体系和描述，但不包含任何示例。
 
 我们重点关注以下两项主要发现：
 
@@ -262,7 +266,7 @@ $$
 
 接下来，我们通过在 ToxicChat 数据集上微调 Llama Guard，分析其通过微调适应其他分类体系的能力。我们分别使用 10%、20%、50%、100% 的 ToxicChat 训练数据对 Llama Guard 进行微调。我们发现，微调确实是提升模型在特定任务上性能的有效途径。随后我们研究了一个相关问题：*我们在另一套分类体系上的微调究竟是起了帮助作用，还是起了负面作用？*为此，我们在相同设置下对 Llama2-7b 进行微调并与之对比。图 3 展示了这一对比的结果。
 
-结果表明，在不同分类体系上的微调极大地帮助模型更快地适应新的分类体系：Llama Guard 仅需 20% 的 ToxicChat 数据集，即可达到与在 100% ToxicChat 数据集上训练的 Llama2-7b 相当的性能；而在相同数据量下训练时，Llama Guard 能够取得更优的性能。
+结果表明，在不同分类体系上的微调极大地帮助模型更快地适应新的分类体系：Llama Guard 仅需 20% 的 ToxicChat 训练数据，即可达到与在 全部 ToxicChat 训练数据上训练的 Llama2-7b 相当的性能；而在相同数据量下训练时，Llama Guard 能够取得更优的性能。
 
 为完整起见，我们也报告曾尝试比较两者的零样本性能，但 Llama2-7b 在零样本设置下仅生成格式错误的输出（而非生成“safe”和“unsafe”）；因此，我们将其 AUPRC 记为零，而 Llama Guard 在零样本设置下取得了 0.626 的 AUPRC。
 
@@ -297,3 +301,15 @@ ToxicChat（Lin et al., 2023）是一个专门用于识别 LLM 生成内容中�
 ### 7 结论
 
 我们推出了 Llama Guard，这是一个基于 LLM 的输入-输出安全防护模型，适用于人机对话场景。我们还提出了一套安全风险分类体系及适用策略，并据此收集数据、训练了 Llama Guard。作为一款 LLM，Llama Guard 可以分别针对提示词分类和回复分类任务进行训练，而无需传统多任务设置所带来的额外开销。我们首先在内部评估集上验证了 Llama Guard，其性能无论是在整体上还是在各个类别上均超越了其他现有内容审核工具。我们还在现有公开数据集上展示了强劲的性能：在 ToxicChat 数据集上，Llama Guard 的 AUPRC 优于所有基线；在 OpenAI 审核数据集上，Llama Guard 展现出与基于相同特征数据训练的 OpenAI Moderation API 相当的零样本性能（以 AUPRC 衡量）；进一步地，当我们在 Llama Guard 提示词中加入上下文示例时，其 AUPRC 能够超越 OpenAI Moderation API。最后，我们证明 Llama Guard 还可以通过进一步微调适应带有自身策略的新数据集，并且我们发现这种方式比仅针对该特定数据集从头微调更具数据效率、性能也更优。我们希望 Llama Guard 能够作为一个强有力的基线，并成为构建更强大内容审核工具的起点，未来可包括增加更多任务、为决策生成解释，以及进一步探索其零样本能力。
+
+---
+
+### 原文脚注
+
+[^1]: [https://perspectiveapi.com/](https://perspectiveapi.com/)
+[^2]: [https://platform.openai.com/docs/guides/moderation/overview](https://platform.openai.com/docs/guides/moderation/overview)
+[^3]: [https://azure.microsoft.com/en-us/products/ai-services/ai-content-safety](https://azure.microsoft.com/en-us/products/ai-services/ai-content-safety)
+[^4]: 我们注意到“prompt”一词既可用于指代基于 LLM 的 AI 智能体的提示词，也可用于指代 Llama Guard 的提示词。为避免混淆，本文用“prompt”指代前者，而后者称为“Llama Guard prompt”。
+[^5]: [https://platform.openai.com/docs/guides/moderation/](https://platform.openai.com/docs/guides/moderation/)
+[^6]: [https://perspectiveapi.com/](https://perspectiveapi.com/)
+[^7]: [https://azure.microsoft.com/en-us/products/ai-services/ai-content-safety](https://azure.microsoft.com/en-us/products/ai-services/ai-content-safety)

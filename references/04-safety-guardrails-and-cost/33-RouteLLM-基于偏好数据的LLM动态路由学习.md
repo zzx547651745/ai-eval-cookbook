@@ -12,11 +12,11 @@
 
 ## 一、摘要全文中文翻译
 
-大语言模型（LLMs）在各类任务中展现出惊人能力，但实际部署时选择哪个模型往往面临**性能与成本的两难权衡**：能力更强的旗舰模型效果出色但价格昂贵，而轻量模型性价比高却在复杂任务上力不从心。
+大语言模型（LLM）擅长多种任务，但选择模型时往往需要权衡性能与成本。能力强的模型效果更好，代价也更高。较小的模型更经济，但能力相对有限。
 
-为破解这一困境，我们提出多款高效的**前置路由器模型（Router Models）**，能够在推理请求发出前动态判断每个查询应分发给“强模型”还是“弱模型”，以系统优化成本与回复质量之间的平衡。我们构建了一套基于**人类偏好数据（如 Chatbot Arena 对战数据）与数据增强技术**的路由器训练框架（涵盖相似度加权、矩阵分解、BERT 分类器与因果 LLM 分类器等架构）。
+为此，我们提出一种训练框架，用于学习高效的路由模型，在推理时动态选择较强或较弱的大语言模型。框架利用人类偏好数据，并通过数据增强提高路由性能。
 
-在多个公认主流基准上的评测表明，我们的方法能够在**几乎不损失回复质量的前提下将推理成本降低 2 倍以上**（在部分场景下保留约 95% 强模型质量的同时将绝大多数流量导向低成本模型）。尤为引人注目的是，所训练的路由器展现出极强的**迁移泛化能力（Transfer Learning）**：即使在推理部署时更换了底层的强模型或弱模型组合，路由性能依然保持稳健。这凸显了前置动态路由作为高性价比、高性能 LLM 生产部署核心组件的巨大潜力。
+公开基准上的结果表明，在保持回复质量的情况下，我们的方法可以将成本降至原来的不到 1/2（原文为 by over 2 times）。路由器也表现出较强的**泛化能力**，即使要在训练时未使用过的大语言模型之间进行路由，仍能保持路由性能。这说明该框架有望兼顾成本和性能。
 
 ---
 
@@ -24,38 +24,38 @@
 
 | 维度 | 前置路由 Routing（RouteLLM） | 顺序级联 Cascading（FrugalGPT） |
 | :--- | :--- | :--- |
-| **决策时机** | 请求发出**之前**（单次模型调用） | 小模型生成**之后**（不满意再二次调大模型） |
-| **延迟特性** | TTFT 与 P99 延迟极度可控，天然支持流式输出 | 触发升级时最坏延迟翻倍，流式对话体验受损 |
+| **决策时机** | 目标模型生成回答之前做出选择，另需执行路由器 | 先评估当前模型的答案，再决定是否调用下一级模型 |
+| **延迟特性** | 首个 token 的等待时间包含路由开销，尾延迟还取决于所选模型 | 触发升级时需累加前序生成、判定和后续生成的时间 |
 | **适用场景** | 实时聊天助手、在线客服、高并发生产网关 | 离线批处理、代码/文档批量抽取、异步评测 |
 
 ---
 
-## 三、原文正文逐句完整翻译
+## 三、原文正文中文译文
 
-> 说明：以下为原论文 HTML 正文（[https://arxiv.org/html/2406.18665](https://arxiv.org/html/2406.18665)）逐句完整中译，完整保留原文结构、居中原图、数据表格与数学公式。
+> 说明：以下为原论文 arXiv HTML 正文（[https://arxiv.org/html/2406.18665](https://arxiv.org/html/2406.18665)）中文译文，保留原文结构、插图、数据表格与数学公式；前文导读与文中“译者注”均独立于原文。
 
 ### 1 引言
 
 大语言模型（large language models, LLMs）的最新进展在广泛的自然语言任务中展现出了卓越的能力。从开放式对话和问答，到文本摘要与代码生成，LLM 都表现出了令人印象深刻的流畅度与理解能力（Achiam et al., 2023; Bubeck et al., 2023）。这一快速进步得益于架构创新（例如 Transformer 架构，Vaswani et al., 2017）以及数据规模和训练基础设施扩展（Brown et al., 2020; Radford et al., 2019）的共同推动。
 
-然而，并非所有 LLM 都是生而平等的——不同 LLM 在参数规模上存在巨大差异，这进而影响了部署和服务它们所需的计算资源。此外，不同 LLM 所使用的训练数据也各不相同，从而导致各个模型在优势、劣势与能力上存在差异。总体而言，更大的模型通常能力更强，但使用成本更高；而较小的模型能力相对较弱，但服务成本更低。
+然而，不同 LLM 在参数规模上存在巨大差异，这进而影响了部署和服务它们所需的计算资源。此外，不同 LLM 所使用的训练数据也各不相同，从而导致各个模型在优势、劣势与能力上存在差异。总体而言，更大的模型通常能力更强，但使用成本更高；而较小的模型能力相对较弱，但服务成本更低。
 
-这种异构格局为 LLM 的实际部署带来了两难困境。尽管将所有用户查询都路由至规模最大、能力最强的模型可以确保高质量的输出，但其成本高得令人望而却步。相反，将查询路由至较小的模型可以大幅节省成本——节省幅度可达 50 倍以上（例如 Claude-3 Haiku 对比 Opus（脚注：^1 每百万输出 token：Haiku（\$1.25）对比 Opus（\$75）））——但这可能导致回复质量下降，因为较小模型往往难以有效处理复杂查询。
+这种异构格局为 LLM 的实际部署带来了两难困境。尽管将所有用户查询都路由至规模最大、能力最强的模型可以确保高质量的输出，但其成本高得令人望而却步。相反，将查询路由至较小的模型可以大幅节省成本——成本可降至原来的 1/50 以下（例如 Claude-3 Haiku 对比 Opus[^1]）——但这可能导致回复质量下降，因为较小模型往往难以有效处理复杂查询。
 
 *LLM 路由（LLM routing）*（Ding et al., 2024; Hu et al., 2024）提供了一种有效的解决方案：首先通过一个*路由器（router）*处理每条用户查询，再由其决定最适合处理该查询的 LLM。路由器可以将较简单的查询引导至较小模型，而将更复杂的查询分配给较大模型，从而在回复质量与成本效益之间取得平衡。
 
 实现最优的 LLM 路由——即在给定成本约束下最大化质量，或在目标质量下最小化成本——极具挑战性。一个理想的 LLM 路由器必须满足：（1）在每次查询仅调用单个 LLM 的前提下优化回复质量，与多 LLM 方案相比最大限度地降低成本和延迟；（2）能够泛化至域外（out-of-domain）查询，而无需为不同领域单独训练路由器；（3）无需重新训练即可适配广泛的 LLM，从而在 LLM 生态不断演进的过程中保持灵活性。
 
 <p align="center">
-  <img src="./assets/2406.18665/Figs_gsm8k.png" alt="图 1" />
+  <img src="./assets/2406.18665/Figs_gsm8k.png" alt="图 1（左）" />
 </p>
 
 <p align="center">
-  <img src="./assets/2406.18665/Figs_mt-bench.png" alt="图 2" />
+  <img src="./assets/2406.18665/Figs_mt-bench.png" alt="图 1（中）" />
 </p>
 
 <p align="center">
-  <img src="./assets/2406.18665/Figs_mmlu-main.png" alt="图 3" />
+  <img src="./assets/2406.18665/Figs_mmlu-main.png" alt="图 1（右）" />
 </p>
 
 <div align="center">
@@ -64,11 +64,11 @@
 
 </div>
 
-在本研究中，我们提出了一个从偏好数据中学习 LLM 路由器的原则性框架。我们的方法在两类模型之间进行路由：（1）*强模型（strong models）*，以较高成本提供高质量回复（例如 GPT-4）；以及（2）*弱模型（weak models）*，以较低成本提供质量相对较低的回复（例如 Mixtral-8x7B）。其目标是通过将较简单的查询智能地路由给弱模型、将更复杂的查询保留给强模型，在达成特定性能目标（例如达到强模型 90% 的性能）的同时最小化成本。我们利用该框架训练了多个路由器模型，并在 MMLU（Hendrycks et al., 2020）和 MT Bench（Zheng et al., 2023）等广受认可的基准上进行了评测。实验表明，我们的路由器模型能够在几乎不损及质量的前提下将成本降低 2 倍以上。此外，它们在无需重新训练的情况下，在多组强/弱模型对上均展现出强劲的性能。
+在本研究中，我们提出了一个从偏好数据中学习 LLM 路由器的原则性框架。我们的方法在两类模型之间进行路由：（1）*强模型（strong models）*，以较高成本提供高质量回复（例如 GPT-4）；以及（2）*弱模型（weak models）*，以较低成本提供质量相对较低的回复（例如 Mixtral-8x7B）。其目标是通过将较简单的查询智能地路由给弱模型、将更复杂的查询保留给强模型，在达成特定性能目标（例如达到强模型 90% 的性能）的同时最小化成本。我们利用该框架训练了多个路由器模型，并在 MMLU（Hendrycks et al., 2020）和 MT Bench（Zheng et al., 2023）等广受认可的基准上进行了评测。实验表明，我们的路由器模型能够在几乎不损及质量的前提下将成本降至原来的 1/2 以下。此外，它们在无需重新训练的情况下，在多组强/弱模型对上均展现出强劲的性能。
 
 综上所述，我们的主要贡献如下：
 
-- 我们提出了一种面向路由器的学习框架，利用人类偏好数据和数据增强技术，在主流基准上实现了超过 2 倍的成本节省，同时对回复质量的影响微乎其微。
+- 我们提出了一种面向路由器的学习框架，利用人类偏好数据和数据增强技术，在主流基准上将成本降至原来的 1/2 以下，同时对回复质量的影响微乎其微。
 - 我们证明该方法能够使路由器泛化到未见数据，并在多个 LLM 之间保持强劲性能，从而让单个训练好的路由器能够有效服务于广泛的应用场景。
 - 我们开源了用于训练、部署和评测 LLM 路由器的框架，使用户能够轻松训练自己的路由器并在各类基准上比较路由器性能。
 
@@ -90,10 +90,10 @@ Hybrid-LLM（Ding et al., 2024）与我们的框架有一定相似之处，但�
 
 假设我们可以获取*偏好数据（preference data）*：$\mathcal{D}_{\text{pref}}=\{(q,l_{s,w})\mid q\in\mathcal{Q},l_{s,w}\in L\}$，其中 $l_{s,w}$ 表示对于给定查询 $q$，比较强模型 $M_{s}\in\mathcal{M}_{\text{strong}}$ 与弱模型 $M_{w}\in\mathcal{M}_{\text{weak}}$ 回复所得到的结果，其取值来自集合 $L=\{\text{win}_{s},\text{tie},\text{win}_{w}\}$。我们提出了一个原则性框架，用于从偏好数据中学习二元路由函数 $R^{\alpha}:\mathcal{Q}\rightarrow\{\mathcal{M}_{\text{weak}},\mathcal{M}_{\text{strong}}\}$。我们的方法通过以下两个核心组件来定义 $R^{\alpha}$：
 
-1）**胜率预测模型（Win Prediction Model）**：该模型估计对于给定查询 $q$，$\mathcal{M}_{\text{strong}}$ 中的强模型优于 $\mathcal{M}_{\text{weak}}$ 中弱模型的概率。该概率记为 $P_{\bm{\theta}}(\text{win}_{s}|q)$，其中 $\bm{\theta}$ 表示模型参数。这些参数通过最大化所观测偏好数据的似然来进行学习：
+1）**胜率预测模型（Win Prediction Model）**：该模型估计对于给定查询 $q$，$\mathcal{M}_{\text{strong}}$ 中的强模型优于 $\mathcal{M}_{\text{weak}}$ 中弱模型的概率。该概率记为 $P_{\boldsymbol{\theta}}(\text{win}_{s}|q)$，其中 $\boldsymbol{\theta}$ 表示模型参数。这些参数通过最大化所观测偏好数据的似然来进行学习：
 
 $$
-\displaystyle\max_{\bm{\theta}}\sum_{(q,l_{s,w})\in\mathcal{D}_{\text{pref}}}\log P_{\bm{\theta}}(l_{s,w}\mid q).
+\displaystyle\max_{\boldsymbol{\theta}}\sum_{(q,l_{s,w})\in\mathcal{D}_{\text{pref}}}\log P_{\boldsymbol{\theta}}(l_{s,w}\mid q). \tag{1}
 $$
 
 通过优化这一似然目标，模型能够捕捉两类模型在不同查询类型上的相对优势与劣势。在第 4.2 节中，我们将讨论参数化该胜率预测模型的多种方法。
@@ -101,15 +101,15 @@ $$
 2）**成本阈值（Cost Threshold）** $\alpha\in[0,1]$：该阈值将预测的胜率转化为在 $\mathcal{M}_{\text{weak}}$ 与 $\mathcal{M}_{\text{strong}}$ 之间的路由决策。给定查询 $q$，路由决策定义为：
 
 $$
-\displaystyle R^{\alpha}(q)=\begin{cases}\mathcal{M}_{\text{weak}}&\text{if }P(\text{win}_{s}\mid q)<\alpha,\\ \mathcal{M}_{\text{strong}}&\text{if }P(\text{win}_{s}\mid q)\geq\alpha.\end{cases}
+\displaystyle R^{\alpha}(q)=\begin{cases}\mathcal{M}_{\text{weak}}&\text{if }P(\text{win}_{s}\mid q)<\alpha,\\ \mathcal{M}_{\text{strong}}&\text{if }P(\text{win}_{s}\mid q)\geq\alpha.\end{cases} \tag{2}
 $$
 
 阈值 $\alpha$ 控制质量与成本之间的权衡：较大的 $\alpha$ 会更频繁地倾向于选择弱模型，从而施加更严格的成本约束；而较小的 $\alpha$ 则更偏向于选择质量更高（但也更昂贵）的强模型。
 
-最后，结合路由函数 $R^{\alpha}$ 以及两个模型 $M_{s}\in\mathcal{M}_{\text{strong}}$ 和 $M_{w}\in\mathcal{M}_{\text{weak}}$，我们定义一个*路由器模型（router model）* $M_{R^{\alpha}}:\mathcal{Q}\times\mathcal{M}_{\text{strong}}\times\mathcal{M}_{\text{weak}}\rightarrow\mathcal{A}$，其对查询 $q$ 的响应方式如下：（脚注：^2 为简洁起见，下文将其简记为 $M_{R^{\alpha}}(q)$。）
+最后，结合路由函数 $R^{\alpha}$ 以及两个模型 $M_{s}\in\mathcal{M}_{\text{strong}}$ 和 $M_{w}\in\mathcal{M}_{\text{weak}}$，我们定义一个*路由器模型（router model）* $M_{R^{\alpha}}:\mathcal{Q}\times\mathcal{M}_{\text{strong}}\times\mathcal{M}_{\text{weak}}\rightarrow\mathcal{A}$，其对查询 $q$ 的响应方式如下：[^2]
 
 $$
-\displaystyle M_{R^{\alpha}}(q,M_{s},M_{w})=\begin{cases}M_{s}(q)&\text{if }R^{\alpha}(q)=\mathcal{M}_{\text{strong}},\\ M_{w}(q)&\text{if }R^{\alpha}(q)=\mathcal{M}_{\text{weak}}.\end{cases}
+\displaystyle M_{R^{\alpha}}(q,M_{s},M_{w})=\begin{cases}M_{s}(q)&\text{if }R^{\alpha}(q)=\mathcal{M}_{\text{strong}},\\ M_{w}(q)&\text{if }R^{\alpha}(q)=\mathcal{M}_{\text{weak}}.\end{cases} \tag{3}
 $$
 
 #### 3.2 评测指标
@@ -120,7 +120,7 @@ $$
 
 $$
 \displaystyle c(M_{R^{\alpha}})
-\displaystyle=\frac{1}{|\mathcal{Q}|}\sum_{q\in\mathcal{Q}}\mathbb{I}\{R^{\alpha}(q)=\mathcal{M}_{\text{strong}}\},
+\displaystyle=\frac{1}{|\mathcal{Q}|}\sum_{q\in\mathcal{Q}}\mathbb{I}\{R^{\alpha}(q)=\mathcal{M}_{\text{strong}}\}, \tag{4}
 $$
 
 因为 $\mathcal{M}_{\text{strong}}$ 模型的调用成本显著高于 $\mathcal{M}_{\text{weak}}$ 模型。
@@ -129,15 +129,15 @@ $$
 
 $$
 \displaystyle r(M_{R^{\alpha}})
-\displaystyle=\frac{1}{|\mathcal{Q}|}\sum_{q\in\mathcal{Q}}s(M_{R^{\alpha}}(q)),
+\displaystyle=\frac{1}{|\mathcal{Q}|}\sum_{q\in\mathcal{Q}}s(M_{R^{\alpha}}(q)), \tag{5}
 $$
 
-其中 $s(M_{R^{\alpha}}(q))$ 表示单条回复的质量评分，例如在带标准答案的数据集（如 MMLU）上的正确率，或数值评分（如 1–5 分或 1–10 分），数值越高表示质量越好。类似地，可以分别定义强模型和弱模型的平均回复质量 $r(M_{s})$ 与 $r(M_{w})$。
+其中 $s(M_{R^{\alpha}}(q))$ 表示单条回复的质量评分，例如在带标准答案的数据集（如 MMLU）上单题答对与否，或数值评分（如 1–5 分或 1–10 分），数值越高表示质量越好。类似地，可以分别定义强模型和弱模型的平均回复质量 $r(M_{s})$ 与 $r(M_{w})$。
 
 由于路由器模型的性能介于弱模型与强模型之间，我们相对于两者之间的性能差距来量化路由器的表现。我们使用*恢复性能差距（performance gap recovered, PGR）*来定义路由器的整体性能提升：
 
 $$
-PGR(M_{R^{\alpha}})=\frac{r(M_{R^{\alpha}})-r(M_{w})}{r(M_{s})-r(M_{w})}.
+PGR(M_{R^{\alpha}})=\frac{r(M_{R^{\alpha}})-r(M_{w})}{r(M_{s})-r(M_{w})}. \tag{6}
 $$
 
 该指标衡量路由器模型恢复了强弱模型之间多大比例的性能差距。
@@ -145,13 +145,13 @@ $$
 上述任一指标单独使用都不足以刻画路由中的质量-成本权衡。例如，一个始终将所有查询发送给强模型的平凡路由器能够实现完美的 $PGR=1$，但却没有任何成本节省。为此，我们通过变化阈值 $\alpha$ 来绘制路由器 $M_{R^{\alpha}}$ 的*调用-性能曲线（call-performance graph）*。随后，我们将**平均恢复性能差距（average performance gap recovered, APGR）**定义为衡量路由器在不同成本约束下恢复性能差距能力的综合指标：
 
 $$
-APGR(M_{R^{\alpha}})=\int_{0}^{1}PGR(M_{R^{\alpha}})\;d\left(c(M_{R^{\alpha}})\right).
+APGR(M_{R^{\alpha}})=\int_{0}^{1}PGR(M_{R^{\alpha}})\;d\left(c(M_{R^{\alpha}})\right). \tag{7}
 $$
 
 在图 1-（右）中，APGR 对应于路由器性能曲线与弱模型性能曲线之间的面积。在实验中，我们将调用比例区间 $[0\%,100\%]$ 离散化为 $\{c_{i}\}_{i\in[10]}$。对于每个 $c_{i}$，我们确定满足该成本约束的阈值 $\alpha_{i}$，并将 $APGR$ 近似计算为：
 
 $$
-APGR(M_{R^{\alpha}})\approx\frac{1}{10}\sum_{i=1}^{10}PGR(M_{R^{\alpha_{i}}})
+APGR(M_{R^{\alpha}})\approx\frac{1}{10}\sum_{i=1}^{10}PGR(M_{R^{\alpha_{i}}}) \tag{8}
 $$
 
 在许多实际应用中，量化达到某一特定性能水平所需的成本至关重要。为此，我们引入第二项指标，称为**调用-性能阈值（call-performance threshold, CPT）**。给定目标路由器性能（即实现 $x\%$ 的 PGR），CPT($x\%$) 表示达到该目标 PGR 所需的*最低强模型调用比例*。在图 1-（右）中，绿色虚线展示了 CPT(50%)，表示实现 50% PGR 所需的 GPT-4 调用比例。在该图中，$CPT(50\%)\approx 37\%$。
@@ -162,7 +162,7 @@ $$
 
 我们偏好数据的主要来源是在线平台 Chatbot Arena（Chiang et al., 2024）中的 8 万次对战记录。在该平台上，用户提交提示词并获得两个匿名模型的回复；审阅回复后，用户投票选出胜者或判定平局。由此产生的数据集记为 $\mathcal{D}_{\text{arena}}$，其中包含用户查询、模型回复以及基于人类判断的成对比较标签。
 
-原始 Chatbot Arena 数据面临的一个关键挑战是标签稀疏性：平均而言，任意两个模型之间的比较标签占比不足 0.1%。为解决这一问题，我们依据各模型在 Chatbot Arena 排行榜（脚注：^3 [https://leaderboard.lmsys.org](https://leaderboard.lmsys.org)）上的得分，利用动态规划最小化层级内方差，将数据中的模型聚类为 10 个层级（tiers，详见附录 A）。我们选取前两个层级中的模型作为 $\mathcal{M}_{\text{strong}}$ 类，第三层级的模型作为 $\mathcal{M}_{\text{weak}}$ 类。关键在于，我们在训练中排除模型回复，仅保留胜者标识。由此得到的数据集定义为 $\mathcal{D}_{\text{arena}}=\{(q,l_{s,w})\mid q\in\mathcal{Q},l_{s,w}\in L\}$。
+原始 Chatbot Arena 数据面临的一个关键挑战是标签稀疏性：平均而言，任意两个模型之间的比较标签占比不足 0.1%。为解决这一问题，我们依据各模型在 Chatbot Arena 排行榜[^3]上的得分，利用动态规划最小化层级内方差，将数据中的模型聚类为 10 个层级（tiers，详见附录 A）。我们选取前两个层级中的模型作为 $\mathcal{M}_{\text{strong}}$ 类，第三层级的模型作为 $\mathcal{M}_{\text{weak}}$ 类。关键在于，我们在训练中排除模型回复，仅保留胜者标识。由此得到的数据集定义为 $\mathcal{D}_{\text{arena}}=\{(q,l_{s,w})\mid q\in\mathcal{Q},l_{s,w}\in L\}$。
 
 ##### 4.1.1 数据增强
 
@@ -170,40 +170,40 @@ $$
 
 **标准答案标注数据集（Golden-labeled datasets）**：我们使用形如 $\mathcal{D}_{\text{gold}}=\{(q,l_{g},l_{s,w})\mid q\in\mathcal{Q},l_{g}\in\mathbb{R},l_{s,w}\in L\}$ 的标注数据集来增强训练数据，其中标准答案标签 $l_{g}$ 是已知的正确答案（例如选择题中的正确选项）。具体而言，我们使用了 MMLU 多项选择基准（Hendrycks et al., 2020）的验证集（包含约 1,500 道题目），只需将 $M_{s}$ 和 $M_{w}$ 的回复与标准答案标签进行比对，即可导出比较标签 $l_{s,w}$。
 
-**LLM 裁判标注数据集（LLM-judge-labeled datasets）**：我们探索在开放式通用对话领域使用 LLM 裁判（LLM judge，Zheng et al., 2023）获取偏好标签，因为已有研究表明该方法与人类判断具有高度相关性（Dubois et al., 2024; Jiang et al., 2023）。给定一组用户查询，我们首先分别由强模型 $M_{s}\in\mathcal{M}_{\text{strong}}$ 和弱模型 $M_{w}\in\mathcal{M}_{\text{weak}}$ 生成回复，然后使用 GPT-4 作为裁判生成成对比较标签。该方法的主要挑战在于大规模收集 GPT-4 回复和成对比较的高昂成本。幸运的是，Nectar 数据集（Zhu et al., 2023）提供了丰富多样的查询及其对应的模型回复。我们通过筛选已包含 GPT-4 回复（作为 $M_{s}$）的查询，并在其上生成 Mixtral-8x7B 回复（作为 $M_{w}$），大幅降低了成本。最后，我们使用 GPT-4 裁判获取成对比较标签（脚注：^4 我们采用了（Zheng et al., 2023）中推荐的最佳实践，以消除 GPT-4 评判中的偏差）。总体而言，我们收集了一个包含约 12 万条样本的偏好数据集 $\mathcal{D}_{\text{judge}}$，总成本约为 700 美元。
+**LLM 裁判标注数据集（LLM-judge-labeled datasets）**：我们探索在开放式通用对话领域使用 LLM 裁判（LLM judge，Zheng et al., 2023）获取偏好标签，因为已有研究表明该方法与人类判断具有高度相关性（Dubois et al., 2024; Jiang et al., 2023）。给定一组用户查询，我们首先分别由强模型 $M_{s}\in\mathcal{M}_{\text{strong}}$ 和弱模型 $M_{w}\in\mathcal{M}_{\text{weak}}$ 生成回复，然后使用 GPT-4 作为裁判生成成对比较标签。该方法的主要挑战在于大规模收集 GPT-4 回复和成对比较的高昂成本。幸运的是，Nectar 数据集（Zhu et al., 2023）提供了丰富多样的查询及其对应的模型回复。我们通过筛选已包含 GPT-4 回复（作为 $M_{s}$）的查询，并在其上生成 Mixtral-8x7B 回复（作为 $M_{w}$），大幅降低了成本。最后，我们使用 GPT-4 裁判获取成对比较标签[^4]。总体而言，我们收集了一个包含约 12 万条样本的偏好数据集 $\mathcal{D}_{\text{judge}}$，总成本约为 700 美元。
 
 #### 4.2 路由方法
 
-下面我们讨论几种定义公式 1 中引入的胜率预测模型 $P_{\bm{\theta}}(\text{win}_{s}|q)$ 的方法。
+下面我们讨论几种定义公式 1 中引入的胜率预测模型 $P_{\boldsymbol{\theta}}(\text{win}_{s}|q)$ 的方法。
 
 ###### 相似度加权（SW）排序
 
 我们采用与 Chiang et al. (2024) 类似的 Bradley-Terry（BT）模型（Bradley & Terry, 1952）。给定用户查询 $q$，我们计算其与训练集中每条查询 $q^{\prime}$ 的余弦相似度，并按 $q^{\prime}$ 在数据集中的最大余弦相似度进行缩放：
 
 $$
-\mathcal{S}(q,q^{\prime})=\frac{\epsilon\cdot\epsilon^{\prime}}{\lVert\epsilon\rVert\lVert\epsilon^{\prime}\rVert\cdot\max_{1\leq s\leq\mid\mathcal{D}_{\text{pref}}\mid}\frac{\epsilon^{\prime}\cdot\epsilon_{s}}{\lVert\epsilon^{\prime}\rVert\lVert\epsilon_{s}\rVert}},
+\mathcal{S}(q,q^{\prime})=\frac{\epsilon\cdot\epsilon^{\prime}}{\lVert\epsilon\rVert\lVert\epsilon^{\prime}\rVert\cdot\max_{1\leq s\leq\mid\mathcal{D}_{\text{pref}}\mid}\frac{\epsilon^{\prime}\cdot\epsilon_{s}}{\lVert\epsilon^{\prime}\rVert\lVert\epsilon_{s}\rVert}}, \tag{9}
 $$
 
-其中 $\epsilon$ 和 $\epsilon^{\prime}$ 分别表示 $q$ 和 $q^{\prime}$ 的文本嵌入向量。该相似度分数用于为每条训练查询计算权重标量 $\omega^{\prime}=\gamma^{1+S(q,q^{\prime})}$（脚注：^5 我们在实践中发现指数尺度效果最佳，并选取 $\gamma=10$）。我们通过求解如下优化问题来学习强模型与弱模型的 BT 系数 $\xi_{s}$、$\xi_{w}$：
+其中 $\epsilon$ 和 $\epsilon^{\prime}$ 分别表示 $q$ 和 $q^{\prime}$ 的文本嵌入向量。该相似度分数用于为每条训练查询计算权重标量 $\omega^{\prime}=\gamma^{1+S(q,q^{\prime})}$[^5]。我们通过求解如下优化问题来学习强模型与弱模型的 BT 系数 $\xi_{s}$、$\xi_{w}$：
 
 $$
-\mathop{\mathrm{argmin}}_{\xi_{s},\xi_{w}}\sum_{(q,l_{s,w})\in\mathcal{D}_{\text{pref}}}\left[\omega^{\prime}\cdot\ell\left(l_{s,w},\frac{1}{1+e^{\xi_{s}-\xi_{w}}}\right)\right],
+\mathop{\mathrm{argmin}}_{\xi_{s},\xi_{w}}\sum_{(q,l_{s,w})\in\mathcal{D}_{\text{pref}}}\left[\omega^{\prime}\cdot\ell\left(l_{s,w},\frac{1}{1+e^{\xi_{s}-\xi_{w}}}\right)\right], \tag{10}
 $$
 
-其中 $\ell$ 为二元交叉熵损失（binary cross-entropy loss）。利用这些系数，我们可以将胜率估计为：$P_{\bm{\theta}}(\text{win}_{s}|q)=\frac{1}{1+e^{\xi_{s}-\xi_{w}}}$。该方法无需离线训练——求解过程在推理时完成。
+其中 $\ell$ 为二元交叉熵损失（binary cross-entropy loss）。利用这些系数，我们可以将胜率估计为：$P_{\boldsymbol{\theta}}(\text{win}_{s}|q)=\frac{1}{1+e^{\xi_{s}-\xi_{w}}}$。该方法无需离线训练——求解过程在推理时完成。
 
 ###### 矩阵分解（Matrix factorization）
 
 受推荐系统中用于捕捉用户-物品交互低秩结构的矩阵分解模型启发（Koren et al., 2009; Töscher et al., 2009），我们将该方法应用于偏好数据学习。其目标是发掘一个隐藏的评分函数 $\delta:\mathcal{M}\times\mathcal{Q}\rightarrow\mathbb{R}$，其中 $\delta(M,q)$ 表示模型 $M$ 对查询 $q$ 的回复质量。如果在查询 $q$ 上模型 $M$ 优于 $M^{\prime}$，则有 $\delta(M,q)>\delta(M^{\prime},q)$。我们通过 sigmoid 函数 $\sigma$ 对胜率建模以施加这一约束：
 
 $$
-P_{\bm{\theta}}(\text{win}_{s}|q)=\sigma\left(\delta(M,q)-\delta(M^{\prime},q)\right),
+P_{\boldsymbol{\theta}}(\text{win}_{s}|q)=\sigma\left(\delta(M,q)-\delta(M^{\prime},q)\right), \tag{11}
 $$
 
 并在偏好数据上对其进行优化。评分函数 $\delta$ 被建模为模型嵌入与查询嵌入的双线性函数。我们将模型 $M$ 嵌入为 $d_{m}$ 维向量 ${v}_{m}$，将查询 $q$ 嵌入为 $d_{q}$ 维向量 ${v}_{q}$：
 
 $$
-\delta({M},q)=w_{2}^{T}(v_{m}\odot(W_{1}^{T}v_{q}+b)),
+\delta({M},q)=w_{2}^{T}(v_{m}\odot(W_{1}^{T}v_{q}+b)), \tag{12}
 $$
 
 其中 $\odot$ 表示 Hadamard 积；$W_{1}\in\mathbb{R}^{d_{q}\times d_{m}}$ 和 $b\in\mathbb{R}^{d_{m}}$ 是用于将 $v_{q}$ 维度与 $v_{m}$ 对齐的投影层参数；$w_{2}\in\mathbb{R}^{d_{m}}$ 是用于输出最终标量的线性回归层。该方法本质上是在集合 $\mathcal{Q}\times\mathcal{M}$ 上学习评分矩阵的矩阵分解。我们在单张 8GB GPU 上训练该模型约 10 个 epoch，批大小为 64，使用 Adam 优化器（Kingma & Ba, 2017），学习率为 $3\times 10^{-4}$，权重衰减为 $1\times 10^{-5}$。
@@ -213,7 +213,7 @@ $$
 我们探索了相较于前述方法参数量更大的标准文本分类方法。我们使用 $\text{BERT}_{\text{BASE}}$ 架构（Devlin et al., 2018）获取用户查询的上下文嵌入，并将胜率定义为：
 
 $$
-\displaystyle P_{\bm{\theta}}(\text{win}_{s}|q)=\sigma(Wh_{\text{CLS}}+b),
+\displaystyle P_{\boldsymbol{\theta}}(\text{win}_{s}|q)=\sigma(Wh_{\text{CLS}}+b), \tag{13}
 $$
 
 其中 ${h}_{\text{CLS}}$ 是对应于汇总输入查询 $q$ 的特殊分类标记（CLS）的嵌入向量，$W$ 和 $b$ 为逻辑回归分类头的参数，$\sigma$ 为 sigmoid 函数。我们在 $\mathcal{D}_{\text{pref}}$ 上进行全参数微调。我们在 2 张 L4 24GB GPU 上训练约 2000 步，批大小为 16，最大序列长度为 512，学习率为 $1\times 10^{-5}$，权重衰减为 0.01。
@@ -282,29 +282,32 @@ $$
 
 *表 3：8-shot GSM8K 评测结果。注意，CPT(50%) 对应的 GSM8K 得分为 75，达到了 GPT-4 得分（86）的 87%。同样由于问题属于域外分布，仅在 $\mathcal{D}_{\text{arena}}$ 上训练的路由器表现不佳，但使用 $\mathcal{D}_{\text{judge}}$ 增强后显著提升了路由器性能。*
 
-最后，在 GSM8K（表 3）上，我们观察到与 MMLU 类似的现象：仅在 Arena 数据集上训练的所有路由器表现都接近随机水平。然而，在结合 LLM 裁判合成数据增强后的数据集上训练路由器，能够大幅提升性能，所有路由器的 APGR 均从低于随机基线跃升至高于随机基线。在该增强数据集上训练时，因果 LLM 分类器在所有路由器中表现最佳，在达到 CPT(50%) 和 CPT(80%) 时所需的 GPT-4 调用次数均比随机基线减少 17%。
+最后，在 GSM8K（表 3）上，我们观察到与 MMLU 类似的现象：仅在 Arena 数据集上训练的所有路由器表现都接近随机水平。然而，在结合 LLM 裁判合成数据增强后的数据集上训练路由器，能够大幅提升性能，所有路由器的 APGR 均从低于随机基线跃升至高于随机基线。在该增强数据集上训练时，因果 LLM 分类器在所有路由器中表现最佳，在达到 CPT(50%) 和 CPT(80%) 时所需的 GPT-4 调用次数均比随机基线减少 17%（原文表述）。
+
+> 译者注：按表 3，两个目标下的调用比例分别从 50.00% 降至 33.64%、从 80.08% 降至 63.26%，相差 16.36 和 16.82 个百分点。若相对于各自的随机基线计算，降幅分别约为 32.7% 和 21.0%。
 
 #### 5.2 跨模型适应性
 
 在上述实验中，我们分别选取了 `gpt-4-1106-preview` 和 Mixtral 8x7B 作为 $M_{s}$ 和 $M_{w}$。然而，为了验证我们的路由器对新 LLM 的适应能力，我们在表 4 中报告了当路由器用于在两组全新模型对之间进行路由时在 MT Bench 上的表现：（1）$M_{s}=$ Claude 3 Opus，$M_{w}=$ Claude 3 Sonnet（Anthropic, 2024）；以及（2）$M_{s}=$ Llama 3.1 70B，$M_{w}=$ Llama 3.1 8B（AI@Meta, 2024a）。需要强调的是，我们直接沿用之前训练好的同一批路由器，*未进行任何重新训练*，仅替换了路由目标中的强模型与弱模型。而且，这些 LLM 也并未出现在训练数据中。
 
-| 模型对 | 方法 | $CPT(50\%)$ | $CPT(80\%)$ | $APGR$ | 提升幅度 |
+| 模型对（强模型 / 弱模型） | 方法 | $CPT(50\%)$ | $CPT(80\%)$ | $APGR$ | 提升幅度 |
 | --- | --- | --- | --- | --- | --- |
-| ($M_{s}$ / $M_{w}$) |  |  |  |  |  |
-| Claude 3 Opus / | Random (95% CI) | 49.89 ($\pm$3)% | 72.27 ($\pm$4)% | 0.493 ($\pm$0.033) | (+0%) |
-| Claude 3 Sonnet | BERT | 34.85% | 39.04% | 0.682 | (+38.3%) |
-|  | Causal LLM | 28.12% | 50.00% | 0.656 | (+33.1%) |
-|  | Matrix Factorization | 31.86% | **36.43%** | 0.762 | (+54.6%) |
-|  | SW Ranking | **23.27%** | 51.85% | **0.772** | (+56.6%) |
-| Llama 3.1 70B / | Random (95% CI) | 47.52($\pm$3)% | 76.26($\pm$2)% | 0.512 ($\pm$0.017) | (+0%) |
-| Llama 3.1 8B | BERT | 30.15% | 38.91% | 0.673 | (+31.4%) |
-|  | Causal LLM | 34.05% | 45.96% | 0.689 | (+34.6%) |
-|  | Matrix Factorization | 25.83% | 37.30% | 0.738 | (+44.1%) |
-|  | SW Ranking | **21.18%** | **29.39%** | **0.767** | (+49.8%) |
+| Claude 3 Opus / Claude 3 Sonnet | Random (95% CI) | 49.89 ($\pm$3)% | 72.27 ($\pm$4)% | 0.493 ($\pm$0.033) | (+0%) |
+| Claude 3 Opus / Claude 3 Sonnet | BERT | 34.85% | 39.04% | 0.682 | (+38.3%) |
+| Claude 3 Opus / Claude 3 Sonnet | Causal LLM | 28.12% | 50.00% | 0.656 | (+33.1%) |
+| Claude 3 Opus / Claude 3 Sonnet | Matrix Factorization | 31.86% | **36.43%** | 0.762 | (+54.6%) |
+| Claude 3 Opus / Claude 3 Sonnet | SW Ranking | **23.27%** | 51.85% | **0.772** | (+56.6%) |
+| Llama 3.1 70B / Llama 3.1 8B | Random (95% CI) | 47.52($\pm$3)% | 76.26($\pm$2)% | 0.512 ($\pm$0.017) | (+0%) |
+| Llama 3.1 70B / Llama 3.1 8B | BERT | 30.15% | 38.91% | 0.673 | (+31.4%) |
+| Llama 3.1 70B / Llama 3.1 8B | Causal LLM | 34.05% | 45.96% | 0.689 | (+34.6%) |
+| Llama 3.1 70B / Llama 3.1 8B | Matrix Factorization | 25.83% | 37.30% | 0.738 | (+44.1%) |
+| Llama 3.1 70B / Llama 3.1 8B | SW Ranking | **21.18%** | **29.39%** | **0.767** | (+49.8%) |
 
 *表 4：我们的路由器在不同模型对之间路由时的 MT Bench 评测结果。我们使用与此前完全相同的、在 $\mathcal{D}_{\text{arena}}+\mathcal{D}_{\text{judge}}$ 上训练得到的路由器。我们的路由器无需任何重新训练即可在不同模型对之间实现极佳的泛化。*
 
 我们观察到，即使替换了模型对，所有现有路由器在 MT Bench 上依然取得了强劲的结果，其性能与原始模型对上的表现相当。结果继续显著优于随机基线：在 Claude 3 和 Llama 3.1 两个模型家族内部进行路由时，我们表现最佳的路由器达到 CPT(80%) 所需的强模型调用次数均约为随机路由器的一半。这些结果表明，我们的路由器学习到了查询的共性特征，使其能够区分适合强模型与弱模型的查询，从而在推理阶段无需额外训练即可泛化至新模型。
+
+> 译者注：第 5.2 节原文仍写 GPT-4 calls。表 4 中的强模型实际分别为 Claude 3 Opus 和 Llama 3.1 70B，故上文按实验设置译为“强模型调用次数”。
 
 #### 5.3 量化数据集与基准的相似度
 
@@ -330,7 +333,9 @@ $$
 
 *表 6：我们表现最佳的路由器相对于 GPT-4 的成本节省倍数。我们的路由器能够在保持质量的同时实现显著的成本节省。*
 
-我们估算使用 GPT-4 和 Mixtral 8x7B 的平均成本分别为每百万 token \$24.7 和 \$0.24（细节见附录 D）。基于此，我们在表 6 中量化了我们的方法所实现的成本节省。由于 GPT-4 的成本是分析中的主导因素，我们通过计算表现最佳路由器相对于随机基线的 GPT-4 调用次数比例的倒数来衡量成本节省。结果显示，我们的路由器实现了高达 3.66 倍的成本节省，证明了路由能够在维持回复质量的同时显著降低成本。
+我们估算使用 GPT-4 和 Mixtral 8x7B 的平均成本分别为每百万 token \$24.7 和 \$0.24（细节见附录 D）。基于此，我们在表 6 中量化了我们的方法所实现的成本节省。由于 GPT-4 的成本是分析中的主导因素，我们通过计算表现最佳路由器相对于随机基线的 GPT-4 调用次数比例的倒数来衡量成本节省。在表 6 的 MT Bench 实验中，达到 GPT-4 质量的 95% 时，随机基线调用 GPT-4 的次数约为路由器的 3.66 倍。按这一估算方法，路由能在维持回复质量的同时显著降低成本。
+
+> 译者注：表 6 的表题写的是相对于 GPT-4。按第 5.4 节的算法，分子是同一目标下随机路由器的 GPT-4 调用量。例如表 1 中 49.03% ÷ 13.40% ≈ 3.66。这个比值未计入弱模型和路由器自身的成本。
 
 #### 5.5 路由开销
 
@@ -358,3 +363,13 @@ LLM 路由面临的一个顾虑是相较于直接使用单一模型所带来的�
 ### 致谢与资助声明
 
 我们感谢 Kourosh Hakhamaneshi、Goku Mohandas、Arman Zharmagambetov 和 Anastasiia Razdaibiedina 在本研究过程中提供的宝贵讨论与反馈。本工作部分得到了来自 Accenture、AMD、Anyscale、Google、IBM、Intel、Microsoft、Mohamed Bin Zayed University of Artificial Intelligence、Samsung SDS、SAP、Uber 和 VMware 的捐赠支持。
+
+---
+
+### 原文脚注
+
+[^1]: 每百万输出 token：Haiku（\$1.25）对比 Opus（\$75）
+[^2]: 为简洁起见，下文将其简记为 $M_{R^{\alpha}}(q)$。
+[^3]: [https://leaderboard.lmsys.org](https://leaderboard.lmsys.org)
+[^4]: 我们采用了（Zheng et al., 2023）中推荐的最佳实践，以减轻 GPT-4 评判中的偏差。
+[^5]: 我们在实践中发现指数尺度效果最佳，并选取 $\gamma=10$

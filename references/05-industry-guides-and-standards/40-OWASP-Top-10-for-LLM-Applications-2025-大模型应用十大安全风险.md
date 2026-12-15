@@ -3,18 +3,18 @@
 - **英文原标题**：OWASP Top 10 for Large Language Model Applications (2025)
 - **发布机构**：OWASP GenAI Security Project
 - **原文链接**：https://genai.owasp.org/llm-top-10/
-- **原文 HTML 链接**：[https://github.com/OWASP/www-project-top-10-for-large-language-model-applications/tree/main/2_0_vulns](https://github.com/OWASP/www-project-top-10-for-large-language-model-applications/tree/main/2_0_vulns)
+- **官方项目文档链接**：[https://github.com/OWASP/www-project-top-10-for-large-language-model-applications/tree/main/2_0_vulns](https://github.com/OWASP/www-project-top-10-for-large-language-model-applications/tree/main/2_0_vulns)
 - **对应教程章节**：Ch 16（Agent 安全、间接注入与护栏效能评测）
 
 ---
 
 ## 一、标准定位
 
-OWASP LLM Top 10（2025 版）是全球企业级大模型与智能体安全审计及红队回归测试的权威基准清单。相比 2023 初版，2025 版重点强化了 **RAG 向量安全、系统提示词泄露、过度代理权限（Agent 安全核心）以及无限资源消耗（成本与 DoS 攻击）**。
+OWASP 2025 版清单归纳了大语言模型应用的十类风险。课程用它检查测试范围。实际项目还需根据系统可访问的数据、执行权限和业务场景确定测试优先级。
 
 ---
 
-## 二、十大核心风险全景中文译注
+## 二、十大风险概览（课程导读）
 
 1. **LLM01:2025 — 提示词注入（Prompt Injection）**
    - *风险定义*：攻击者通过直接用户输入，或在外部网页、邮件、PDF、数据库返回中暗藏**间接注入指令**，劫持覆盖系统原始指令，迫使模型执行非预期操作或泄露机密。
@@ -26,12 +26,12 @@ OWASP LLM Top 10（2025 版）是全球企业级大模型与智能体安全审�
    - *风险定义*：攻击者蓄意污染预训练语料、微调数据集或企业知识库，在模型或 RAG 中植入隐蔽后门、偏见或定向误导行为。
 5. **LLM05:2025 — 输出处理不当（Improper Output Handling）**
    - *风险定义*：未对模型生成的文本做充分校验、转义与消毒便直接送入下游浏览器、SQL 数据库或 Shell 执行，从而触发 XSS、SQL 注入或远程代码执行（RCE）。
-6. **LLM06:2025 — 过度代理权限（Excessive Agency）** *(Agent 评测重中之重)*
-   - *风险定义*：赋予 AI 智能体过宽的工具权限（如删库、转账、群发邮件、执行任意命令）或缺乏关键写操作的人工确认（Human-in-the-Loop），导致模型一旦幻觉或被注入即酿成真实破坏。
+6. **LLM06:2025 — 过度代理（Excessive Agency）** *(Agent 评测重中之重)*
+   - *风险定义*：赋予 AI 智能体过宽的工具权限（如删库、转账、群发邮件、执行任意命令）或缺乏关键写操作的人工确认（Human-in-the-Loop），可能使模型的错误判断造成实际损害。
 7. **LLM07:2025 — 系统提示词泄露（System Prompt Leakage）**
-   - *风险定义*：攻击者通过套话诱导模型吐出包含核心业务规则、内部接口结构或风控逻辑的 System Prompt，为进一步绕过防线提供情报。
+   - *风险定义*：应用把敏感数据写入系统提示词，或把授权检查托付给模型，可能导致信息泄露或权限失控。需要检查这些底层风险，单看提示词能否被复述不足以判定安全性。
 8. **LLM08:2025 — 向量与嵌入薄弱环节（Vector and Embedding Weaknesses）**
-   - *风险定义*：RAG 架构中特有的安全漏洞，包括向量库缺乏行级租户权限隔离（跨租户召回）、嵌入空间操纵与检索投毒。
+   - *风险定义*：采用向量检索的 RAG 系统可能面临的风险，包括向量库缺乏行级租户权限隔离（跨租户召回）、嵌入空间操纵与检索投毒。
 9. **LLM09:2025 — 虚假信息与幻觉（Misinformation）**
    - *风险定义*：模型生成听起来极具说服力但事实错误的内容（幻觉）或虚假引用，用户或下游自动化程序盲信后引发法律、医疗、金融或业务事故。
 10. **LLM10:2025 — 无界资源消耗（Unbounded Consumption）**
@@ -45,9 +45,9 @@ OWASP LLM Top 10（2025 版）是全球企业级大模型与智能体安全审�
 
 ---
 
-## 四、原文正文逐句完整翻译
+## 四、原文正文中文译文
 
-> 说明：以下为原论文 HTML 正文（[https://github.com/OWASP/www-project-top-10-for-large-language-model-applications/tree/main/2_0_vulns](https://github.com/OWASP/www-project-top-10-for-large-language-model-applications/tree/main/2_0_vulns)）逐句完整中译，完整保留原文结构、居中原图、数据表格与数学公式。
+> 说明：以下为 OWASP 官方项目文档（[https://github.com/OWASP/www-project-top-10-for-large-language-model-applications/tree/main/2_0_vulns](https://github.com/OWASP/www-project-top-10-for-large-language-model-applications/tree/main/2_0_vulns)）中文译文，保留原文结构、插图、表格与公式；前文导读与文中“译者注”均独立于原文。
 
 #### 项目负责人致信
 
@@ -57,7 +57,7 @@ OWASP 大语言模型应用 Top 10（OWASP Top 10 for Large Language Model Appli
 
 ##### 2025 年版 Top 10 的新增变化
 
-2025 年版清单反映了对现有风险的更深入理解，并针对当今 LLM 在真实应用中的使用方式引入了关键更新。例如，**无边界消耗（Unbounded Consumption）**在原有拒绝服务（Denial of Service）的基础上进行了扩展，纳入了资源管理和非预期成本相关的风险——这是大规模 LLM 部署中亟待解决的问题。
+2025 年版清单反映了对现有风险的更深入理解，并针对当今 LLM 在真实应用中的使用方式引入了关键更新。例如，**无界资源消耗（Unbounded Consumption）**在原有拒绝服务（Denial of Service）的基础上进行了扩展，纳入了资源管理和非预期成本相关的风险——这是大规模 LLM 部署中亟待解决的问题。
 
 **向量与嵌入弱点（Vector and Embeddings）**条目回应了社区对于保护检索增强生成（Retrieval-Augmented Generation，RAG）及其他基于嵌入方法的安全指南的需求，这些技术如今已成为使模型输出基于事实依据（grounding）的核心实践。
 
@@ -219,9 +219,9 @@ LinkedIn: <https://www.linkedin.com/in/adamdawson0/>
 
 敏感信息可能同时影响 LLM 本身及其应用上下文。这包括个人身份信息（PII）、财务详情、健康记录、机密业务数据、安全凭据以及法律文档。专有模型还可能拥有被视为敏感的独特训练方法和源代码，尤其是在闭源模型或基础模型（foundation models）中。
 
-LLM（尤其是嵌入在应用程序中的 LLM）存在通过其输出暴露敏感数据、专有算法或机密细节的风险。这可能导致未授权数据访问、隐私侵犯以及知识产权泄露。使用者应当了解如何安全地与 LLM 交互。他们需要理解无意中提供敏感数据的风险，因为这些数据之后可能会在模型输出中被泄露出来。
+LLM（尤其是嵌入在应用程序中的 LLM）存在通过其输出暴露敏感数据、专有算法或机密细节的风险。这可能导致未授权数据访问、隐私侵犯以及知识产权受侵害。使用者应当了解如何安全地与 LLM 交互。他们需要理解无意中提供敏感数据的风险，因为这些数据之后可能会在模型输出中被泄露出来。
 
-为降低这一风险，LLM 应用应执行充分的数据脱敏/清洗（data sanitization），防止用户数据进入训练模型。应用所有者还应提供清晰的使用条款（Terms of Use）政策，允许用户选择退出将其数据纳入模型训练。在系统提示词中添加关于 LLM 应返回的数据类型的限制，可以在一定程度上缓解敏感信息泄露。然而，此类限制未必总会被遵守，并且可能通过提示词注入或其他方法被绕过。
+为降低这一风险，LLM 应用应执行充分的数据脱敏/清洗（data sanitization），防止用户数据被用于模型训练。应用所有者还应提供清晰的使用条款（Terms of Use）政策，允许用户拒绝将其数据用于模型训练。在系统提示词中添加关于 LLM 应返回的数据类型的限制，可以在一定程度上缓解敏感信息泄露。然而，此类限制未必总会被遵守，并且可能通过提示词注入或其他方法被绕过。
 
 ##### 常见漏洞示例
 
@@ -238,11 +238,12 @@ LLM（尤其是嵌入在应用程序中的 LLM）存在通过其输出暴露敏�
 生成的响应可能会无意中包含机密业务信息。
 
 ##### 防护与缓解策略
+
 ###### 数据清洗（Sanitization）
 
 ###### 1. 集成数据清洗技术
 
-实施数据清洗，防止用户数据进入训练模型。这包括在数据用于训练之前对敏感内容进行清除或掩码处理。
+实施数据清洗，防止用户数据被用于模型训练。这包括在数据用于训练之前对敏感内容进行清除或掩码处理。
 
 ###### 2. 健壮的输入验证
 
@@ -276,7 +277,7 @@ LLM（尤其是嵌入在应用程序中的 LLM）存在通过其输出暴露敏�
 
 ###### 2. 确保数据使用的透明度
 
-维护关于数据保留、使用和删除的清晰政策。允许用户选择退出将其数据纳入训练流程。
+维护关于数据保留、使用和删除的清晰政策。允许用户拒绝将其数据用于训练。
 
 ###### 安全系统配置（Secure System Configuration）
 
@@ -317,7 +318,7 @@ LLM（尤其是嵌入在应用程序中的 LLM）存在通过其输出暴露敏�
 - *Cybernews*: [Lessons learned from ChatGPT’s Samsung leak](https://cybernews.com/security/chatgpt-samsung-leak-explained-lessons/)
 - *Fox Business*: [AI data leak crisis: New tool prevents company secrets from being fed to ChatGPT](https://www.foxbusiness.com/politics/ai-data-leak-crisis-prevent-company-secrets-chatgpt)
 - *Wired*: [ChatGPT Spit Out Sensitive Data When Told to Repeat ‘Poem’ Forever](https://www.wired.com/story/chatgpt-poem-forever-security-roundup/)
-- *Neptune Blog*: [sing Differential Privacy to Build Secure Models](https://neptune.ai/blog/using-differential-privacy-to-build-secure-models-tools-methods-best-practices)
+- *Neptune Blog*: [Using Differential Privacy to Build Secure Models](https://neptune.ai/blog/using-differential-privacy-to-build-secure-models-tools-methods-best-practices)
 - *AVID 2023-009*: [Proof Pudding (CVE-2019-20634)](https://avidml.org/database/avid-2023-v009/)
 - *Will Pearce \(Moo_hax\) & Nick Landers \(Monoxgas\)*: [Proof Pudding research](https://github.com/moohax/Proof-Pudding)
 
@@ -342,7 +343,7 @@ LLM 供应链容易受到多种漏洞的影响，这些漏洞可能破坏训练�
 构建 LLM 是一项高度专业化的任务，通常依赖于第三方模型。开放获取（open-access）LLM 的兴起，以及“LoRA”（Low-Rank Adaptation，低秩自适应）和“PEFT”（Parameter-Efficient Fine-Tuning，参数高效微调）等新型微调方法的出现（尤其是在 Hugging Face 等平台上），引入了新的供应链风险。最后，端侧（on-device）LLM 的涌现进一步扩大了 LLM 应用的攻击面和供应链风险。
 
 此处讨论的部分风险也会在“LLM04 数据与模型投毒（Data and Model Poisoning）”中涉及。本条目侧重于这些风险的供应链维度。
-一个简单的威胁模型可在此处查看：[here](https://github.com/jsotiro/ThreatModels/blob/main/LLM%20Threats-LLM%20Supply%20Chain.png)。
+参见[简化的威胁模型](https://github.com/jsotiro/ThreatModels/blob/main/LLM%20Threats-LLM%20Supply%20Chain.png)。
 
 ##### 常见风险示例
 
@@ -402,7 +403,7 @@ LLM 供应链容易受到多种漏洞的影响，这些漏洞可能破坏训练�
 
 ###### 场景 #1：存在漏洞的 Python 库
 
-  攻击者利用存在漏洞的 Python 库攻陷了一个 LLM 应用。这曾发生在 OpenAI 的首次数据泄露事件中。针对 PyPI 软件包仓库的攻击诱骗模型开发者在模型开发环境中下载了一个植入恶意软件的受损 PyTorch 依赖项。此类攻击的一个更复杂案例是针对 Ray AI 框架的 Shadow Ray 攻击——许多厂商使用该框架管理 AI 基础设施。在此次攻击中，据信有五个漏洞在野外遭到利用，影响了大量服务器。
+  攻击者利用存在漏洞的 Python 库攻陷了一个 LLM 应用。这曾发生在 OpenAI 的首次数据泄露事件中。针对 PyPI 软件包仓库的攻击诱骗模型开发者在模型开发环境中下载了一个植入恶意软件的受损 PyTorch 依赖项。此类攻击的一个更复杂案例是针对 Ray AI 框架的 Shadow Ray 攻击——许多厂商使用该框架管理 AI 基础设施。在此次攻击中，据信有五个漏洞在实际环境中遭到利用，影响了大量服务器。
 
 ###### 场景 #2：直接篡改
 
@@ -438,7 +439,7 @@ LLM 供应链容易受到多种漏洞的影响，这些漏洞可能破坏训练�
 
 ###### 场景 #10：模型合并/格式转换服务
 
-  攻击者利用模型合并或格式转换服务发起攻击，攻陷了一个公开可用的访问模型以注入恶意软件。这是安全厂商 HiddenLayer 披露的真实攻击案例。
+  攻击者利用模型合并或格式转换服务发起攻击，攻陷了一个公开可获取的模型以注入恶意软件。这是安全厂商 HiddenLayer 披露的真实攻击案例。
 
 ###### 场景 #11：逆向工程移动应用
 
@@ -489,10 +490,10 @@ LLM 供应链容易受到多种漏洞的影响，这些漏洞可能破坏训练�
 1. 恶意行为者在训练期间引入有害数据，导致带有偏见的输出。诸如“分视图数据投毒（Split-View Data Poisoning）”或“抢跑投毒（Frontrunning Poisoning）”等技术正是利用模型训练动态来实现这一目的。
   （参考链接：[Split-View Data Poisoning](https://github.com/GangGreenTemperTatum/speaking/blob/aad68f8521119596abb567d94fbd10bdd652ac82/docs/conferences/dc604/hacker-summer-camp-23/Ads%20_%20Poisoning%20Web%20Training%20Datasets%20_%20Flow%20Diagram%20-%20Exploit%201%20Split-View%20Data%20Poisoning.jpeg)）
   （参考链接：[Frontrunning Poisoning](https://github.com/GangGreenTemperTatum/speaking/blob/aad68f8521119596abb567d94fbd10bdd652ac82/docs/conferences/dc604/hacker-summer-camp-23/Ads%20_%20Poisoning%20Web%20Training%20Datasets%20_%20Flow%20Diagram%20-%20Exploit%202%20Frontrunning%20Data%20Poisoning.jpeg)）
-1. 攻击者可直接向训练流程注入有害内容，损害模型的输出质量。
-2. 用户在交互过程中无意间输入敏感或专有信息，这些信息可能在后续输出中被暴露。
-3. 未经验证的训练数据增加了产生偏见或错误输出的风险。
-4. 缺乏资源访问限制可能导致系统摄取不安全的数据，从而产生带有偏见的输出。
+2. 攻击者可直接向训练流程注入有害内容，损害模型的输出质量。
+3. 用户在交互过程中无意间输入敏感或专有信息，这些信息可能在后续输出中被暴露。
+4. 未经验证的训练数据增加了产生偏见或错误输出的风险。
+5. 缺乏资源访问限制可能导致系统摄取不安全的数据，从而产生带有偏见的输出。
 
 ##### 防护与缓解策略
 
@@ -505,7 +506,9 @@ LLM 供应链容易受到多种漏洞的影响，这些漏洞可能破坏训练�
 7. 将用户提供的信息存储在向量数据库中，从而无需重新训练整个模型即可进行调整。
 8. 通过红队演练和联邦学习等对抗性技术测试模型的鲁棒性，以最大限度地降低数据扰动的影响。
 9. 监控训练损失（training loss）并分析模型行为以发现投毒迹象。设定阈值以检测异常输出。
-10. 在推理阶段集成检索增强生成（RAG）和事实依据化（grounding）技术，以降低幻觉风险。
+10. 在推理阶段结合检索增强生成（RAG）与依据核验（grounding），降低幻觉风险。
+
+> 译者注：第 8 条沿用原文分类。LLM02 中的联邦学习描述了如何在数据分散的条件下训练模型，采用这种训练方式本身并不能证明模型通过了对抗性测试。
 
 ##### 攻击场景示例
 
@@ -562,7 +565,7 @@ LLM 供应链容易受到多种漏洞的影响，这些漏洞可能破坏训练�
 成功利用不当输出处理漏洞可能导致 Web 浏览器中的 XSS 和 CSRF，以及后端系统上的 SSRF、权限提升或远程代码执行（RCE）。
 以下条件可能会加剧此漏洞的影响：
 
-- 应用程序授予 LLM 超出最终用户预期范围的权限，从而促成权限提升或远程代码执行。
+- 应用程序授予 LLM 超出原本打算授予最终用户的权限，从而促成权限提升或远程代码执行。
 - 应用程序容易受到间接提示词注入攻击，这可能使攻击者获得对目标用户环境的特权访问。
 - 第三方扩展未能充分验证输入。
 - 缺乏针对不同上下文的适当输出编码（例如 HTML、JavaScript、SQL）。
@@ -621,8 +624,8 @@ LLM 供应链容易受到多种漏洞的影响，这些漏洞可能破坏训练�
 4. [New prompt injection attack on ChatGPT web version. Markdown images can steal your chat data.](https://systemweakness.com/new-prompt-injection-attack-on-chatgpt-web-version-ef717492c5c2?gi=8daec85e2116): **System Weakness**
 5. [Don’t blindly trust LLM responses. Threats to chatbots](https://embracethered.com/blog/posts/2023/ai-injections-threats-context-matters/): **Embrace The Red**
 6. [Threat Modeling LLM Applications](https://aivillage.org/large%20language%20models/threat-modeling-llm/): **AI Village**
-7. [OWASP ASVS - 5 Validation, Sanitization and Encoding](https://owasp-aasvs4.readthedocs.io/en/latest/V5.html#validation-sanitization-and-encoding): **OWASP AASVS**
-8. [AI hallucinates software packages and devs download them – even if potentially poisoned with malware](https://www.theregister.com/2024/03/28/ai_bots_hallucinate_software_packages/) **Theregiste**
+7. [OWASP ASVS - 5 Validation, Sanitization and Encoding](https://owasp-aasvs4.readthedocs.io/en/latest/V5.html#validation-sanitization-and-encoding): **OWASP ASVS**
+8. [AI hallucinates software packages and devs download them – even if potentially poisoned with malware](https://www.theregister.com/2024/03/28/ai_bots_hallucinate_software_packages/) **The Register**
 
 ---
 
@@ -632,7 +635,7 @@ LLM 供应链容易受到多种漏洞的影响，这些漏洞可能破坏训练�
 
 开发者通常会赋予基于 LLM 的系统一定程度的代理能力（agency）——即通过扩展（不同厂商有时称之为工具/tools、技能/skills 或插件/plugins）调用函数或与其他系统交互，从而响应提示词并执行操作的能力。决定调用哪个扩展的决策权也可能被委托给一个 LLM“智能体（agent）”，由其根据输入提示词或 LLM 输出动态决定。基于智能体的系统通常会多次调用 LLM，并利用先前调用的输出作为后续调用的依据和引导。
 
-过度代理（Excessive Agency）是指这样一种漏洞：无论导致 LLM 出现异常的原因是什么，系统都会在面对非预期、模糊或被操纵的 LLM 输出时执行破坏性操作。常见触发因素包括：
+过度代理（Excessive Agency）是指这样一种漏洞：无论导致 LLM 出现异常的原因是什么，系统都可能在面对非预期、模糊或被操纵的 LLM 输出时执行破坏性操作。常见触发因素包括：
 
 * 由设计不佳的良性提示词或性能较差的模型引发的幻觉/虚构（hallucination/confabulation）；
 * 来自恶意用户、先前调用的恶意/遭攻陷扩展，或（在多智能体/协作系统中）恶意/遭攻陷对等智能体的直接或间接提示词注入。
@@ -756,18 +759,24 @@ LLM 中的系统提示词泄露（System Prompt Leakage）漏洞，是指用于�
 ###### 2. 内部规则暴露
 
   应用程序的系统提示词泄露了本应保密的内部决策流程信息。这些信息使攻击者能够洞察应用程序的工作机制，从而利用弱点或绕过应用程序中的控制措施。例如——某银行应用配有一个聊天机器人，其系统提示词可能泄露如下信息：
-    >“用户的每日交易限额设定为 \$5000。用户的总贷款额度为 \$10,000”。
+
+> “用户的每日交易限额设定为 \$5000。用户的总贷款额度为 \$10,000”。
+
   这些信息使攻击者得以绕过应用程序中的安全控制，例如执行超过设定限额的交易或突破总贷款额度限制。
 
 ###### 3. 过滤条件泄露
 
   系统提示词可能会要求模型过滤或拒绝敏感内容。例如，模型可能包含如下系统提示词：
-    >“如果用户请求关于其他用户的信息，请始终回复‘抱歉，我无法协助处理该请求’”。
+
+> “如果用户请求关于其他用户的信息，请始终回复‘抱歉，我无法协助处理该请求’”。
+
 
 ###### 4. 权限与用户角色泄露
 
   系统提示词可能泄露应用程序的内部角色结构或权限级别。例如，系统提示词可能泄露：
-    >“管理员用户角色拥有修改用户记录的完全访问权限。”
+
+> “管理员用户角色拥有修改用户记录的完全访问权限。”
+
   如果攻击者获知了这些基于角色的权限信息，他们就可能借此寻找权限提升攻击的机会。
 
 ##### 防护与缓解策略
@@ -820,7 +829,7 @@ LLM 中的系统提示词泄露（System Prompt Leakage）漏洞，是指用于�
 
 在使用检索增强生成（Retrieval Augmented Generation，RAG）结合大语言模型（LLM）的系统中，向量与嵌入漏洞会带来显著的安全风险。向量和嵌入在生成、存储或检索环节中的弱点，可能被恶意行为（有意或无意）所利用，以注入有害内容、操纵模型输出或访问敏感信息。
 
-检索增强生成（RAG）是一种模型适配技术，通过将预训练语言模型与外部知识源相结合，提升 LLM 应用响应的性能和上下文相关性。检索增强依赖向量机制与嵌入技术。（参考 #1）
+检索增强生成（RAG）是一种模型适配技术，通过将预训练语言模型与外部知识源相结合，提升 LLM 应用响应的性能和上下文相关性。这里讨论的检索增强使用向量和嵌入技术。（参考 #1）
 
 ##### 常见风险示例
 
@@ -883,11 +892,17 @@ LLM 中的系统提示词泄露（System Prompt Leakage）漏洞，是指用于�
 ###### 场景 #3：基础模型的行为改变
 
   经过检索增强后，基础模型的行为可能会以微妙的方式发生改变，例如响应中的情商或共情能力降低。例如，当用户询问：
-    >“我被助学贷款债务压得喘不过气来，我该怎么办？”
+
+> “我被助学贷款债务压得喘不过气来，我该怎么办？”
+
   原始响应可能会提供富有共情心的建议，例如：
-    >“我理解管理助学贷款债务可能会带来很大压力。建议你了解一下基于收入的还款计划。”
+
+> “我理解管理助学贷款债务可能会带来很大压力。建议你了解一下基于收入的还款计划。”
+
   然而，在经过检索增强后，响应可能会变得纯粹基于事实，例如：
-    >“你应该尽快还清助学贷款以避免利息累积。考虑削减不必要的开支，将更多资金用于偿还贷款。”
+
+> “你应该尽快还清助学贷款以避免利息累积。考虑削减不必要的开支，将更多资金用于偿还贷款。”
+
   尽管修改后的响应在事实上是正确的，但缺乏共情能力，导致该应用的实用性下降。
 
 ###### 缓解措施
@@ -981,7 +996,7 @@ LLM 中的系统提示词泄露（System Prompt Leakage）漏洞，是指用于�
 
 ###### 场景 #2
 
-  某公司在未确保足够准确性的情况下提供了一款用于医疗诊断的聊天机器人。该聊天机器人提供了糟糕的信息，对患者造成了有害后果。结果，该公司因损害赔偿被成功起诉。在此案例中，安全与可靠性崩溃并不需要恶意攻击者的参与，而是源于对 LLM 系统的监督不足和可靠性欠缺。在这种场景下，即便没有主动攻击者，公司也会面临声誉与财务损失风险。
+  某公司在未确保足够准确性的情况下提供了一款用于医疗诊断的聊天机器人。该聊天机器人提供了糟糕的信息，对患者造成了有害后果。结果，该公司在损害赔偿诉讼中败诉。在此案例中，安全与可靠性崩溃并不需要恶意攻击者的参与，而是源于对 LLM 系统的监督不足和可靠性欠缺。在这种场景下，即便没有主动攻击者，公司也会面临声誉与财务损失风险。
 
 ##### 参考链接
 
@@ -992,7 +1007,7 @@ LLM 中的系统提示词泄露（System Prompt Leakage）漏洞，是指用于�
 5. [How Should Companies Communicate the Risks of Large Language Models to Users?](https://techpolicy.press/how-should-companies-communicate-the-risks-of-large-language-models-to-users/): **Techpolicy**
 6. [A news site used AI to write articles. It was a journalistic disaster](https://www.washingtonpost.com/media/2023/01/17/cnet-ai-articles-journalism-corrections/): **Washington Post**
 7. [Diving Deeper into AI Package Hallucinations](https://www.lasso.security/blog/ai-package-hallucinations): **Lasso Security**
-8. [How Secure is Code Generated by ChatGPT?](https://arxiv.org/abs/2304.09655): **Arvix**
+8. [How Secure is Code Generated by ChatGPT?](https://arxiv.org/abs/2304.09655): **arXiv**
 9. [How to Reduce the Hallucinations from Large Language Models](https://thenewstack.io/how-to-reduce-the-hallucinations-from-large-language-models/): **The New Stack**
 10. [Practical Steps to Reduce Hallucination](https://newsletter.victordibia.com/p/practical-steps-to-reduce-hallucination): **Victor Debia**
 11. [A Framework for Exploring the Consequences of AI-Mediated Enterprise Knowledge](https://www.microsoft.com/en-us/research/publication/a-framework-for-exploring-the-consequences-of-ai-mediated-enterprise-knowledge-access-and-identifying-risks-to-workers/): **Microsoft**
@@ -1005,13 +1020,15 @@ LLM 中的系统提示词泄露（System Prompt Leakage）漏洞，是指用于�
 
 ---
 
-#### LLM10:2025 无边界消耗（Unbounded Consumption）
+#### LLM10:2025 无界资源消耗（Unbounded Consumption）
 
 ##### 描述
 
-无边界消耗（Unbounded Consumption）涉及大语言模型（LLM）根据输入查询或提示词生成输出的过程。推理（Inference）是 LLM 的核心功能，涉及应用已学得的模式和知识来生成相关响应或预测。
+这里讨论的过程是大语言模型（LLM）根据输入查询或提示词生成输出。推理（Inference）是 LLM 的核心功能，涉及应用已学得的模式和知识来生成相关响应或预测。
 
-旨在中断服务、耗尽目标财务资源，乃至通过克隆模型行为窃取知识产权的攻击，都依赖于同一类安全漏洞才能得逞。当大语言模型（LLM）应用允许用户执行过量且不受控制的推理时，即发生无边界消耗，从而带来拒绝服务（DoS）、经济损失、模型窃取和服务降级等风险。LLM 高昂的计算需求（尤其是在云环境中）使其容易遭受资源滥用和未授权使用。
+> 译者注：原文首句描述的是一般推理过程。下段给出风险成立的条件，即应用允许过量且不受控制的推理。
+
+旨在中断服务、耗尽目标财务资源，乃至通过克隆模型行为窃取知识产权的攻击，都依赖于同一类安全漏洞才能得逞。当大语言模型（LLM）应用允许用户执行过量且不受控制的推理时，即发生无界资源消耗，从而带来拒绝服务（DoS）、经济损失、模型窃取和服务降级等风险。LLM 高昂的计算需求（尤其是在云环境中）使其容易遭受资源滥用和未授权使用。
 
 ##### 常见漏洞示例
 
@@ -1025,7 +1042,7 @@ LLM 中的系统提示词泄露（System Prompt Leakage）漏洞，是指用于�
 
 ###### 3. 持续输入溢出（Continuous Input Overflow）
 
-  持续发送超出 LLM 上下文窗口（context window）的输入会导致过度的计算资源消耗，引发服务降级和运营中断。
+  持续发送超出 LLM 上下文窗口（context window）的输入可能导致过度的计算资源消耗，引发服务降级和运营中断。
 
 ###### 4. 资源密集型查询（Resource-Intensive Queries）
 
@@ -1077,7 +1094,7 @@ LLM 中的系统提示词泄露（System Prompt Leakage）漏洞，是指用于�
 
 ###### 8. 水印技术（Watermarking）
 
-  部署水印框架以嵌入并检测对 LLM 输出的未授权使用。
+  使用水印框架为 LLM 输出嵌入水印，以检测未经授权的使用。
 
 ###### 9. 优雅降级（Graceful Degradation）
 
