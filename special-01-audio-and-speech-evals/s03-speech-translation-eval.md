@@ -60,7 +60,7 @@
    $$\text{BP} = \begin{cases} 1, & c \ge r \\ \exp(1 - r / c), & c < r \end{cases}$$
 3. **几何平均合成**：$\text{BLEU} = \text{BP} \cdot \exp\left(\frac{1}{4}\sum_{n=1}^{4} \ln p_n\right) \times 100$。注意：**语料级 BLEU 必须先累加全语料的截断命中数与总 n-gram 数再算 $p_n$**；单句算 BLEU 时若 4-gram 命中为 0 会导致 $\ln 0$ 整句归零，因此句级需做加一平滑（Add-1 / `exp` smoothing）。
 
-> **工程红线（SacreBLEU 分词冻结）**：如果目标语是中文或日文，直接按空格算 BLEU 会彻底失效！生产环境**严禁自己随意分词后算 BLEU**，必须统一使用 `sacrebleu` 并固定显式分词器签名（英文用 `13a`、中文用 `zh`、日文用 `ja-mecab`），在报告里打印 `sacreBLEU signature`。
+> **工程约定（SacreBLEU 分词冻结）**：如果目标语是中文或日文，直接按空格算 BLEU 会彻底失效！生产环境应避免随意分词后算 BLEU，而应统一使用 `sacrebleu` 并固定显式分词器签名（英文用 `13a`、中文用 `zh`、日文用 `ja-mecab`），在报告里打印 `sacreBLEU signature`。
 
 #### 2. `chrF++` 的实现原理（为什么它比 BLEU 更稳健）
 `chrF++`（Popović, 2017）放弃了脆弱的纯词级匹配，改为同时计算**字符级 1–6 gram** 与 **词级 1–2 gram** 的宏平均精确率 $\text{chrP}$ 和召回率 $\text{chrR}$，再取偏重召回率（$\beta = 2$）的 $F_\beta$ 调和平均：

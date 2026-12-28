@@ -98,10 +98,10 @@ $$\text{Bitrate} = f_{\text{token}} \times Q \times \log_2(K)$$
 2. **语音翻译模型（ST：Audio(源语) → Text/Audio(目标语)）**——对应 **第 S3 章**。覆盖级联（ASR+MT）、端到端 ST（SeamlessM4T / Whisper-ST）与实时同声传译（SimulST），核心难题是级联误差放大与“质量 × 滞后延迟”权衡。
 3. **语音合成与声音克隆模型（TTS：Text + 参考音 → Audio）**——对应 **第 S4 章**。覆盖 FastSpeech/VITS、自回归 Codec LM（CosyVoice / VALL-E）与 Flow Matching（F5-TTS），核心关注回环可懂度、音色相似度、多音字 TN 与双盲听感。
 4. **全双工端到端语音大模型（Full-Duplex S2S：双声道 Audio ↔ Audio + Tools）**——对应 **第 S5 章**。以 GPT-4o Realtime、Gemini Live、Moshi、Qwen-Omni 为代表，核心关注毫秒级首音延迟、随时打断（Barge-in）、抗背景误触发与情绪副语言一致。
-5. **语音前后端基础设施与安全鉴伪（贯穿 S1–S5）**：
+5. **语音前后端基础设施、端侧与广义音频扩展（贯穿 S1–S8）**：
    - **VAD（语音活动检测）**：能量阈值 VAD 极易被咖啡厅噪声击穿，生产环境普遍使用神经 VAD（如 `Silero VAD`、`WebRTC VAD`），常用指标为**漏检率（Miss Rate）与虚警率（False Alarm Rate）**；
    - **AEC（回声消除）与 SE（语音降噪增强）**：评测时常用**信噪比增益（$\Delta\text{SNR}$）**、有参考感知音质 **PESQ（-0.5–4.5）**、可懂度 **STOI（0–1）** 以及无参考神经音质分 **DNSMOS**；
-   - **说话人分离（Speaker Diarization）**（详见第 S2 章 `DER` / `cpWER`）与**声纹鉴伪/音频水印（Anti-Spoofing EER）**（详见第 S5 章）。
+   - **端侧多设备部署、广义音频/音乐与声纹鉴伪**：面向穿戴/手机/音箱/座舱的端侧音频详见 **第 S6 章**；非纯语音的环境音事件与音乐生成详见 **第 S7 章**；说话人分离详见 **第 S2 章**，声纹确认与联合防伪详见 **第 S8 章**。
 
 ### S1.2.1 声学信号处理与质量检测常用开源工具
 
