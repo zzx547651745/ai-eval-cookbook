@@ -44,11 +44,13 @@ flowchart LR
 ```text
 ai-eval-cookbook/
 ├── README.md                              # 仓库总览与导航（本文件）
+├── AGENTS.md                              # AI Agent 协作与课程编写强制规范入口
 ├── LICENSE                                # MIT 开源协议
-├── CONTRIBUTING.md                        # 社区贡献规范与单章写作模板
+├── CONTRIBUTING.md                        # 社区贡献规范与提交前质检指引
 ├── pyproject.toml                         # Python 依赖与可选工具栈配置
 ├── .env.example                           # OpenAI-Compatible 模型配置模板
 ├── docs/
+│   ├── AUTHORING_GUIDE.md                 # 课程编写、原创动态 SVG、脚本与论文全译工程规范
 │   ├── MASTER_OUTLINE.md                  # 全书总大纲（6 大模块 × 21 章）
 │   ├── DETAILED_SYLLABUS.md               # 逐章详细内容大纲与实验规格书
 │   └── FULL_CURRICULUM_HANDBOOK.md        # 评测工具链选型矩阵与全栈建设手册
@@ -75,6 +77,8 @@ ai-eval-cookbook/
 ├── 05-safety-and-behavioral-auditing/     # 模块五：Agent 安全红队与反作弊审计（Ch 17–18）
 ├── 06-evalops-and-production-flywheel/    # 模块六：CI 门禁、线上观测监控、熔断降级与 FinOps 飞轮（Ch 19–21）
 ├── special-01-audio-and-speech-evals/     # 专题一：音频与语音模型全栈评测专项（S1–S8：声学/ASR/ST/TTS/S2S/端侧/广义音频/声纹对比）
+├── scripts/
+│   └── check_curriculum_quality.py        # 一键课程质量门禁脚本（Lint / SVG / 链接 / 文风 / 脚本输出一致）
 ├── tests/                                 # 统计学、防泄漏与模板一致性自动化护栏测试
 └── capstone-closed-loop/                  # 毕业项目：电商售后助理端到端闭环示范
 ```
