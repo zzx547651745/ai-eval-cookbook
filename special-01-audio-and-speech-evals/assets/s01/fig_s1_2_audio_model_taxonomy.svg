@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="图 S1-2：音频与语音模型全景五大谱系分类">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .ct { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; fill: #0F172A; }
+      .cb { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .pulse { animation: p 2.4s ease-in-out infinite; }
+      @keyframes p { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+    </style>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="424" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="118" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="87" y="40" text-anchor="middle" class="tag">专题一 · 图 S1-2</text>
+  <text x="158" y="42" class="title">音频与语音模型全景五大谱系（及本专题对应独立评测章节）</text>
+  <text x="28" y="64" class="subtitle">从“音频→文本”到“文本→音频”再到“原生全双工声到声”，不同模型形态的输入输出与评测锚点截然不同</text>
+
+  <!-- Row 1: ASR, ST, TTS -->
+  <!-- Card 1: ASR -->
+  <rect x="28" y="86" width="288" height="162" rx="12" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.8"/>
+  <rect x="28" y="86" width="288" height="32" rx="12" fill="#F0F9FF"/>
+  <rect x="28" y="106" width="288" height="12" fill="#F0F9FF"/>
+  <text x="44" y="107" class="ct" fill="#0369A1">1. 语音转写 (ASR) · 第 S2 章</text>
+  <text x="44" y="138" class="mono" fill="#0284C7">Audio → Text（同语种精确转录）</text>
+  <text x="44" y="160" class="cb">• 架构：CTC / RNN-T / Conformer / Whisper</text>
+  <text x="44" y="180" class="cb">• 难点：口音、远场噪声、热词、静音幻觉</text>
+  <text x="44" y="200" class="cb">• 核心指标：WER / CER / MER、RTF、DER</text>
+  <rect x="44" y="214" width="256" height="22" rx="6" fill="#F0F9FF"/>
+  <text x="172" y="229" text-anchor="middle" class="mono" fill="#0369A1">代表：Whisper / SenseVoice / Paraformer</text>
+
+  <!-- Card 2: ST -->
+  <rect x="336" y="86" width="288" height="162" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.8"/>
+  <rect x="336" y="86" width="288" height="32" rx="12" fill="#ECFDF5"/>
+  <rect x="336" y="106" width="288" height="12" fill="#ECFDF5"/>
+  <text x="352" y="107" class="ct" fill="#047857">2. 语音翻译 (ST) · 第 S3 章</text>
+  <text x="352" y="138" class="mono" fill="#059669">Audio(源语) → Text/Audio(目标语)</text>
+  <text x="352" y="160" class="cb">• 路线：级联(ASR+MT) vs 端到端(E2E-ST)</text>
+  <text x="352" y="180" class="cb">• 难点：误差级联放大、同传语序重排延迟</text>
+  <text x="352" y="200" class="cb">• 核心指标：BLEU / chrF++ / COMET / AL</text>
+  <rect x="352" y="214" width="256" height="22" rx="6" fill="#ECFDF5"/>
+  <text x="480" y="229" text-anchor="middle" class="mono" fill="#047857">代表：SeamlessM4T / Whisper-ST / Qwen-Audio</text>
+
+  <!-- Card 3: TTS -->
+  <rect x="644" y="86" width="288" height="162" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.8"/>
+  <rect x="644" y="86" width="288" height="32" rx="12" fill="#FFFBEB"/>
+  <rect x="644" y="106" width="288" height="12" fill="#FFFBEB"/>
+  <text x="660" y="107" class="ct" fill="#B45309">3. 语音合成 (TTS) · 第 S4 章</text>
+  <text x="660" y="138" class="mono" fill="#D97706">Text (+参考音) → Audio（自然发声）</text>
+  <text x="660" y="160" class="cb">• 路线：VITS / 自回归 Codec LM / Flow Matching</text>
+  <text x="660" y="180" class="cb">• 难点：吞字复读、多音字 TN、音色漂移</text>
+  <text x="660" y="200" class="cb">• 核心指标：MOS / UTMOS / 回环 CER / SECS</text>
+  <rect x="660" y="214" width="256" height="22" rx="6" fill="#FFFBEB"/>
+  <text x="788" y="229" text-anchor="middle" class="mono" fill="#B45309">代表：CosyVoice / F5-TTS / Fish Speech</text>
+
+  <!-- Row 2: Full-Duplex S2S (Wide Highlight) + Frontend/Paralinguistic -->
+  <!-- Card 4: Full-Duplex S2S -->
+  <rect x="28" y="266" width="444" height="148" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.2"/>
+  <rect x="28" y="266" width="444" height="32" rx="12" fill="#EEF2FF"/>
+  <rect x="28" y="286" width="444" height="12" fill="#EEF2FF"/>
+  <text x="44" y="287" class="ct" fill="#312E81">4. 全双工端到端语音大模型 (Full-Duplex S2S) · 第 S5 章</text>
+  <rect x="412" y="272" width="48" height="20" rx="10" fill="#4F46E5" class="pulse"/>
+  <text x="436" y="286" text-anchor="middle" class="mono" fill="#FFFFFF">前沿</text>
+  <text x="44" y="318" class="mono" fill="#4338CA">双声道并行流：边听边说 + 随时打断 (Barge-in) + 情绪感知</text>
+  <text x="44" y="340" class="cb">• 代表：GPT-4o Realtime、Gemini Live、Moshi、Qwen-Omni</text>
+  <text x="44" y="360" class="cb">• 难点：毫秒级打断响应、抗旁人/电视误触发、情绪一致性与工具调用</text>
+  <text x="44" y="382" class="cb">• 核心指标：TTFA、Barge-in 停顿延迟、False Barge-in 率、任务终态</text>
+
+  <!-- Card 5: Audio Frontend, Diarization & Security -->
+  <rect x="488" y="266" width="444" height="148" rx="12" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8"/>
+  <rect x="488" y="266" width="444" height="32" rx="12" fill="#FFF1F2"/>
+  <rect x="488" y="286" width="444" height="12" fill="#FFF1F2"/>
+  <text x="504" y="287" class="ct" fill="#BE123C">5. 语音前后端基础设施与安全鉴伪（贯穿 S1–S5）</text>
+  <text x="504" y="318" class="mono" fill="#E11D48">决定全链路真实上限的“隐形守门员”</text>
+  <text x="504" y="340" class="cb">• <tspan font-weight="700">VAD / AEC / 降噪增强</tspan>：切分人声、消回声、提信噪比（PESQ / DNSMOS）</text>
+  <text x="504" y="360" class="cb">• <tspan font-weight="700">说话人分离 (Diarization)</tspan>：会议多人区分“谁在何时说了什么”（DER）</text>
+  <text x="504" y="382" class="cb">• <tspan font-weight="700">副语言理解与深度伪造鉴伪</tspan>：情绪/年龄识别、音频水印与 Anti-Spoofing (EER)</text>
+</svg>

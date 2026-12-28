@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="图 S4-1：TTS 语音合成与声音克隆“主观盲测 + 客观自动化”双轨评测体系">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .ct { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; }
+      .cb { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.5s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="384" rx="16" class="bg"/>
+  <rect x="28" y="24" width="118" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="87" y="40" text-anchor="middle" class="tag">专题一 · 图 S4-1</text>
+  <text x="158" y="42" class="title">TTS 与声音克隆评测全景：自动化四维客观矩阵 + 人工双盲主观验收</text>
+  <text x="28" y="64" class="subtitle">声音好不好听是主观体验，但吞字、复读、多音字读错、音色漂移和延迟都可以被自动化流水线在发版前精准拦截</text>
+
+  <!-- Left: Automated Objective Pipeline (4 pillars) -->
+  <rect x="28" y="86" width="546" height="286" rx="14" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/>
+  <rect x="28" y="86" width="546" height="34" rx="14" fill="#EEF2FF"/>
+  <rect x="28" y="108" width="546" height="12" fill="#EEF2FF"/>
+  <text x="48" y="108" class="ct" fill="#312E81">轨道 A · 自动化客观评测矩阵（CI 每次改动自动跑）</text>
+
+  <!-- 2x2 Grid inside Left -->
+  <rect x="46" y="136" width="246" height="102" rx="10" fill="#F0F9FF" stroke="#0EA5E9"/>
+  <text x="60" y="158" class="mono" fill="#0369A1">① 可懂度与稳定性（回环 ASR）</text>
+  <text x="60" y="178" class="cb">• 把合成音频送回强 ASR 转写</text>
+  <text x="60" y="196" class="cb">• 算回环 WER/CER 抓吞字/漏词</text>
+  <text x="60" y="214" class="cb">• 专门检测自回归复读死循环</text>
+  <text x="60" y="230" class="mono" fill="#0284C7">目标：中文 CER &lt; 2%–3%</text>
+
+  <rect x="308" y="136" width="246" height="102" rx="10" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="322" y="158" class="mono" fill="#047857">② 音色相似度（声音克隆核心）</text>
+  <text x="322" y="178" class="cb">• 提参考音与合成音的声纹向量</text>
+  <text x="322" y="196" class="cb">  (ECAPA-TDNN / WavLM-SV)</text>
+  <text x="322" y="214" class="cb">• 计算余弦相似度 SECS</text>
+  <text x="322" y="230" class="mono" fill="#059669">目标：SECS ≥ 0.75–0.85</text>
+
+  <rect x="46" y="252" width="246" height="102" rx="10" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="60" y="274" class="mono" fill="#B45309">③ 自然度代理与专项前端 TN</text>
+  <text x="60" y="294" class="cb">• 预测自然度：UTMOS / DNSMOS</text>
+  <text x="60" y="312" class="cb">• 专项题库：多音字（银行/行走）</text>
+  <text x="60" y="330" class="cb">  数字日期（2026/12/28、¥39.9）</text>
+  <text x="60" y="346" class="mono" fill="#D97706">目标：TN/多音字准确率 ≥ 98%</text>
+
+  <rect x="308" y="252" width="246" height="102" rx="10" fill="#FFF1F2" stroke="#F43F5E"/>
+  <text x="322" y="274" class="mono" fill="#BE123C">④ 流式延迟与推理效率</text>
+  <text x="322" y="294" class="cb">• TTFB 首包音频到达延迟</text>
+  <text x="322" y="312" class="cb">• RTF（合成耗时 / 音频时长）</text>
+  <text x="322" y="330" class="cb">• 长文本（&gt;300字）不崩音</text>
+  <text x="322" y="346" class="mono" fill="#E11D48">实时对话要求：TTFB &lt; 200ms</text>
+
+  <!-- Connector -->
+  <line x1="574" y1="229" x2="602" y2="229" class="flow" marker-end="url(#ai)"/>
+
+  <!-- Right: Subjective Human Blind Listening -->
+  <rect x="606" y="86" width="326" height="286" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="2"/>
+  <rect x="606" y="86" width="326" height="34" rx="14" fill="#ECFDF5"/>
+  <rect x="606" y="108" width="326" height="12" fill="#ECFDF5"/>
+  <text x="626" y="108" class="ct" fill="#047857">轨道 B · 人工双盲主观验收（发版终审）</text>
+
+  <text x="626" y="148" class="cb"><tspan font-weight="700" fill="#0F172A">1. MOS（平均意见分，1–5 分）</tspan></text>
+  <text x="626" y="168" class="cb">衡量绝对自然度，需附 95% 置信区间</text>
+
+  <text x="626" y="200" class="cb"><tspan font-weight="700" fill="#0F172A">2. CMOS / ABX 双盲对比（强烈推荐）</tspan></text>
+  <text x="626" y="220" class="cb">随机打乱 A/B 顺序让听众选更自然的一段，</text>
+  <text x="626" y="238" class="cb">比绝对 MOS 方差更小、分辨细微差异更准</text>
+
+  <text x="626" y="270" class="cb"><tspan font-weight="700" fill="#0F172A">3. 听测防作弊纪律</tspan></text>
+  <text x="626" y="290" class="cb">• 必须插入真人录音锚点 + 劣质陷阱题</text>
+  <text x="626" y="308" class="cb">• 统一响度归一化（-23 LUFS）防大声占便宜</text>
+
+  <rect x="626" y="324" width="286" height="34" rx="8" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="769" y="345" text-anchor="middle" class="mono" fill="#047857">客观指标筛 90% 缺陷 + 人工双盲定终局</text>
+</svg>

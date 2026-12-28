@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="图 S3-1：级联式语音翻译 vs 端到端语音翻译架构与错误归因对比">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .ct { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; }
+      .cb { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow-a { fill: none; stroke: #F59E0B; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.6s linear infinite; }
+      .flow-i { fill: none; stroke: #4F46E5; stroke-width: 2.4; stroke-dasharray: 5 5; animation: go 1.5s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="384" rx="16" class="bg"/>
+  <rect x="28" y="24" width="118" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="87" y="40" text-anchor="middle" class="tag">专题一 · 图 S3-1</text>
+  <text x="158" y="42" class="title">语音翻译（ST）双路线对照：级联误差放大 vs. 端到端直译与同传延迟权衡</text>
+  <text x="28" y="64" class="subtitle">语音翻译评测不仅要看译文好不好（BLEU/COMET），更要拆清“错在 ASR 听错还是 MT 译错”以及同传延迟（AL）</text>
+
+  <!-- Top Track: Cascade ASR + MT -->
+  <rect x="28" y="86" width="904" height="118" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.8"/>
+  <text x="48" y="112" class="ct" fill="#B45309">路线 A · 级联式架构（Cascade：ASR → 文本清洗 → MT 翻译）</text>
+
+  <rect x="48" y="128" width="142" height="58" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="119" y="152" text-anchor="middle" class="mono" fill="#334155">源语音频</text>
+  <text x="119" y="172" text-anchor="middle" class="cb">“请发往星河科技”</text>
+
+  <line x1="190" y1="157" x2="232" y2="157" class="flow-a" marker-end="url(#aa)"/>
+
+  <rect x="236" y="128" width="184" height="58" rx="8" fill="#FFF1F2" stroke="#F43F5E"/>
+  <text x="328" y="150" text-anchor="middle" class="mono" fill="#BE123C">ASR 听错（误差源 #1）</text>
+  <text x="328" y="170" text-anchor="middle" class="cb">转写成“请发往新河客机”</text>
+
+  <line x1="420" y1="157" x2="462" y2="157" class="flow-a" marker-end="url(#aa)"/>
+
+  <rect x="466" y="128" width="194" height="58" rx="8" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="563" y="150" text-anchor="middle" class="mono" fill="#B45309">MT 忠实放大错误</text>
+  <text x="563" y="170" text-anchor="middle" class="cb">“Send to Xinhe Airliner”</text>
+
+  <rect x="684" y="124" width="228" height="66" rx="8" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="698" y="146" class="mono" fill="#92400E">优劣与归因优势：</text>
+  <text x="698" y="164" class="cb">• 易于拆解 ASR vs MT 责任</text>
+  <text x="698" y="182" class="cb">• 弱点：误差级联放大 + 延迟叠加</text>
+
+  <!-- Bottom Track: End-to-End ST -->
+  <rect x="28" y="218" width="904" height="118" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/>
+  <text x="48" y="244" class="ct" fill="#312E81">路线 B · 端到端语音翻译（E2E-ST / Audio LLM 直接跨语种映射）</text>
+
+  <rect x="48" y="260" width="142" height="58" rx="8" fill="#EEF2FF" stroke="#6366F1"/>
+  <text x="119" y="284" text-anchor="middle" class="mono" fill="#3730A3">源语音频 + 韵律</text>
+  <text x="119" y="304" text-anchor="middle" class="cb">保留重音/疑问语气</text>
+
+  <line x1="190" y1="289" x2="254" y2="289" class="flow-i" marker-end="url(#ai)"/>
+
+  <rect x="258" y="260" width="240" height="58" rx="8" fill="#4F46E5"/>
+  <text x="378" y="284" text-anchor="middle" class="mono" fill="#FFFFFF">Audio Encoder + Cross-Lingual LLM</text>
+  <text x="378" y="304" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="11" fill="#E0E7FF">直接端到端生成目标语文本/语音</text>
+
+  <line x1="498" y1="289" x2="546" y2="289" class="flow-i" marker-end="url(#ai)"/>
+
+  <rect x="550" y="260" width="110" height="58" rx="8" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="605" y="284" text-anchor="middle" class="mono" fill="#047857">目标语译文</text>
+  <text x="605" y="304" text-anchor="middle" class="cb">低延迟、保语气</text>
+
+  <rect x="684" y="256" width="228" height="66" rx="8" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="698" y="278" class="mono" fill="#3730A3">评测侧重点：</text>
+  <text x="698" y="296" class="cb">• 黑盒难拆错因 → 需语种/术语切片</text>
+  <text x="698" y="314" class="cb">• 同传需画 BLEU/COMET × AL 帕累托</text>
+
+  <!-- Footer -->
+  <text x="480" y="366" text-anchor="middle" class="subtitle">同声传译（SimulST）核心权衡：等待更多上下文再翻（AL 增大）译文更准，但听众等待太久；必须在延迟预算内比拼译文质量</text>
+</svg>

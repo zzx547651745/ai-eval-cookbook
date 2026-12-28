@@ -1,0 +1,50 @@
+# 专题一：音频与语音模型全栈评测专项（S1–S5）
+
+> 从声学物理信号与神经网络音频表征出发，系统覆盖 **语音识别（ASR）与说话人分离、语音翻译（ST）、语音合成（TTS）与声音克隆、原生全双工端到端语音大模型（Full-Duplex S2S）** 四大核心赛道。每一章均遵循 **「模型特征与典型故障 → 数据集准备与切片 → 核心指标定义 → 端到端评测流程与零依赖可运行实验」** 的闭环叙事。
+
+---
+
+## 本专题解决什么问题？
+
+文本大模型的评测方法论无法直接照搬到音频世界：同一句话在不同的采样率、混响、口音、背景电视声和打断抢话节奏下，模型行为可能天差地别；而语音输出除了“内容对不对”，还涉及“像不像真人、有没有吞字复读、音色漂不漂移、打断能不能在 250 ms 内停嘴”等全新的物理与听感维度。
+
+本专题作为主课程的深度垂直扩展模块（与主课 [Ch 14 实时语音与多模态交互 Agent](../04-agent-evals-playbook/ch14-voice-and-multimodal-agents.md) 互为补充），帮助你一次性建立起从底层声学信号到全双工实时语音系统的全栈评测工程能力。
+
+---
+
+## 章节导航与配套实战资源
+
+| 章节 | 主题与核心内容 | 原创动态图解 | 零依赖实战脚本 |
+| :--- | :--- | :--- | :--- |
+| **[第 S1 章](./s01-acoustics-and-audio-model-taxonomy.md)** | **声学物理基础、音频表征与音频模型全景分类**：采样率与奈奎斯特定理、PCM 量化、分帧加窗、STFT、Log-Mel vs. MFCC、音素与音位变体、神经音频编解码器（RVQ / 语义与声学 Token），以及 ASR/ST/TTS/S2S 与前端基础设施（VAD/AEC/SE/Diarization/Watermark）全景图谱 | [图 S1-1](./assets/s01/fig_s1_1_waveform_to_tokens.svg) · [图 S1-2](./assets/s01/fig_s1_2_audio_model_taxonomy.svg) | [`s01_audio_signal_and_features.py`](./s01_audio_signal_and_features.py) |
+| **[第 S2 章](./s02-asr-and-diarization-eval.md)** | **语音识别（ASR）与说话人分离模型评测专项**：CTC/Transducer/AED 与流式架构故障、多场景切分与文本归一化规范、WER/CER/MER/cpWER/DER/热词召回率/RTF 与流式抖动指标体系、自动化评测流水线与错词归因 | [图 S2-1](./assets/s02/fig_s2_1_asr_eval_pipeline.svg) | [`s02_asr_wer_cer_eval.py`](./s02_asr_wer_cer_eval.py) |
+| **[第 S3 章](./s03-speech-translation-eval.md)** | **语音翻译（ST）与同声传译模型评测专项**：级联（ASR+MT）误差雪崩 vs. 端到端 ST 架构、双语对齐语料与长难句切片、BLEU/chrF++/COMET/LLM 语义忠实度与同传 Wait-k 平均滞后（AL/LAAL）权衡 | [图 S3-1](./assets/s03/fig_s3_1_cascade_vs_e2e_st.svg) | [`s03_speech_translation_eval.py`](./s03_speech_translation_eval.py) |
+| **[第 S4 章](./s04-tts-and-voice-cloning-eval.md)** | **语音合成（TTS）与声音克隆模型评测专项**：FastSpeech/VITS vs. 自回归 Codec LM vs. Flow Matching 故障图谱、6 大高危专项切片（多音字/TN/长文本/3 秒克隆）、四维自动化客观矩阵（回环 CER/SECS/UTMOS/TTFB）+ 人工双盲 CMOS/ABX 验收 | [图 S4-1](./assets/s04/fig_s4_1_tts_subjective_objective_eval.svg) | [`s04_tts_eval_pipeline.py`](./s04_tts_eval_pipeline.py) |
+| **[第 S5 章](./s05-full-duplex-s2s-eval.md)** | **全双工端到端语音大模型（Full-Duplex S2S）评测专项**：级联语音助手 vs. 原生全双工 S2S 五大故障、毫秒级多声道时间轴剧本设计、四维指标（TTFA/Barge-in/False Barge-in/副语言对齐/DB 终态/语音安全与反欺骗） | [图 S5-1](./assets/s05/fig_s5_1_full_duplex_timeline_eval.svg) | [`s05_full_duplex_eval.py`](./s05_full_duplex_eval.py) |
+
+> **配套工程模板**：[`templates/audio_eval_matrix_template.md`](../templates/audio_eval_matrix_template.md) —— 可直接复制到团队评审文档中的音频模型全栈选型与上线门禁模板。
+
+---
+
+## 一键运行本专题全部 5 个零依赖实验
+
+本专题所有实操脚本均仅使用 Python 标准库（无需 GPU、无需安装重型音频依赖或 API Key），在仓库根目录即可直接执行：
+
+```bash
+python special-01-audio-and-speech-evals/s01_audio_signal_and_features.py
+python special-01-audio-and-speech-evals/s02_asr_wer_cer_eval.py
+python special-01-audio-and-speech-evals/s03_speech_translation_eval.py
+python special-01-audio-and-speech-evals/s04_tts_eval_pipeline.py
+python special-01-audio-and-speech-evals/s05_full_duplex_eval.py
+```
+
+---
+
+## 核心参考课程与关联文献
+
+- **APXML 语音识别基础与应用专题课程**：
+  - [Introduction to Speech Recognition（语音识别导论）](https://apxml.com/zh/courses/introduction-to-speech-recognition)
+  - [Applied Speech Recognition（应用语音识别）](https://apxml.com/zh/courses/applied-speech-recognition)
+- **本仓库关联阅读**：
+  - [Ch 14 · 实时语音与多模态交互 Agent](../04-agent-evals-playbook/ch14-voice-and-multimodal-agents.md)
+  - [VoiceBench：大模型语音助手多维评测基准（中文译注）](../references/03-agent-benchmarks/25-VoiceBench-大模型语音助手多维评测基准.md)

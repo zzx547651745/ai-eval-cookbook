@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="图 S1-1：从声波物理信号到神经音频 Token 的表征演进链条">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+      .title { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 12px; fill: #64748B; }
+      .tag { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; font-weight: 700; fill: #4F46E5; }
+      .ct { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; fill: #0F172A; }
+      .cb { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #475569; }
+      .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; font-weight: 700; }
+      .flow { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 5 5; animation: go 1.5s linear infinite; }
+      .wave { fill: none; stroke: #0284C7; stroke-width: 2.2; stroke-dasharray: 4 3; animation: go 2s linear infinite; }
+      @keyframes go { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="384" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <rect x="28" y="24" width="118" height="24" rx="12" fill="#EEF2FF"/>
+  <text x="87" y="40" text-anchor="middle" class="tag">专题一 · 图 S1-1</text>
+  <text x="158" y="42" class="title">声音如何被 AI “听懂”：从连续声波到频谱特征再到神经 Audio Token</text>
+  <text x="28" y="64" class="subtitle">理解采样率、STFT、Log-Mel 与 RVQ 离散编解码，才能精准定位音频模型“听不清、漏词、电音”的物理根源</text>
+
+  <!-- Stage 1: Raw Waveform & PCM -->
+  <rect x="28" y="92" width="166" height="198" rx="12" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.8"/>
+  <rect x="28" y="92" width="166" height="28" rx="12" fill="#F0F9FF"/>
+  <rect x="28" y="108" width="166" height="12" fill="#F0F9FF"/>
+  <text x="111" y="111" text-anchor="middle" class="mono" fill="#0369A1">1. 采样与量化 (PCM)</text>
+  <!-- Mini waveform -->
+  <path d="M 42 154 Q 52 128 62 154 T 82 154 T 102 154 T 122 154 T 142 154 T 162 154 T 180 154" class="wave"/>
+  <text x="42" y="190" class="ct">时域数字波形</text>
+  <text x="42" y="210" class="cb">• 采样率: 16kHz(ASR)</text>
+  <text x="42" y="228" class="cb">  24–48kHz(TTS/音乐)</text>
+  <text x="42" y="246" class="cb">• 奈奎斯特: f_s ≥ 2f_max</text>
+  <text x="42" y="266" class="mono" fill="#0284C7">16-bit PCM 原始序列</text>
+
+  <line x1="194" y1="190" x2="216" y2="190" class="flow" marker-end="url(#ai)"/>
+
+  <!-- Stage 2: Framing & STFT -->
+  <rect x="220" y="92" width="166" height="198" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.8"/>
+  <rect x="220" y="92" width="166" height="28" rx="12" fill="#ECFDF5"/>
+  <rect x="220" y="108" width="166" height="12" fill="#ECFDF5"/>
+  <text x="303" y="111" text-anchor="middle" class="mono" fill="#047857">2. 分帧加窗 + STFT</text>
+  <!-- Mini framing bars -->
+  <rect x="236" y="136" width="38" height="28" rx="4" fill="#A7F3D0" stroke="#059669"/>
+  <rect x="262" y="142" width="38" height="28" rx="4" fill="#6EE7B7" stroke="#059669" fill-opacity="0.7"/>
+  <rect x="288" y="136" width="38" height="28" rx="4" fill="#34D399" stroke="#059669" fill-opacity="0.7"/>
+  <rect x="314" y="142" width="38" height="28" rx="4" fill="#10B981" stroke="#047857" fill-opacity="0.7"/>
+  <text x="234" y="190" class="ct">短时傅里叶变换</text>
+  <text x="234" y="210" class="cb">• 帧长 25ms / 帧移 10ms</text>
+  <text x="234" y="228" class="cb">• 汉明/汉宁窗抑泄漏</text>
+  <text x="234" y="246" class="cb">• 展开为“时间×频率”</text>
+  <text x="234" y="266" class="mono" fill="#059669">功率谱 Spectrogram</text>
+
+  <line x1="386" y1="190" x2="408" y2="190" class="flow" marker-end="url(#ai)"/>
+
+  <!-- Stage 3: Log-Mel & MFCC -->
+  <rect x="412" y="92" width="218" height="198" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.8"/>
+  <rect x="412" y="92" width="218" height="28" rx="12" fill="#FFFBEB"/>
+  <rect x="412" y="108" width="218" height="12" fill="#FFFBEB"/>
+  <text x="521" y="111" text-anchor="middle" class="mono" fill="#B45309">3. 梅尔滤波 (Log-Mel / MFCC)</text>
+  <!-- Mini mel spectrogram blocks -->
+  <rect x="428" y="136" width="186" height="32" rx="6" fill="#FEF3C7" stroke="#F59E0B"/>
+  <text x="521" y="156" text-anchor="middle" class="mono" fill="#92400E">80–128 维 Log-Mel 频谱图</text>
+  <text x="428" y="190" class="ct">模拟人耳非线性听觉</text>
+  <text x="428" y="210" class="cb">• 低频细分辨，高频粗压缩</text>
+  <text x="428" y="228" class="cb">• <tspan font-weight="700">MFCC</tspan>：再做 DCT（适合传统 HMM）</text>
+  <text x="428" y="246" class="cb">• <tspan font-weight="700">Log-Mel</tspan>：保留局部相关性（Whisper/Conformer 主流输入）</text>
+  <text x="428" y="266" class="mono" fill="#D97706">连续声学特征矩阵 (T × F)</text>
+
+  <line x1="630" y1="190" x2="652" y2="190" class="flow" marker-end="url(#ai)"/>
+
+  <!-- Stage 4: Neural Audio Codec / Tokens -->
+  <rect x="656" y="92" width="276" height="198" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.2"/>
+  <rect x="656" y="92" width="276" height="28" rx="12" fill="#EEF2FF"/>
+  <rect x="656" y="108" width="276" height="12" fill="#EEF2FF"/>
+  <text x="794" y="111" text-anchor="middle" class="mono" fill="#3730A3">4. 神经音频编解码 (Audio Tokens)</text>
+  <!-- Mini discrete tokens -->
+  <rect x="672" y="136" width="54" height="28" rx="6" fill="#4F46E5"/>
+  <text x="699" y="154" text-anchor="middle" class="mono" fill="#FFFFFF">Tok 412</text>
+  <rect x="734" y="136" width="54" height="28" rx="6" fill="#6366F1"/>
+  <text x="761" y="154" text-anchor="middle" class="mono" fill="#FFFFFF">Tok 89</text>
+  <rect x="796" y="136" width="54" height="28" rx="6" fill="#818CF8"/>
+  <text x="823" y="154" text-anchor="middle" class="mono" fill="#FFFFFF">Tok 705</text>
+  <rect x="858" y="136" width="58" height="28" rx="6" fill="#EEF2FF" stroke="#6366F1"/>
+  <text x="887" y="154" text-anchor="middle" class="mono" fill="#3730A3">RVQ…</text>
+
+  <text x="672" y="190" class="ct" fill="#312E81">语音大模型时代的统一语言</text>
+  <text x="672" y="210" class="cb">• <tspan font-weight="700">语义 Token</tspan>：编码“说了什么”（内容）</text>
+  <text x="672" y="228" class="cb">• <tspan font-weight="700">声学 Token</tspan>：编码音色、情绪、停顿</text>
+  <text x="672" y="246" class="cb">• 帧率极低（12.5–50 Hz），可直接喂入 LLM</text>
+  <text x="672" y="266" class="mono" fill="#4F46E5">支撑 TTS 克隆与全双工 S2S 对话</text>
+
+  <!-- Bottom Takeaway Bar -->
+  <rect x="28" y="312" width="904" height="60" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="48" y="336" class="ct" fill="#312E81">评测工程师为什么必须懂这一条链条？</text>
+  <text x="48" y="358" class="cb">• 电话 8kHz 窄带音频若直接喂给 16kHz ASR 模型，高频辅音（s/sh/f）物理丢失 → 再调 Prompt 也救不回来；编解码码率过低会直接引发 TTS 电音与音色漂移。</text>
+</svg>
