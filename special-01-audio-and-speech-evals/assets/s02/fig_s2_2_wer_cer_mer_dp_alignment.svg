@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="图 S2-2：WER/CER/MER 切分差异与 Levenshtein 动态规划回溯对齐原理">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; }
+      .card { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.5; rx: 14; }
+      .title { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 20px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 13px; fill: #475569; }
+      .sec-title { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 15px; font-weight: 700; fill: #1E293B; }
+      .txt { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 12px; fill: #334155; }
+      .mono { font-family: "Consolas", "SFMono-Regular", monospace; font-size: 12px; fill: #0F172A; }
+      .badge-bg { fill: #EEF2FF; stroke: #6366F1; stroke-width: 1.2; rx: 11; }
+      .badge-txt { font-family: "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #4338CA; }
+      .tok-en { fill: #E0E7FF; stroke: #6366F1; stroke-width: 1.2; rx: 6; }
+      .tok-zh { fill: #ECFDF5; stroke: #10B981; stroke-width: 1.2; rx: 6; }
+      .tok-err { fill: #FFE4E6; stroke: #E11D48; stroke-width: 1.2; rx: 6; }
+      .cell { fill: #F8FAFC; stroke: #CBD5E1; stroke-width: 1; }
+      .cell-path { fill: #EEF2FF; stroke: #4F46E5; stroke-width: 2; }
+      .cell-sub { fill: #FEF3C7; stroke: #D97706; stroke-width: 2; }
+      .cell-del { fill: #FFE4E6; stroke: #E11D48; stroke-width: 2; }
+      .cell-ins { fill: #ECFEFF; stroke: #0891B2; stroke-width: 2; }
+      .path-line { fill: none; stroke: #4F46E5; stroke-width: 2.5; stroke-dasharray: 6 4; animation: dash 1.8s linear infinite; }
+      @keyframes dash { to { stroke-dashoffset: -20; } }
+      .pulse { animation: pulse 2.4s ease-in-out infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
+    </style>
+  </defs>
+
+  <rect width="1120" height="560" class="bg" rx="16"/>
+
+  <!-- Header -->
+  <rect x="28" y="20" width="118" height="24" class="badge-bg"/>
+  <text x="87" y="36" text-anchor="middle" class="badge-txt">专题一 · 图 S2-2</text>
+  <text x="160" y="39" class="title">WER / CER / MER 切分原理与 Levenshtein 动态规划回溯对齐</text>
+  <text x="28" y="64" class="subtitle">同一句中英混说在不同切分粒度下错误率差异巨大；标准评测依赖 DP 状态转移 + 反向回溯精确拆解 H / S / D / I</text>
+
+  <!-- Left Panel: WER vs CER vs MER -->
+  <rect x="28" y="84" width="510" height="448" class="card"/>
+  <text x="48" y="114" class="sec-title">1. 三种粒度切分对比（示例：请升级到 Conformer 模型）</text>
+  <text x="48" y="136" class="txt">假设模型仅把英文词拼错 1 个字母：Conformer → Comformer</text>
+
+  <!-- WER Box -->
+  <rect x="48" y="154" width="470" height="98" fill="#F8FAFC" stroke="#E2E8F0" rx="10"/>
+  <text x="64" y="176" class="sec-title" fill="#4338CA">WER（按空格切词 · 适合英文等空格语种）</text>
+  <rect x="64" y="188" width="96" height="26" class="tok-zh"/>
+  <text x="112" y="205" text-anchor="middle" class="mono">请升级到</text>
+  <rect x="170" y="188" width="110" height="26" class="tok-err"/>
+  <text x="225" y="205" text-anchor="middle" class="mono">conformer</text>
+  <rect x="290" y="188" width="56" height="26" class="tok-zh"/>
+  <text x="318" y="205" text-anchor="middle" class="mono">模型</text>
+  <text x="64" y="238" class="txt">中文无空格导致整段粘连（N=3，1 词错 → <tspan font-weight="700" fill="#E11D48">WER = 33.3%</tspan>，严重失真）</text>
+
+  <!-- CER Box -->
+  <rect x="48" y="266" width="470" height="106" fill="#F8FAFC" stroke="#E2E8F0" rx="10"/>
+  <text x="64" y="288" class="sec-title" fill="#0F766E">CER（逐字符切分 · 适合纯中文 / 日韩语）</text>
+  <rect x="64" y="300" width="28" height="24" class="tok-zh"/><text x="78" y="316" text-anchor="middle" class="mono">请</text>
+  <rect x="96" y="300" width="28" height="24" class="tok-zh"/><text x="110" y="316" text-anchor="middle" class="mono">升</text>
+  <rect x="128" y="300" width="28" height="24" class="tok-zh"/><text x="142" y="316" text-anchor="middle" class="mono">级</text>
+  <rect x="160" y="300" width="28" height="24" class="tok-zh"/><text x="174" y="316" text-anchor="middle" class="mono">到</text>
+  <rect x="194" y="300" width="20" height="24" class="tok-en"/><text x="204" y="316" text-anchor="middle" class="mono">c</text>
+  <rect x="216" y="300" width="20" height="24" class="tok-en"/><text x="226" y="316" text-anchor="middle" class="mono">o</text>
+  <rect x="238" y="300" width="20" height="24" class="tok-err"/><text x="248" y="316" text-anchor="middle" class="mono">n</text>
+  <rect x="260" y="300" width="20" height="24" class="tok-en"/><text x="270" y="316" text-anchor="middle" class="mono">f</text>
+  <rect x="282" y="300" width="20" height="24" class="tok-en"/><text x="292" y="316" text-anchor="middle" class="mono">o</text>
+  <rect x="304" y="300" width="20" height="24" class="tok-en"/><text x="314" y="316" text-anchor="middle" class="mono">r</text>
+  <rect x="326" y="300" width="20" height="24" class="tok-en"/><text x="336" y="316" text-anchor="middle" class="mono">m</text>
+  <rect x="348" y="300" width="20" height="24" class="tok-en"/><text x="358" y="316" text-anchor="middle" class="mono">e</text>
+  <rect x="370" y="300" width="20" height="24" class="tok-en"/><text x="380" y="316" text-anchor="middle" class="mono">r</text>
+  <rect x="396" y="300" width="28" height="24" class="tok-zh"/><text x="410" y="316" text-anchor="middle" class="mono">模</text>
+  <rect x="428" y="300" width="28" height="24" class="tok-zh"/><text x="442" y="316" text-anchor="middle" class="mono">型</text>
+  <text x="64" y="346" class="txt">英文被拆成 9 个字母（N=15，错 1 字母 → <tspan font-weight="700" fill="#0F766E">CER = 6.7%</tspan>；但若全词</text>
+  <text x="64" y="364" class="txt">听成"康福默"则被放大惩罚，长英文词权重失衡）</text>
+
+  <!-- MER Box -->
+  <rect x="48" y="386" width="470" height="126" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.5" rx="10"/>
+  <text x="64" y="410" class="sec-title" fill="#3730A3">MER（中英混合错误率 · 中英混说推荐口径）</text>
+  <rect x="64" y="422" width="32" height="26" class="tok-zh"/><text x="80" y="439" text-anchor="middle" class="mono">请</text>
+  <rect x="102" y="422" width="32" height="26" class="tok-zh"/><text x="118" y="439" text-anchor="middle" class="mono">升</text>
+  <rect x="140" y="422" width="32" height="26" class="tok-zh"/><text x="156" y="439" text-anchor="middle" class="mono">级</text>
+  <rect x="178" y="422" width="32" height="26" class="tok-zh"/><text x="194" y="439" text-anchor="middle" class="mono">到</text>
+  <rect x="218" y="422" width="102" height="26" class="tok-err"/><text x="269" y="439" text-anchor="middle" class="mono">conformer</text>
+  <rect x="328" y="422" width="32" height="26" class="tok-zh"/><text x="344" y="439" text-anchor="middle" class="mono">模</text>
+  <rect x="366" y="422" width="32" height="26" class="tok-zh"/><text x="382" y="439" text-anchor="middle" class="mono">型</text>
+  <text x="64" y="470" class="txt">正则 <tspan class="mono">[a-z0-9]+|[\u4e00-\u9fff]</tspan>：中文按字、英文按词（N=7，<tspan font-weight="700" fill="#4338CA">MER = 14.3%</tspan>）</text>
+  <text x="64" y="492" class="txt">注意区分：jiwer 中的同名 MER 指 <tspan font-weight="700">Match Error Rate = (S+D+I)/(H+S+D+I)</tspan></text>
+
+  <!-- Right Panel: Levenshtein DP & Backtracking -->
+  <rect x="558" y="84" width="534" height="448" class="card"/>
+  <text x="578" y="114" class="sec-title">2. Wagner-Fischer 动态规划表与反向回溯（Backtracking）</text>
+  <text x="578" y="136" class="txt">示例：Ref = [把, 订, 单, 8801]   vs.   Hyp = [把, 订, 880, 单, 啊]</text>
+
+  <!-- Matrix Headers -->
+  <g transform="translate(588, 158)">
+    <!-- Column Headers (Hyp) -->
+    <text x="72" y="18" text-anchor="middle" class="mono">ε</text>
+    <text x="136" y="18" text-anchor="middle" class="mono">把</text>
+    <text x="200" y="18" text-anchor="middle" class="mono">订</text>
+    <text x="264" y="18" text-anchor="middle" class="mono">880</text>
+    <text x="328" y="18" text-anchor="middle" class="mono">单</text>
+    <text x="392" y="18" text-anchor="middle" class="mono">啊</text>
+
+    <!-- Row Headers (Ref) -->
+    <text x="20" y="50" text-anchor="middle" class="mono">ε</text>
+    <text x="20" y="92" text-anchor="middle" class="mono">把</text>
+    <text x="20" y="134" text-anchor="middle" class="mono">订</text>
+    <text x="20" y="176" text-anchor="middle" class="mono">单</text>
+    <text x="20" y="218" text-anchor="middle" class="mono">8801</text>
+
+    <!-- Row 0 -->
+    <rect x="42" y="28" width="60" height="38" class="cell-path"/><text x="72" y="51" text-anchor="middle" class="mono">0</text>
+    <rect x="106" y="28" width="60" height="38" class="cell"/><text x="136" y="51" text-anchor="middle" class="mono">1</text>
+    <rect x="170" y="28" width="60" height="38" class="cell"/><text x="200" y="51" text-anchor="middle" class="mono">2</text>
+    <rect x="234" y="28" width="60" height="38" class="cell"/><text x="264" y="51" text-anchor="middle" class="mono">3</text>
+    <rect x="298" y="28" width="60" height="38" class="cell"/><text x="328" y="51" text-anchor="middle" class="mono">4</text>
+    <rect x="362" y="28" width="60" height="38" class="cell"/><text x="392" y="51" text-anchor="middle" class="mono">5</text>
+
+    <!-- Row 1 (把) -->
+    <rect x="42" y="70" width="60" height="38" class="cell"/><text x="72" y="93" text-anchor="middle" class="mono">1</text>
+    <rect x="106" y="70" width="60" height="38" class="cell-path"/><text x="136" y="93" text-anchor="middle" class="mono" font-weight="700">0 OK</text>
+    <rect x="170" y="70" width="60" height="38" class="cell"/><text x="200" y="93" text-anchor="middle" class="mono">1</text>
+    <rect x="234" y="70" width="60" height="38" class="cell"/><text x="264" y="93" text-anchor="middle" class="mono">2</text>
+    <rect x="298" y="70" width="60" height="38" class="cell"/><text x="328" y="93" text-anchor="middle" class="mono">3</text>
+    <rect x="362" y="70" width="60" height="38" class="cell"/><text x="392" y="93" text-anchor="middle" class="mono">4</text>
+
+    <!-- Row 2 (订) -->
+    <rect x="42" y="112" width="60" height="38" class="cell"/><text x="72" y="135" text-anchor="middle" class="mono">2</text>
+    <rect x="106" y="112" width="60" height="38" class="cell"/><text x="136" y="135" text-anchor="middle" class="mono">1</text>
+    <rect x="170" y="112" width="60" height="38" class="cell-path"/><text x="200" y="135" text-anchor="middle" class="mono" font-weight="700">0 OK</text>
+    <rect x="234" y="112" width="60" height="38" class="cell-ins pulse"/><text x="264" y="135" text-anchor="middle" class="mono" font-weight="700">1 INS</text>
+    <rect x="298" y="112" width="60" height="38" class="cell"/><text x="328" y="135" text-anchor="middle" class="mono">2</text>
+    <rect x="362" y="112" width="60" height="38" class="cell"/><text x="392" y="135" text-anchor="middle" class="mono">3</text>
+
+    <!-- Row 3 (单) -->
+    <rect x="42" y="154" width="60" height="38" class="cell"/><text x="72" y="177" text-anchor="middle" class="mono">3</text>
+    <rect x="106" y="154" width="60" height="38" class="cell"/><text x="136" y="177" text-anchor="middle" class="mono">2</text>
+    <rect x="170" y="154" width="60" height="38" class="cell"/><text x="200" y="177" text-anchor="middle" class="mono">1</text>
+    <rect x="234" y="154" width="60" height="38" class="cell"/><text x="264" y="177" text-anchor="middle" class="mono">1</text>
+    <rect x="298" y="154" width="60" height="38" class="cell-path"/><text x="328" y="177" text-anchor="middle" class="mono" font-weight="700">1 OK</text>
+    <rect x="362" y="154" width="60" height="38" class="cell"/><text x="392" y="177" text-anchor="middle" class="mono">2</text>
+
+    <!-- Row 4 (8801) -->
+    <rect x="42" y="196" width="60" height="38" class="cell"/><text x="72" y="219" text-anchor="middle" class="mono">4</text>
+    <rect x="106" y="196" width="60" height="38" class="cell"/><text x="136" y="219" text-anchor="middle" class="mono">3</text>
+    <rect x="170" y="196" width="60" height="38" class="cell"/><text x="200" y="219" text-anchor="middle" class="mono">2</text>
+    <rect x="234" y="196" width="60" height="38" class="cell"/><text x="264" y="219" text-anchor="middle" class="mono">2</text>
+    <rect x="298" y="196" width="60" height="38" class="cell-del"/><text x="328" y="219" text-anchor="middle" class="mono">2</text>
+    <rect x="362" y="196" width="60" height="38" class="cell-sub pulse"/><text x="392" y="219" text-anchor="middle" class="mono" font-weight="700">2 SUB</text>
+
+    <!-- Animated Backtrack Path -->
+    <polyline points="72,47 136,89 200,131 264,131 328,173 392,215" class="path-line"/>
+  </g>
+
+  <!-- State Transition & Result Summary -->
+  <rect x="578" y="408" width="494" height="104" fill="#F8FAFC" stroke="#CBD5E1" rx="10"/>
+  <text x="594" y="432" class="sec-title">状态转移与回溯结果（从右下角 (m, n) 倒推至 (0, 0)）</text>
+  <text x="594" y="454" class="mono">dp[i][j] = min(dp[i-1][j-1]+c(SUB/OK), dp[i-1][j]+1(DEL), dp[i][j-1]+1(INS))</text>
+  <text x="594" y="478" class="txt">对齐路径：<tspan class="mono">把(OK) 订(OK) [_→880:INS] 单(OK) [8801→啊:SUB]</tspan></text>
+  <text x="594" y="500" class="txt">统计汇总：H=3, S=1, D=0, I=1, N=4 → <tspan font-weight="700" fill="#4338CA">MER = (1+0+1)/4 = 50.0%</tspan> · 复杂度 O(M·N)</text>
+</svg>
