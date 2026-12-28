@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="图 S6-1：端侧多设备形态声学算力光谱与端侧音频评测闭环">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; }
+      .card { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.5; rx: 14; }
+      .title { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 20px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 13px; fill: #475569; }
+      .sec-title { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 15px; font-weight: 700; fill: #1E293B; }
+      .txt { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 12px; fill: #334155; }
+      .mono { font-family: "Consolas", "SFMono-Regular", monospace; font-size: 12px; fill: #0F172A; }
+      .badge-bg { fill: #EEF2FF; stroke: #6366F1; stroke-width: 1.2; rx: 11; }
+      .badge-txt { font-family: "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #4338CA; }
+      .dev-1 { fill: #ECFEFF; stroke: #0891B2; stroke-width: 1.4; rx: 10; }
+      .dev-2 { fill: #EEF2FF; stroke: #6366F1; stroke-width: 1.4; rx: 10; }
+      .dev-3 { fill: #ECFDF5; stroke: #10B981; stroke-width: 1.4; rx: 10; }
+      .dev-4 { fill: #FEF3C7; stroke: #D97706; stroke-width: 1.4; rx: 10; }
+      .dev-5 { fill: #FFE4E6; stroke: #E11D48; stroke-width: 1.4; rx: 10; }
+      .flow-line { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 6 4; animation: dash 2s linear infinite; }
+      @keyframes dash { to { stroke-dashoffset: -20; } }
+      .pulse { animation: pulse 2.2s ease-in-out infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
+    </style>
+  </defs>
+
+  <rect width="1120" height="560" class="bg" rx="16"/>
+
+  <!-- Header -->
+  <rect x="28" y="20" width="118" height="24" class="badge-bg"/>
+  <text x="87" y="36" text-anchor="middle" class="badge-txt">专题一 · 图 S6-1</text>
+  <text x="160" y="39" class="title">端侧与嵌入式音频模型：五大设备形态物理差异与四维硬件评测体系</text>
+  <text x="28" y="64" class="subtitle">不同设备在拾音物理场、算力/内存预算与功耗散热约束上截然不同，决定了各自的必测指标与验收红线</text>
+
+  <!-- Left Panel: 5 Device Form Factors -->
+  <rect x="28" y="84" width="540" height="448" class="card"/>
+  <text x="48" y="114" class="sec-title">1. 五大典型端侧设备形态：从极低功耗到高噪复杂声场</text>
+
+  <rect x="48" y="130" width="500" height="68" class="dev-1"/>
+  <text x="64" y="152" class="sec-title" fill="#0E7490">① TWS 耳机 / 智能手表（MCU/DSP · KB~MB RAM）</text>
+  <text x="64" y="172" class="txt">声学：近耳/骨传导 + 强风噪 · 任务：KWS 唤醒 + 轻量 VAD/ANC</text>
+  <text x="64" y="190" class="txt">必测：<tspan font-weight="700">FA/24h &lt; 1 次</tspan> · 休眠/常驻 μA 级功耗 · Flash &lt; 500KB</text>
+
+  <rect x="48" y="208" width="500" height="68" class="dev-2"/>
+  <text x="64" y="230" class="sec-title" fill="#4338CA">② 智能眼镜 / AI 穿戴（轻 SoC · 紧贴头部散热极严）</text>
+  <text x="64" y="250" class="txt">声学：镜腿双/多麦定向拾音 + 户外风噪 · 任务：KWS + 轻量 ASR + 端云路由</text>
+  <text x="64" y="268" class="txt">必测：<tspan font-weight="700">30min 温升/热降频</tspan> · 电池续航 mAh/h · 蓝牙链路延迟</text>
+
+  <rect x="48" y="286" width="500" height="68" class="dev-3"/>
+  <text x="64" y="308" class="sec-title" fill="#047857">③ 智能手机离线（移动 NPU/CPU · GB 级 RAM）</text>
+  <text x="64" y="328" class="txt">声学：手持近场 · 任务：INT8/INT4 量化流式 ASR / 离线 TTS / 端侧小模型</text>
+  <text x="64" y="346" class="txt">必测：<tspan font-weight="700">量化退化 ΔMER/ΔSECS</tspan> · Peak RAM 防杀后台 · 冷启动耗时</text>
+
+  <rect x="48" y="364" width="500" height="68" class="dev-4"/>
+  <text x="64" y="386" class="sec-title" fill="#B45309">④ 智能音箱 / 家居 IoT（插电无续航焦虑 · 远场强混响）</text>
+  <text x="64" y="406" class="txt">声学：3~5m 远场 + 4~6 麦环形阵 + 自身大音量外放（极难双讲 AEC）</text>
+  <text x="64" y="424" class="txt">必测：<tspan font-weight="700">波束成形增益</tspan> · 播放音乐时双讲打断唤醒率 · 远场 FRR</text>
+
+  <rect x="48" y="442" width="500" height="72" class="dev-5"/>
+  <text x="64" y="464" class="sec-title" fill="#BE123C">⑤ 车载智能座舱（车规强 SoC · 最恶劣低频噪声与多音区）</text>
+  <text x="64" y="484" class="txt">声学：高速风噪/胎噪 + 四音区多人并发 · 任务：多音区 ASR + 离线控车</text>
+  <text x="64" y="504" class="txt">必测：<tspan font-weight="700">音区隔离准确率</tspan> · 隧道断网离线兜底 · 车噪下指令召回</text>
+
+  <!-- Right Panel: 4-Dimension Edge Eval Pipeline -->
+  <rect x="588" y="84" width="504" height="448" class="card"/>
+  <text x="608" y="114" class="sec-title">2. 端侧音频模型四维硬核评测与端云协同闭环</text>
+
+  <!-- Box 1: KWS DET -->
+  <rect x="608" y="132" width="464" height="84" fill="#F8FAFC" stroke="#CBD5E1" rx="10"/>
+  <text x="624" y="155" class="sec-title" fill="#0E7490">维度 A · 唤醒检测（KWS DET 曲线）</text>
+  <text x="624" y="176" class="txt">正样本（口音/远场/双讲）+ 24~72h 负样本（电视/广播/闲聊）</text>
+  <text x="624" y="196" class="mono">核心门禁：FRR (漏唤醒率) &lt; 3%  @  FA/24h ≤ 1.0 次</text>
+
+  <!-- Box 2: Quantization Audit -->
+  <rect x="608" y="230" width="464" height="84" fill="#F8FAFC" stroke="#CBD5E1" rx="10"/>
+  <text x="624" y="253" class="sec-title" fill="#4338CA">维度 B · 量化与蒸馏退化审计（FP32 → INT8 / INT4）</text>
+  <text x="624" y="274" class="txt">同一测试集配对对比：量化前后 MER 漂移、热词召回与音质损失</text>
+  <text x="624" y="294" class="mono">核心门禁：ΔMER ≤ +0.8% · ΔSECS ≤ -0.02 · 体积压缩 4x</text>
+
+  <!-- Box 3: Hardware & Thermal -->
+  <rect x="608" y="328" width="464" height="84" fill="#F8FAFC" stroke="#CBD5E1" rx="10"/>
+  <text x="624" y="351" class="sec-title" fill="#B45309">维度 C · 硬件资源、RTF 与 30 分钟热降频压测</text>
+  <text x="624" y="372" class="txt">监控冷启动加载、Peak RAM、CPU/NPU 占用与连续运行后的降频衰减</text>
+  <text x="624" y="392" class="mono">核心门禁：RTF(第30min) &lt; 0.35 · 无 OOM · 温升达标</text>
+
+  <!-- Box 4: Hybrid Routing -->
+  <rect x="608" y="426" width="464" height="88" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.5" rx="10" class="pulse"/>
+  <text x="624" y="449" class="sec-title" fill="#3730A3">维度 D · 端云协同路由与断网降级（Hybrid Fallback）</text>
+  <text x="624" y="470" class="txt">高置信度指令端侧直出（&lt;120ms 零流量）；低置信度/长尾无缝切云端</text>
+  <text x="624" y="492" class="mono">验收：端侧直出占比 × 综合准确 × 断网零崩溃（优雅降级）</text>
+
+  <!-- Connecting Animated Arrows -->
+  <path d="M 840 216 L 840 230 M 840 314 L 840 328 M 840 412 L 840 426" class="flow-line"/>
+</svg>

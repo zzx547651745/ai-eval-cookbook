@@ -1,6 +1,6 @@
-# 专题一：音频与语音模型全栈评测专项（S1–S5）
+# 专题一：音频与语音模型全栈评测专项（S1–S7）
 
-> 从声学物理信号与神经网络音频表征出发，系统覆盖 **语音识别（ASR）与说话人分离、语音翻译（ST）、语音合成（TTS）与声音克隆、原生全双工端到端语音大模型（Full-Duplex S2S）** 四大核心赛道。每一章均遵循 **「模型特征与典型故障 → 数据集准备与切片 → 核心指标定义 → 端到端评测流程与零依赖可运行实验」** 的闭环叙事。
+> 从声学物理信号与神经网络音频表征出发，系统覆盖 **语音识别（ASR）与说话人分离、语音翻译（ST）、语音合成（TTS）与声音克隆、原生全双工端到端语音大模型（Full-Duplex S2S）、端侧与嵌入式多设备音频模型（On-Device / Edge）以及广义音频理解与音乐音效生成（SED / LALM / Music）** 六大核心赛道。每一章均遵循 **「模型特征与典型故障 → 数据集准备与切片 → 底层指标原理与工程实现方案 → 零依赖可运行实验」** 的闭环叙事。
 
 ---
 
@@ -21,12 +21,14 @@
 | **[第 S3 章](./s03-speech-translation-eval.md)** | **语音翻译（ST）与同声传译模型评测专项**：级联（ASR+MT）vs 端到端 ST、Clipped N-gram BLEU-4 与 SacreBLEU 冻结签名、`chrF++`（$F_{\beta=2}$）、COMET 语义评测、Oracle-MT 级联归因与同传 `AL / LAAL` 轨迹计算 | [图 S3-1](./assets/s03/fig_s3_1_cascade_vs_e2e_st.svg) | [`s03_speech_translation_eval.py`](./s03_speech_translation_eval.py) |
 | **[第 S4 章](./s04-tts-and-voice-cloning-eval.md)** | **语音合成（TTS）与声音克隆模型评测专项**：FastSpeech/VITS vs Codec LM vs Flow Matching、6 大高危切片、回环 CER + 时长异常守卫、声纹余弦相似度 `SECS`、UTMOS、P95 TTFB/RTF 与 `-23 LUFS` 双盲 CMOS 精确符号检验 | [图 S4-1](./assets/s04/fig_s4_1_tts_subjective_objective_eval.svg) | [`s04_tts_eval_pipeline.py`](./s04_tts_eval_pipeline.py) |
 | **[第 S5 章](./s05-full-duplex-s2s-eval.md)** | **全双工端到端语音大模型（Full-Duplex S2S）评测专项**：级联 vs 原生全双工五大故障、10ms 帧级三轨能量事件提取（TTFA/Barge-in/False Barge-in）、AEC 回声隔离、Audio-as-a-Judge 副语言对齐与声纹防伪等错误率 `EER` | [图 S5-1](./assets/s05/fig_s5_1_full_duplex_timeline_eval.svg) | [`s05_full_duplex_eval.py`](./s05_full_duplex_eval.py) |
+| **[第 S6 章](./s06-on-device-and-edge-audio-eval.md)** | **端侧与嵌入式音频模型评测专项**：按声学物理场与硬件约束区分五大设备形态（TWS/手表、智能眼镜、手机离线、智能音箱、车载座舱），精讲 KWS DET 曲线（`FRR @ FA/24h`）、FP32→INT8/INT4 量化退化、30 分钟热降频压测与端云协同路由 | [图 S6-1](./assets/s06/fig_s6_1_edge_audio_devices_and_eval.svg) | [`s06_on_device_audio_eval.py`](./s06_on_device_audio_eval.py) |
+| **[第 S7 章](./s07-general-audio-and-music-eval.md)** | **广义音频理解、环境音事件与音乐生成评测专项**：声音事件检测（SED 多标签 `mAP` 与时间 `IoU / Event-F1`）、通用音频理解大模型（`MMAU` 与 `Audio-Off` 去先验盲测）、音乐与音效生成（`FAD` 分布距离、`CLAP Score`、BPM 与音频指纹查重） | [图 S7-1](./assets/s07/fig_s7_1_general_audio_and_music_eval.svg) | [`s07_general_audio_and_music_eval.py`](./s07_general_audio_and_music_eval.py) |
 
 > **配套工程模板**：[`templates/audio_eval_matrix_template.md`](../templates/audio_eval_matrix_template.md) —— 可直接复制到团队评审文档中的音频模型全栈选型与上线门禁模板。
 
 ---
 
-## 一键运行本专题全部 5 个零依赖实验
+## 一键运行本专题全部 7 个零依赖实验
 
 本专题所有实操脚本均仅使用 Python 标准库（无需 GPU、无需安装重型音频依赖或 API Key），在仓库根目录即可直接执行：
 
@@ -36,6 +38,8 @@ python special-01-audio-and-speech-evals/s02_asr_wer_cer_eval.py
 python special-01-audio-and-speech-evals/s03_speech_translation_eval.py
 python special-01-audio-and-speech-evals/s04_tts_eval_pipeline.py
 python special-01-audio-and-speech-evals/s05_full_duplex_eval.py
+python special-01-audio-and-speech-evals/s06_on_device_audio_eval.py
+python special-01-audio-and-speech-evals/s07_general_audio_and_music_eval.py
 ```
 
 ---
