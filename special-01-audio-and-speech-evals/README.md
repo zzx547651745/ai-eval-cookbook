@@ -44,11 +44,23 @@ python special-01-audio-and-speech-evals/s07_general_audio_and_music_eval.py
 
 ---
 
-## 核心参考课程与关联文献
+## 核心参考课程、仓库译注与前沿音频评测基准全景索引
 
 - **APXML 语音识别基础与应用专题课程**：
   - [Introduction to Speech Recognition（语音识别导论）](https://apxml.com/zh/courses/introduction-to-speech-recognition)
   - [Applied Speech Recognition（应用语音识别）](https://apxml.com/zh/courses/applied-speech-recognition)
-- **本仓库关联阅读**：
+- **本仓库关联章节与中文论文精译**：
   - [Ch 14 · 实时语音与多模态交互 Agent](../04-agent-evals-playbook/ch14-voice-and-multimodal-agents.md)
-  - [VoiceBench：大模型语音助手多维评测基准（中文译注）](../references/03-agent-benchmarks/25-VoiceBench-大模型语音助手多维评测基准.md)
+  - [#25 VoiceBench：大模型语音助手多维评测基准（中文全译）](../references/03-agent-benchmarks/25-VoiceBench-大模型语音助手多维评测基准.md)
+  - [#61 HalluFDB：全双工语音对话模型幻觉与交互行为评测基准（中文精译）](../references/03-agent-benchmarks/61-HalluFDB-全双工语音对话模型幻觉与交互行为基准.md)
+  - [#62 NextDuplex：中文电话客服全双工语音智能体三层评测基准（中文精译）](../references/03-agent-benchmarks/62-NextDuplex-中文电话客服全双工语音智能体三层评测基准.md)
+
+### 前沿音频评测基准速查表（按赛道归类）
+
+| 赛道 | 基准 / 框架 | 核心特色与方法论 | 直达链接 |
+| :--- | :--- | :--- | :--- |
+| **全双工 S2S（S5）** | **HalluFDB** (2026) | 中英 2,000 条 Attack–Control 配对；开口时刻证据对齐 + 内容/行为双裁判 + 主动沉默 BCR | [arXiv:2612.08536](https://arxiv.org/abs/2612.08536) · [GitHub](https://github.com/QwenAudio/FunResearch/tree/main/HalluFDB) |
+| **全双工 S2S（S5）** | **NextDuplex** (2026) | 8kHz 中文电话客服三层框架：P1 组件 → P2 300 条固定前缀双轨探针（1.5s SLA）→ P3 四重门禁沙箱 | [arXiv:2612.39541](https://arxiv.org/abs/2612.39541) · [GitHub](https://github.com/zhivita/NextDuplex) · [HF Dataset](https://huggingface.co/datasets/ZhiVita/NextDuplex) |
+| **全双工 S2S（S5）** | **Full-Duplex-Bench / URO-Bench / SD-Eval** | 重叠交互四场景、WebRTC 实时工具评测、理解/推理/口语三维与副语言评测 | [VoiceBench 译注](../references/03-agent-benchmarks/25-VoiceBench-大模型语音助手多维评测基准.md) |
+| **TTS 与克隆（S4）** | **Seed-TTS-Eval / EmergentTTS-Eval / TTS Arena** | 零样本克隆工业标尺（回环 WER+WavLM-SV）、LALM 韵律裁判与 Bradley-Terry Elo 众包双盲 | — |
+| **广义音频（S7）** | **MMAU / AIR-Bench / Dynamic-SUPERB-2 / MMSU** | 语音+环境音+音乐三域推理、180 项零样本音频指令与感知/推理语言学分层 | — |

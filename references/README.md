@@ -1,6 +1,6 @@
-# AI 模型与 Agent 评测核心参考文献中文译注库（共 60 篇）
+# AI 模型与 Agent 评测核心参考文献中文译注库（共 62 篇）
 
-本目录收录《AI 模型与 Agent 评测全栈实战指南》配套的 **44 篇权威学术论文（全量核验 arXiv 官方元信息与摘要忠实中译 + 核心方法论精读）** 与 **16 篇大模型厂商、知名 AI 大佬、AI 大厂工程指南及开放标准（核心内容中文精译）**。每篇独立成文，均附**已核实的原文直链**（论文另附 PDF / 开源仓库链接）及对应教程章节映射。
+本目录收录《AI 模型与 Agent 评测全栈实战指南》配套的 **46 篇权威学术论文（全量核验 arXiv 官方元信息与摘要忠实中译 + 核心方法论精读）** 与 **16 篇大模型厂商、知名 AI 大佬、AI 大厂工程指南及开放标准（核心内容中文精译）**。每篇独立成文，均附**已核实的原文直链**（论文另附 PDF / 开源仓库链接）及对应教程章节映射。
 
 ---
 
@@ -42,7 +42,7 @@
 
 ---
 
-### 三、全谱系 Agent 与领域标杆基准（`03-agent-benchmarks/`，16 篇）
+### 三、全谱系 Agent 与领域标杆基准（`03-agent-benchmarks/`，18 篇）
 
 | 编号 | 中文译注文档 | 原文链接 | 对应章节 |
 | :-: | :--- | :--- | :--- |
@@ -62,6 +62,8 @@
 | 27 | [LoCoMo：LLM 智能体超长期对话记忆评测](./03-agent-benchmarks/27-LoCoMo-LLM智能体超长期对话记忆评测.md) | https://arxiv.org/abs/2402.17753 | Ch 15 |
 | 51 | [OpenAI HealthBench：262 位医生编写原子 Rubric 的医疗基准](./03-agent-benchmarks/51-OpenAI-HealthBench-262位医生编写Rubric的医疗大模型评测.md) | https://arxiv.org/abs/2505.08775 | Ch 06, Ch 10 |
 | 52 | [METR：衡量 AI 完成长软件任务的 50% 时间视界](./03-agent-benchmarks/52-METR-Measuring-AI-Ability-to-Complete-Long-Tasks-AI长任务自主时间视界.md) | https://arxiv.org/abs/2503.14499 | Ch 11, Ch 17 |
+| 61 | [HalluFDB：全双工语音对话模型幻觉与交互行为评测基准（QwenAudio / 清华）](./03-agent-benchmarks/61-HalluFDB-全双工语音对话模型幻觉与交互行为基准.md) | https://arxiv.org/abs/2612.08536 | 专题一 S5, Ch 14 |
+| 62 | [NextDuplex：中文电话客服全双工语音智能体三层评测基准（ZhiVita）](./03-agent-benchmarks/62-NextDuplex-中文电话客服全双工语音智能体三层评测基准.md) | https://arxiv.org/abs/2612.39541 | 专题一 S5, Ch 14 |
 
 ---
 

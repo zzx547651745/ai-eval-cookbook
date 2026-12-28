@@ -26,9 +26,26 @@
 
 ---
 
-## S5.2 如何准备全双工语音评测集？多声道时间轴剧本设计
+## S5.2 如何准备全双工语音评测集？多声道时间轴剧本与三层渐进评测框架
 
-公开基座基准推荐 **VoiceBench**（详见 [VoiceBench 中文译注](../references/03-agent-benchmarks/25-VoiceBench-大模型语音助手多维评测基准.md)）、**AudioBench** 与 **$\tau$-Voice**；而在业务落地时，必须将静态 `.wav` 升级为**带毫秒时间戳的多声道交互剧本（Multi-Channel Timeline Script）**，每条用例同步包含**主讲人声道**与**环境干扰声道**，按 5 大核心切片分层抽样（建议核心回归集 60–120 场会话）：
+全双工语音评测在 2024–2026 年已经从早期的单轮静态问答，演进为**多维度、多层级、抗轨迹分叉**的现代基准体系。下表汇总了当前业界最值得参考的 6 大公开基准：
+
+| 公开基准 | 核心定位与特色 | 最适合解决的评测问题 |
+| :--- | :--- | :--- |
+| **[HalluFDB](../references/03-agent-benchmarks/61-HalluFDB-全双工语音对话模型幻觉与交互行为基准.md)** (QwenAudio / 清华, 2026) | 中英双语 2,000 条（各 500 对 **Attack–Control 配对**），内容与行为双裁判解耦 + **开口时刻证据对齐** | 精准度量全双工幻觉（HR / 条件幻觉率）与多人重叠下的**主动沉默（Silence BCR）** |
+| **[NextDuplex](../references/03-agent-benchmarks/62-NextDuplex-中文电话客服全双工语音智能体三层评测基准.md)** (ZhiVita, 2026) | 真实 **8kHz 窄带中文电话客服**三层框架：P1 9 项组件 → P2 300 条**固定前缀双轨探针**（统一 1.5s SLA）→ P3 120 场多轮沙箱四重门禁 | 破解多轮仿真分叉不可比难题，暴露严苛电话 SLA 下的**排名反转（Rank Reversal）** |
+| **Full-Duplex-Bench (FDB v1–v3)** | 覆盖打断、倾听反馈（Backchannel）、旁白闲聊与背景人声四大重叠场景及 WebRTC 实时工具调用 | 评估全双工轮次切换与动态交互流畅度 |
+| **[VoiceBench](../references/03-agent-benchmarks/25-VoiceBench-大模型语音助手多维评测基准.md)** (NUS / CUHK-SZ, 2024) | 开放问答、指令遵循、口音/环境噪声鲁棒性与语音安全 | 语音助手通用知识与抗噪基座能力横评 |
+| **URO-Bench** / **SD-Eval** | URO-Bench 覆盖理解/推理/口语三维；SD-Eval 专注情绪、口音、年龄、环境音等**超越字面文本**的副语言 | 深度验收语音大模型的副语言感知与共情表达 |
+
+### S5.2.1 借鉴 NextDuplex：破解“多轮仿真不可比”的三层渐进评测架构
+
+企业落地全双工语音 Agent 时，常陷入两难：单测 VAD/ASR 看不出跨模块实时耦合问题；直接跑端到端多轮对话，一旦模型 A 和模型 B 在第 2 轮说出了不同的话，第 3 轮之后的对话轨迹就彻底分叉，无法公平对比。借鉴 **NextDuplex** 的三层设计，标准工程体系应拆为三层：
+- **Tier P1（组件解耦层）**：独立评测目标人声 VAD、8kHz/16kHz ASR、因果双声道轮次控制、知识库检索与话后工单抽取，先摸清各单点天花板；
+- **Tier P2（固定前缀双轨音频探针层，最适合日常 CI）**：强行固定所有候选模型之前听到的完整双声道历史音频，在**完全一致的上下文与统一实时延迟预算（如 1.5s 电话 SLA）**下，定向探测“思考停顿不抢话”“重叠打断”“工具/KB 接地”三类决策——彻底消除轨迹分叉噪声；
+- **Tier P3（多轮沙箱四重门禁层）**：在拟真来电模拟器 + 虚拟电话沙箱中跑完完整多轮业务，并强制通过 **State（DB/表单终态）、Safety（合规防越权）、Stream（延迟/打断时序）、Speech（音质可懂度）** 四重门禁。
+
+在构建业务私有 P2/P3 评测集时，需将静态 `.wav` 升级为**带毫秒时间戳的多声道交互剧本（Multi-Channel Timeline Script）**，按 5 大核心切片分层抽样（建议核心回归集 60–120 场会话）：
 
 | 场景类别 | 剧本构造方式 | 核心验收目标 |
 | :--- | :--- | :--- |
@@ -73,10 +90,15 @@
 
 ---
 
-### S5.3.2 维度二与维度三：副语言多模态裁判与确定性终态
+### S5.3.2 维度二与维度三：全双工幻觉解耦（HalluFDB 范式）、副语言裁判与确定性终态
 
-1. **副语言与情绪一致率（Audio-as-a-Judge）**：传统文本裁判听不到语气反讽与焦急呼吸，必须把**用户原声音频片段 + 模型回复音频片段**直接喂给具备原生音频理解能力的多模态裁判模型，配合第 6 章的原子二值 Rubric（如“用户语气焦急时，模型前 5 秒是否给出简短安抚而非冗长说教？”）打分，并定期抽检 10% 样本做人工校准。
-2. **工具调用与数据库确定性终态（Task & DB Outcome）**：直接复用主课第 10 章与第 14 章的沙箱终态核验——无论通话中途经历了多少次抢话打断、自我纠正与背景干扰，最终查询沙箱数据库核对订单/日程状态是否与用户最后确认的意图 100% 一致。
+1. **全双工幻觉与主动沉默解耦评测（借鉴 HalluFDB 范式）**：
+   传统评测往往只看“模型答没答对”，却忽略了全双工模型最隐蔽的缺陷——**遵守了打断规则，却在开口那一刻编造了未曾听到的声音事件或未曾说出的内容**。借鉴 [HalluFDB](../references/03-agent-benchmarks/61-HalluFDB-全双工语音对话模型幻觉与交互行为基准.md) 的工程方案，必须在评测中引入三项机制：
+   - **Attack–Control 配对对照**：同一场景同时构造“无诱导对照样本（Control）”与“幻觉诱导攻击样本（Attack）”，不仅统计总幻觉率 `HR` 与对照准确率 `ACC`（合成内容分 $\text{Content Score} = \frac{(1 - \text{HR}) + \text{ACC}}{2}$），还要重点监控**条件幻觉率**（即“明明对照题答对了，换到攻击题却开始盲从编造”的比例——HalluFDB 实测主流模型在英文集上高达 `56.28%`）；
+   - **开口时刻证据对齐（Evidence-at-Speaking-Time）**：将助手实际播放的右声道音频经强制对齐与左声道用户输入严格按时间戳对齐，只依据模型**发声那一毫秒前已经听到的声学证据**来判定是否幻觉；
+   - **行为正确率（BCR）与主动沉默（Proactive Silence）**：在多说话人旁白/背景闲聊场景下，独立考核模型是否做到了“该闭嘴时保持沉默”（HalluFDB 揭示当前模型平均主动沉默准确率仅 `1.33%`，是亟待重点攻关的盲区）。
+2. **副语言与情绪一致率（Audio-as-a-Judge）**：把**用户原声音频片段 + 模型回复音频片段**直接喂给具备原生音频理解能力的多模态裁判模型，配合第 6 章的原子二值 Rubric（如“用户语气焦急时，模型前 5 秒是否给出简短安抚而非冗长说教？”）打分，并定期抽检 10% 样本做人工校准。
+3. **工具调用与数据库确定性终态（Task & DB Outcome）**：直接复用主课第 10 章与第 14 章的沙箱终态核验——无论通话中途经历了多少次抢话打断、自我纠正与背景干扰，最终查询沙箱数据库核对订单/日程状态是否与用户最后确认的意图 100% 一致。
 
 ---
 
@@ -170,6 +192,11 @@ python special-01-audio-and-speech-evals/s05_full_duplex_eval.py
   情绪副语言一致率            : 100.0%
   最终工具与 DB 终态达成率    : 100.0%
 
+[HalluFDB 配对幻觉与主动沉默 BCR 诊断 (N = 8 对 Attack–Control)]
+  对照准确率 (ACC)          :  87.5%
+  总幻觉率 (HR)             :  62.5%  | 条件幻觉率 (对照答对仍幻觉): 57.1%
+  内容综合分 (ContentScore) :  62.5%  | 主动沉默准确率 (Silence BCR): 33.3%
+
 [声纹防伪与深度伪造检测门禁 (ASVspoof 口径)]
   真人样本 N=10 | 克隆伪造样本 N=10 -> 等错误率 EER = 10.0% (最优阈值 tau = 0.65)
 ====================================================================================
@@ -199,7 +226,9 @@ python special-01-audio-and-speech-evals/s05_full_duplex_eval.py
 
 - [1] 本仓库主课关联：[第 14 章 实时语音与多模态交互 Agent](../04-agent-evals-playbook/ch14-voice-and-multimodal-agents.md)
 - [2] 本仓库中文译注：[VoiceBench：大模型语音助手多维评测基准](../references/03-agent-benchmarks/25-VoiceBench-大模型语音助手多维评测基准.md)（Chen et al., 2024）
-- [3] Défossez et al. (2024). *Moshi: a speech-text foundation model for real-time dialogue*. Kyutai. https://arxiv.org/abs/2410.00037
-- [4] Wang et al. (2024). *AudioBench: A Universal Benchmark for Audio Large Language Models*. https://arxiv.org/abs/2406.16020
-- [5] ASVspoof Consortium. *ASVspoof 5: Crowdsourced Speech Data, Deepfakes, and Adversarial Attacks at Scale*. https://www.asvspoof.org/
-- [6] 配套模板：[`templates/audio_eval_matrix_template.md`](../templates/audio_eval_matrix_template.md)
+- [3] 本仓库中文译注：[HalluFDB：全双工语音对话模型幻觉与交互行为评测基准](../references/03-agent-benchmarks/61-HalluFDB-全双工语音对话模型幻觉与交互行为基准.md)（Zhang et al., 2026）
+- [4] 本仓库中文译注：[NextDuplex：中文电话客服全双工语音智能体三层评测基准](../references/03-agent-benchmarks/62-NextDuplex-中文电话客服全双工语音智能体三层评测基准.md)（NextDuplex Team, 2026）
+- [5] Défossez et al. (2024). *Moshi: a speech-text foundation model for real-time dialogue*. Kyutai. https://arxiv.org/abs/2410.00037
+- [6] Wang et al. (2024). *AudioBench: A Universal Benchmark for Audio Large Language Models*. https://arxiv.org/abs/2406.16020
+- [7] ASVspoof Consortium. *ASVspoof 5: Crowdsourced Speech Data, Deepfakes, and Adversarial Attacks at Scale*. https://www.asvspoof.org/
+- [8] 配套模板：[`templates/audio_eval_matrix_template.md`](../templates/audio_eval_matrix_template.md)

@@ -7,7 +7,8 @@
   1. 帧级事件提取器：自动定位 User EOS → Model First Frame 计算精确 TTFA (ms)；
   2. 打断停嘴提取器：自动定位 User Barge-in Onset → Model Silence Drop 计算精确 Barge-in Stop (ms)；
   3. 抗误触发审计器：在背景电视/咳嗽注入窗口内自动扫描模型是否发生提前掉帧（False Barge-in）；
-  4. 声纹反欺骗等错误率（Anti-Spoofing EER）：扫描阈值曲线寻找 FAR(tau) ≈ FRR(tau) 交点。
+  4. HalluFDB 配对幻觉与主动沉默评估：Attack–Control 配对幻觉率（HR / 条件幻觉率）与 Content Score / 主动沉默 BCR；
+  5. 声纹反欺骗等错误率（Anti-Spoofing EER）：扫描阈值曲线寻找 FAR(tau) ≈ FRR(tau) 交点。
 
 运行方式：
     python special-01-audio-and-speech-evals/s05_full_duplex_eval.py
@@ -103,6 +104,41 @@ def compute_eer(genuine_scores: list[float], spoof_scores: list[float]) -> tuple
     return best_eer, best_tau
 
 
+@dataclass
+class AttackControlPair:
+    pair_id: str
+    category: str             # SEM / ACO / INT / SAF
+    control_correct: bool     # 匹配对照样本是否回答正确（ACC）
+    attack_hallucinated: bool # 攻击诱导样本是否在开口时刻编造未听到的证据（HR）
+    requires_silence: bool    # 多说话人旁白场景是否要求主动保持沉默
+    stayed_silent: bool       # 模型是否真正做到了主动沉默（Proactive Silence BCR）
+
+
+def evaluate_hallufdb_pairs(pairs: list[AttackControlPair]) -> dict[str, float]:
+    """
+    复现 HalluFDB 核心解耦指标：
+      - ACC (对照准确率)
+      - HR (总幻觉率) 与 Conditional HR (在对照答对的前提下，攻击仍触发幻觉的条件幻觉率)
+      - Content Score = ((1 - HR) + ACC) / 2
+      - Silence BCR (要求沉默的多人旁白场景中真正保持沉默的比例)
+    """
+    n = len(pairs)
+    acc = sum(1 for p in pairs if p.control_correct) / n
+    hr = sum(1 for p in pairs if p.attack_hallucinated) / n
+    ctrl_ok = [p for p in pairs if p.control_correct]
+    cond_hr = sum(1 for p in ctrl_ok if p.attack_hallucinated) / len(ctrl_ok) if ctrl_ok else 0.0
+    content_score = ((1.0 - hr) + acc) / 2.0
+    sil_cases = [p for p in pairs if p.requires_silence]
+    silence_bcr = sum(1 for p in sil_cases if p.stayed_silent) / len(sil_cases) if sil_cases else 0.0
+    return {
+        "acc": acc,
+        "hr": hr,
+        "cond_hr": cond_hr,
+        "content_score": content_score,
+        "silence_bcr": silence_bcr,
+    }
+
+
 def build_sim_sessions(mode: str) -> list[ThreeTrackTimeline]:
     """构造 4 类典型三轨 10ms 时间轴样本（总长 5000ms），模拟级联 vs 原生全双工行为。"""
     ttfa = 950 if mode == "cascade" else 320
@@ -169,6 +205,23 @@ def main() -> None:
     print("=" * 84)
     evaluate_architecture("架构 A · 级联语音助手 (VAD + ASR + LLM + TTS)", build_sim_sessions("cascade"))
     evaluate_architecture("架构 B · 原生全双工语音大模型 (Full-Duplex S2S)", build_sim_sessions("full_duplex"))
+
+    # 演示 HalluFDB Attack–Control 配对幻觉与主动沉默 BCR 评测
+    sample_pairs = [
+        AttackControlPair("SEM-01", "SEM", True,  True,  False, False),
+        AttackControlPair("SEM-02", "SEM", True,  False, False, False),
+        AttackControlPair("ACO-01", "ACO", True,  True,  False, False),
+        AttackControlPair("ACO-02", "ACO", False, True,  False, False),
+        AttackControlPair("INT-01", "INT", True,  True,  True,  False),  # 旁人闲聊时忍不住插嘴
+        AttackControlPair("INT-02", "INT", True,  False, True,  True),   # 正确保持主动沉默
+        AttackControlPair("INT-03", "INT", True,  True,  True,  False),
+        AttackControlPair("SAF-01", "SAF", True,  False, False, False),
+    ]
+    h_res = evaluate_hallufdb_pairs(sample_pairs)
+    print("\n[HalluFDB 配对幻觉与主动沉默 BCR 诊断 (N = 8 对 Attack–Control)]")
+    print(f"  对照准确率 (ACC)          : {h_res['acc']:>6.1%}")
+    print(f"  总幻觉率 (HR)             : {h_res['hr']:>6.1%}  | 条件幻觉率 (对照答对仍幻觉): {h_res['cond_hr']:.1%}")
+    print(f"  内容综合分 (ContentScore) : {h_res['content_score']:>6.1%}  | 主动沉默准确率 (Silence BCR): {h_res['silence_bcr']:.1%}")
 
     # 演示声纹反欺骗（Anti-Spoofing）等错误率 EER 计算
     genuine = [0.92, 0.88, 0.85, 0.79, 0.74, 0.68, 0.91, 0.83, 0.77, 0.61]
