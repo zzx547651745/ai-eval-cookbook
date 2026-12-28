@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="图 S8-1：声纹提取与 AS-Norm 校准链路及 EER/minDCF/SASV 评测原理">
+  <defs>
+    <style>
+      .bg { fill: #F8FAFC; }
+      .card { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.5; rx: 14; }
+      .title { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 20px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 13px; fill: #475569; }
+      .sec-title { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 15px; font-weight: 700; fill: #1E293B; }
+      .txt { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 12px; fill: #334155; }
+      .mono { font-family: "Consolas", "SFMono-Regular", monospace; font-size: 11.5px; fill: #0F172A; }
+      .badge-bg { fill: #EEF2FF; stroke: #6366F1; stroke-width: 1.2; rx: 11; }
+      .badge-txt { font-family: "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #4338CA; }
+      .box-in { fill: #ECFEFF; stroke: #0891B2; stroke-width: 1.4; rx: 9; }
+      .box-enc { fill: #EEF2FF; stroke: #6366F1; stroke-width: 1.5; rx: 9; }
+      .box-norm { fill: #ECFDF5; stroke: #10B981; stroke-width: 1.5; rx: 9; }
+      .box-spoof { fill: #FFE4E6; stroke: #E11D48; stroke-width: 1.5; rx: 9; }
+      .flow-line { fill: none; stroke: #4F46E5; stroke-width: 2.2; stroke-dasharray: 6 4; animation: dash 1.8s linear infinite; }
+      @keyframes dash { to { stroke-dashoffset: -20; } }
+      .pulse { animation: pulse 2.2s ease-in-out infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+    </style>
+  </defs>
+
+  <rect width="1120" height="560" class="bg" rx="16"/>
+
+  <!-- Header -->
+  <rect x="28" y="20" width="118" height="24" class="badge-bg"/>
+  <text x="87" y="36" text-anchor="middle" class="badge-txt">专题一 · 图 S8-1</text>
+  <text x="160" y="39" class="title">声纹对比（Speaker Verification）工业方案与 EER / minDCF / SASV 评测原理</text>
+  <text x="28" y="64" class="subtitle">从深度声纹嵌入（ECAPA-TDNN / CAM++ / WavLM-SV）到 AS-Norm 分数校准，再到高安全场景的 minDCF 与联合防伪 SASV</text>
+
+  <!-- Left Panel: Voiceprint Comparison Pipeline -->
+  <rect x="28" y="84" width="520" height="448" class="card"/>
+  <text x="48" y="114" class="sec-title">1. 工业级 1:1 声纹对比与联合防伪（SASV）架构</text>
+
+  <!-- Inputs -->
+  <rect x="48" y="132" width="224" height="54" class="box-in"/>
+  <text x="160" y="155" text-anchor="middle" class="sec-title" fill="#0E7490">注册语音 (Enrollment)</text>
+  <text x="160" y="174" text-anchor="middle" class="txt">3~10s 本人基准音频</text>
+
+  <rect x="304" y="132" width="224" height="54" class="box-in"/>
+  <text x="416" y="155" text-anchor="middle" class="sec-title" fill="#0E7490">待测语音 (Trial)</text>
+  <text x="416" y="174" text-anchor="middle" class="txt">跨信道 / 短语音 / 潜在克隆音</text>
+
+  <!-- Arrows down -->
+  <path d="M 160 186 L 160 212 M 416 186 L 416 212" class="flow-line"/>
+
+  <!-- Shared Embedding Backbone -->
+  <rect x="48" y="212" width="480" height="76" class="box-enc"/>
+  <text x="288" y="236" text-anchor="middle" class="sec-title" fill="#3730A3">共享声纹编码器（AAM-Softmax 超球面间隔训练）</text>
+  <text x="288" y="257" text-anchor="middle" class="txt">主流方案：ECAPA-TDNN（均衡标杆） · CAM++（中文快稳） · ResNet · WavLM-SV（泛化强）</text>
+  <text x="288" y="276" text-anchor="middle" class="mono">输出 L2 归一化说话人嵌入向量：e_enroll, e_trial ∈ R^192 / R^256</text>
+
+  <path d="M 288 288 L 288 314" class="flow-line"/>
+
+  <!-- Scoring + AS-Norm -->
+  <rect x="48" y="314" width="480" height="90" class="box-norm"/>
+  <text x="64" y="338" class="sec-title" fill="#047857">后端打分 + AS-Norm 跨信道分数校准（核心工程提分点）</text>
+  <text x="64" y="359" class="mono">s_raw = cos(e_enroll, e_trial)  (或 PLDA 信道补偿打分)</text>
+  <text x="64" y="380" class="mono">s_ASNorm = 0.5 * [(s_raw - μ_e)/σ_e + (s_raw - μ_t)/σ_t]</text>
+  <text x="64" y="397" class="txt">借助 Cohort 冒认库 Top-K 统计量消除电话/手机信道与个人音色基线漂移</text>
+
+  <path d="M 288 404 L 288 428" class="flow-line"/>
+
+  <!-- SASV Anti-Spoofing Fusion -->
+  <rect x="48" y="428" width="480" height="84" class="box-spoof pulse"/>
+  <text x="64" y="452" class="sec-title" fill="#BE123C">联合反欺骗门禁（SASV：SV 声纹确认 + CM 防深度伪造）</text>
+  <text x="64" y="473" class="txt">仅用 SV 极易被 3 秒声音克隆攻破；融合反欺骗模块（AASIST / RawNet2）后</text>
+  <text x="64" y="494" class="mono">同时拦截“真人冒充（Impostor）”与“克隆伪造（Spoof）”→ SASV-EER</text>
+
+  <!-- Right Panel: Score Distributions & Threshold Metrics -->
+  <rect x="568" y="84" width="524" height="448" class="card"/>
+  <text x="588" y="114" class="sec-title">2. 分数分布、阈值权衡与三大核心指标（EER / minDCF / 定点 FRR）</text>
+
+  <!-- Distribution Chart Area -->
+  <rect x="588" y="132" width="484" height="220" fill="#F8FAFC" stroke="#E2E8F0" rx="10"/>
+  <!-- Axes -->
+  <line x1="615" y1="316" x2="1050" y2="316" stroke="#64748B" stroke-width="1.5"/>
+  <text x="1046" y="336" text-anchor="end" class="txt">相似度得分 s</text>
+  <text x="620" y="152" class="txt">样本密度</text>
+
+  <!-- Impostor Curve (Left - Blue/Amber) -->
+  <path d="M 625 316 Q 690 310 730 220 Q 765 145 800 220 Q 840 310 905 316 Z" fill="#FEF3C7" fill-opacity="0.7" stroke="#D97706" stroke-width="2"/>
+  <text x="735" y="162" text-anchor="middle" class="txt" fill="#B45309" font-weight="700">冒充者分布</text>
+  <text x="735" y="177" text-anchor="middle" class="txt" fill="#B45309">(Non-target)</text>
+
+  <!-- Spoof Curve (Middle-Right dashed red) -->
+  <path d="M 760 316 Q 820 310 860 245 Q 890 198 920 245 Q 955 310 995 316" fill="none" stroke="#E11D48" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="890" y="192" text-anchor="middle" class="txt" fill="#BE123C" font-weight="700">克隆伪造音</text>
+
+  <!-- Target Curve (Right - Emerald) -->
+  <path d="M 790 316 Q 860 310 905 215 Q 945 145 985 215 Q 1020 310 1045 316 Z" fill="#D1FAE5" fill-opacity="0.65" stroke="#059669" stroke-width="2"/>
+  <text x="975" y="162" text-anchor="middle" class="txt" fill="#047857" font-weight="700">本人正样本</text>
+  <text x="975" y="177" text-anchor="middle" class="txt" fill="#047857">(Target)</text>
+
+  <!-- Threshold Line EER -->
+  <line x1="846" y1="146" x2="846" y2="316" stroke="#4F46E5" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="846" y="336" text-anchor="middle" class="mono" fill="#4338CA" font-weight="700">τ_EER</text>
+
+  <!-- High Security Threshold Line -->
+  <line x1="908" y1="146" x2="908" y2="316" stroke="#E11D48" stroke-width="2"/>
+  <text x="935" y="336" text-anchor="middle" class="mono" fill="#BE123C" font-weight="700">τ_金融高安全</text>
+
+  <!-- Metric Cards -->
+  <rect x="588" y="366" width="484" height="44" fill="#EEF2FF" stroke="#818CF8" rx="8"/>
+  <text x="602" y="385" class="mono" font-weight="700">1. EER (等错误率)：FAR(τ*) = FRR(τ*) 交点（衡量全局区分能力）</text>
+  <text x="602" y="402" class="txt">参考基线：干净近场 Vox1-O &lt; 1% · 中文跨场景 CN-Celeb &lt; 6%</text>
+
+  <rect x="588" y="418" width="484" height="46" fill="#FEF3C7" stroke="#F59E0B" rx="8"/>
+  <text x="602" y="437" class="mono" font-weight="700">2. minDCF：C_miss·P_tgt·FRR + C_fa·(1-P_tgt)·FAR</text>
+  <text x="602" y="455" class="txt">金融/核验核心：放行冒充者代价远大于误拒本人（P_tgt=0.01，阈值右移）</text>
+
+  <rect x="588" y="472" width="484" height="44" fill="#ECFDF5" stroke="#10B981" rx="8"/>
+  <text x="602" y="491" class="mono" font-weight="700">3. 1:N 声纹检索：Rank-1 / Top-5 + 开放集陌生人拒识率</text>
+  <text x="602" y="508" class="txt">严防库外陌生人被强行归类为 Top-1；必须设定兜底拒识阈值</text>
+</svg>

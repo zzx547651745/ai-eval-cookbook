@@ -1,6 +1,6 @@
-# 专题一：音频与语音模型全栈评测专项（S1–S7）
+# 专题一：音频与语音模型全栈评测专项（S1–S8）
 
-> 从声学物理信号与神经网络音频表征出发，系统覆盖 **语音识别（ASR）与说话人分离、语音翻译（ST）、语音合成（TTS）与声音克隆、原生全双工端到端语音大模型（Full-Duplex S2S）、端侧与嵌入式多设备音频模型（On-Device / Edge）以及广义音频理解与音乐音效生成（SED / LALM / Music）** 六大核心赛道。每一章均遵循 **「模型特征与典型故障 → 数据集准备与切片 → 底层指标原理与工程实现方案 → 零依赖可运行实验」** 的闭环叙事。
+> 从声学物理信号与神经网络音频表征出发，系统覆盖 **语音识别（ASR）与说话人分离、语音翻译（ST）、语音合成（TTS）与声音克隆、原生全双工端到端语音大模型（Full-Duplex S2S）、端侧与嵌入式多设备音频模型（On-Device / Edge）、广义音频理解与音乐音效生成（SED / LALM / Music）以及声纹识别与联合防伪（SV / SID / SASV）** 七大核心赛道。每一章均遵循 **「模型特征与典型故障 → 数据集准备与切片 → 底层指标原理与工程实现方案 → 零依赖可运行实验」** 的闭环叙事。
 
 ---
 
@@ -23,12 +23,13 @@
 | **[第 S5 章](./s05-full-duplex-s2s-eval.md)** | **全双工端到端语音大模型（Full-Duplex S2S）评测专项**：级联 vs 原生全双工五大故障、10ms 帧级三轨能量事件提取（TTFA/Barge-in/False Barge-in）、AEC 回声隔离、Audio-as-a-Judge 副语言对齐与声纹防伪等错误率 `EER` | [图 S5-1](./assets/s05/fig_s5_1_full_duplex_timeline_eval.svg) | [`s05_full_duplex_eval.py`](./s05_full_duplex_eval.py) |
 | **[第 S6 章](./s06-on-device-and-edge-audio-eval.md)** | **端侧与嵌入式音频模型评测专项**：按声学物理场与硬件约束区分五大设备形态（TWS/手表、智能眼镜、手机离线、智能音箱、车载座舱），精讲 KWS DET 曲线（`FRR @ FA/24h`）、FP32→INT8/INT4 量化退化、30 分钟热降频压测与端云协同路由 | [图 S6-1](./assets/s06/fig_s6_1_edge_audio_devices_and_eval.svg) | [`s06_on_device_audio_eval.py`](./s06_on_device_audio_eval.py) |
 | **[第 S7 章](./s07-general-audio-and-music-eval.md)** | **广义音频理解、环境音事件与音乐生成评测专项**：声音事件检测（SED 多标签 `mAP` 与时间 `IoU / Event-F1`）、通用音频理解大模型（`MMAU` 与 `Audio-Off` 去先验盲测）、音乐与音效生成（`FAD` 分布距离、`CLAP Score`、BPM 与音频指纹查重） | [图 S7-1](./assets/s07/fig_s7_1_general_audio_and_music_eval.svg) | [`s07_general_audio_and_music_eval.py`](./s07_general_audio_and_music_eval.py) |
+| **[第 S8 章](./s08-speaker-verification-and-voiceprint-eval.md)** | **声纹识别、声纹对比与联合防伪评测专项**：1:1 确认（SV）/ 1:N 开放集检索（SID）/ 分离区分、`ECAPA-TDNN / CAM++ / ResNet / WavLM-SV` 与 `AAM-Softmax`、`AS-Norm` 跨信道分数校准、`EER / NIST minDCF / 定点 FRR` 与联合防伪 `SASV-EER` | [图 S8-1](./assets/s08/fig_s8_1_voiceprint_pipeline_and_metrics.svg) | [`s08_speaker_verification_eval.py`](./s08_speaker_verification_eval.py) |
 
 > **配套工程模板**：[`templates/audio_eval_matrix_template.md`](../templates/audio_eval_matrix_template.md) —— 可直接复制到团队评审文档中的音频模型全栈选型与上线门禁模板。
 
 ---
 
-## 一键运行本专题全部 7 个零依赖实验
+## 一键运行本专题全部 8 个零依赖实验
 
 本专题所有实操脚本均仅使用 Python 标准库（无需 GPU、无需安装重型音频依赖或 API Key），在仓库根目录即可直接执行：
 
@@ -40,6 +41,7 @@ python special-01-audio-and-speech-evals/s04_tts_eval_pipeline.py
 python special-01-audio-and-speech-evals/s05_full_duplex_eval.py
 python special-01-audio-and-speech-evals/s06_on_device_audio_eval.py
 python special-01-audio-and-speech-evals/s07_general_audio_and_music_eval.py
+python special-01-audio-and-speech-evals/s08_speaker_verification_eval.py
 ```
 
 ---
@@ -64,3 +66,4 @@ python special-01-audio-and-speech-evals/s07_general_audio_and_music_eval.py
 | **全双工 S2S（S5）** | **Full-Duplex-Bench / URO-Bench / SD-Eval** | 重叠交互四场景、WebRTC 实时工具评测、理解/推理/口语三维与副语言评测 | [VoiceBench 译注](../references/03-agent-benchmarks/25-VoiceBench-大模型语音助手多维评测基准.md) |
 | **TTS 与克隆（S4）** | **Seed-TTS-Eval / EmergentTTS-Eval / TTS Arena** | 零样本克隆工业标尺（回环 WER+WavLM-SV）、LALM 韵律裁判与 Bradley-Terry Elo 众包双盲 | — |
 | **广义音频（S7）** | **MMAU / AIR-Bench / Dynamic-SUPERB-2 / MMSU** | 语音+环境音+音乐三域推理、180 项零样本音频指令与感知/推理语言学分层 | — |
+| **声纹与防伪（S8）** | **VoxCeleb / CN-Celeb / 3D-Speaker / SASV** | 跨会话/同性别困难冒充 Trials、中文多场景、多设备方言与联合防伪 `SASV-EER / minDCF` | [WeSpeaker](https://github.com/wenet-e2e/wespeaker) |

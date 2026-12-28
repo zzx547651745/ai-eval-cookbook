@@ -74,7 +74,7 @@ ai-eval-cookbook/
 ├── 04-agent-evals-playbook/               # 模块四：7 类 Agent 特征 + 可测 Demo Agent + 四步评测（Ch 10–16）
 ├── 05-safety-and-behavioral-auditing/     # 模块五：Agent 安全红队与反作弊审计（Ch 17–18）
 ├── 06-evalops-and-production-flywheel/    # 模块六：CI 门禁、线上观测监控、熔断降级与 FinOps 飞轮（Ch 19–21）
-├── special-01-audio-and-speech-evals/     # 专题一：音频与语音模型全栈评测专项（S1–S7：声学/ASR/ST/TTS/S2S/端侧/广义音频与音乐）
+├── special-01-audio-and-speech-evals/     # 专题一：音频与语音模型全栈评测专项（S1–S8：声学/ASR/ST/TTS/S2S/端侧/广义音频/声纹对比）
 ├── tests/                                 # 统计学、防泄漏与模板一致性自动化护栏测试
 └── capstone-closed-loop/                  # 毕业项目：电商售后助理端到端闭环示范
 ```
@@ -93,7 +93,7 @@ ai-eval-cookbook/
 7. **[毕业实战项目：电商售后助理端到端评测飞轮](./capstone-closed-loop/README.md)**
 
 ### 专题扩展模块
-- **[专题一：音频与语音模型全栈评测专项（S1–S7）](./special-01-audio-and-speech-evals/README.md)**：声学与表征基础（S1）→ ASR 与说话人分离（S2）→ 语音翻译与同传（S3）→ TTS 与声音克隆（S4）→ 原生全双工语音大模型（S5）→ 端侧与嵌入式多设备音频（S6）→ 广义音频理解与音乐生成（S7），配套 9 张原创动态图解、7 个零依赖实操脚本与 [全栈音频评测选型模板](./templates/audio_eval_matrix_template.md)。
+- **[专题一：音频与语音模型全栈评测专项（S1–S8）](./special-01-audio-and-speech-evals/README.md)**：声学与表征基础（S1）→ ASR 与说话人分离（S2）→ 语音翻译与同传（S3）→ TTS 与声音克隆（S4）→ 原生全双工语音大模型（S5）→ 端侧与嵌入式多设备音频（S6）→ 广义音频理解与音乐生成（S7）→ 声纹对比与联合防伪（S8），配套 10 张原创动态图解、8 个零依赖实操脚本与 [全栈音频评测选型模板](./templates/audio_eval_matrix_template.md)。
 
 ---
 
